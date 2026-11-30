@@ -9,9 +9,9 @@
 
 # the list of plugins is dynamic so we need the following
 # line to deal with the static lib link
-prefix=/usr/local
+prefix=/Users/aa7526/Developer/Datum/external/fastjet
 exec_prefix=${prefix}
-installationdir=/usr/local
+installationdir=/Users/aa7526/Developer/Datum/external/fastjet
 libdir=${exec_prefix}/lib
 includedir=${prefix}/include
 PYTHON_EXEC_PREFIX=
@@ -397,9 +397,9 @@ case $found_query in
 	echo ""
 	echo "Configuration invocation was"
 	echo ""
-	echo "  ./configure "
+	echo "  ./configure  '--prefix=/Users/aa7526/Developer/Datum/external/fastjet'"
 	echo ""
-	printf "Configuration summary:\n----------------------\n  Installation directory     /usr/local\n  Shared libraries           yes\n  Static libraries           yes\n  Debug flag                 yes\n  CGAL support               no\n  Thread safety              no\n  Plugins: EECambridge       yes\n           Jade              yes\n           NestedDefs        yes\n           SISCone           yes\n           CDFCones          yes\n           D0RunICone        no\n           D0RunIICone       no\n           ATLASCone         no\n           CMSIterativeCone  no\n           PxCone            no\n           TrackJet          no\n           GridJet           yes\n  Monolithic plugins lib     yes\n  Python interface           no\n  Swig python generator      no\n"
+	printf "Configuration summary:\n----------------------\n  Installation directory     /Users/aa7526/Developer/Datum/external/fastjet\n  Shared libraries           yes\n  Static libraries           yes\n  Debug flag                 yes\n  CGAL support               no\n  Thread safety              no\n  Plugins: EECambridge       yes\n           Jade              yes\n           NestedDefs        yes\n           SISCone           yes\n           CDFCones          yes\n           D0RunICone        no\n           D0RunIICone       no\n           ATLASCone         no\n           CMSIterativeCone  no\n           PxCone            no\n           TrackJet          no\n           GridJet           yes\n  Monolithic plugins lib     yes\n  Python interface           no\n  Swig python generator      no\n"
 	;;
     pythonpath)
         # we have potentially two path to include:
