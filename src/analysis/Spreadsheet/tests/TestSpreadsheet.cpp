@@ -15,6 +15,9 @@
 #include <iostream>
 #include <string>
 #include "DataPointsVector.hpp"
+#include "DataPointColumns.hpp"
+#include "DataPointsFile.hpp"
+#include "TableConversion.hpp"
 #include "DatumFile.hpp"
 #include "Histogram.hpp"
 #include "SpreadsheetAnalyzer.hpp"
@@ -163,7 +166,7 @@ void testReaderCases()
 void testPlots()
 {
   MATH::Table2D t = sample();
-  MATH::DataPointsVector * xy = TablePlots::xy(t,0,2);
+  MATH::DataPointColumns * xy = TablePlots::xy(t,0,2);
   expect(xy->size()==4 && xy->name().equalTo("count \"n\"_vs_time"), "xy skips missing values");
   delete xy;
   {
@@ -171,13 +174,13 @@ void testPlots()
   MATH::Table2D e("errors");
   e.addRow({ 1.0, 0.2, 2.0, 0.5, 0.05 });
   e.addRow({ 2.0, 0.3, 3.0, 0.4, 1.0 });
-  MATH::DataPointsVector * p = TablePlots::xy(e,0,2,3,1,4);
+  MATH::DataPointColumns * p = TablePlots::xy(e,0,2,3,1,4);
   expect(p->size()==2 && near(p->point(0).xError(),0.2,1e-6) && near(p->point(0).yError(),0.5,1e-6), "xy errors on x and y");
   expect(near(p->point(0).xyCovariance(),0.05,1e-6), "xy covariance of x and y");
   expect(near(p->point(1).xyCovariance(),0.0,1e-9) && near(p->point(1).xError(),0.3,1e-6), "xy invalid covariance left out");
   delete p;
   }
-  MATH::DataPointsVector * bars = TablePlots::bars(t,1);
+  MATH::DataPointColumns * bars = TablePlots::bars(t,1);
   expect(bars->size()==5 && near(bars->point(0).xError(),0.4,1e-6), "bars at the row index");
   delete bars;
   MATH::Histogram * h = TablePlots::distribution(t,1,4);
@@ -186,6 +189,42 @@ void testPlots()
   MATH::Histogram * map = TablePlots::matrixMap(MATH::TableStatistics::correlationMatrix(t));
   expect(map->rank()==2 && map->size()==9, "matrix map");
   delete map;
+}
+
+void testDataPointsFile()
+{
+  // data points with errors, asymmetric systematics and covariances: written as CSV, read back as the same points
+  MATH::DataPointColumns points;
+  points.setColumns({{1, 2, 3}}, {{0.1, 0.2, 0.3}}, {10, 20, 30}, {1, 2, 3}, {0.5, 0.5, 0.5}, {0.4, 0.5, 0.6});
+  points.setCovarianceColumn({0.02, 0.0, -0.3});
+  DataPointsFile::write("points.csv", points);
+  TableReader::Report read;
+  MATH::TableConversion::Report converted;
+  std::unique_ptr<MATH::DataPointColumns> back = DataPointsFile::read("points.csv", read, converted);
+  bool same = back->size()==3 && read.header;
+  for (unsigned int k=0; k<3 && same; k++)
+    same = near(back->valueAt(k), points.valueAt(k), 1e-6) && near(back->statErrorAt(k), points.statErrorAt(k), 1e-6)
+           && near(back->point(k).xError(), points.point(k).xError(), 1e-6) && near(back->sysErrorMinusAt(k), points.sysErrorMinusAt(k), 1e-6)
+           && near(back->covarianceAt(k), points.covarianceAt(k), 1e-6);
+  expect(same, "data points written as CSV and read back");
+  // columns given explicitly: y in column 0, x in column 1
+  {
+  std::ofstream out("swapped.txt");
+  out << "20 2\n40 4\n";
+  }
+  MATH::TableColumnRoles roles;
+  roles.x = {1};
+  roles.value = 0;
+  std::unique_ptr<MATH::DataPointColumns> swapped = DataPointsFile::read("swapped.txt", read, converted, roles);
+  expect(swapped->size()==2 && near(swapped->coordinatesAt(1)[0], 4) && near(swapped->valueAt(1), 40), "roles given");
+  // a histogram: one row per bin, with the edges and entries
+  MATH::Histogram h("h", "h", 5, 0.0, 5.0);
+  h.fill(1.5); h.fill(1.5); h.fill(3.2);
+  DataPointsFile::write("histogram.tsv", h);
+  MATH::Table2D table;
+  TableReader().read("histogram.tsv", table);
+  expect(table.nRows()==5 && table.columnIndex("x_low")==1 && table.columnIndex("entries")==5 && near(table(1, 5), 2.0),
+         "histogram written as a table");
 }
 
 void testTask()
@@ -215,8 +254,8 @@ void testTask()
   const MATH::Table2D & t = task.table();
   expect(t.nRows()==4 && t.nColumns()==4 && t.columnName(3).equalTo("sum") && t(3,3)==15, "task processed the table");
   expect(task.results().get<MATH::Table2D>("correlations/Pearson")!=nullptr, "task correlations");
-  expect(task.results().get<MATH::DataPointsVector>("plots/sum_vs_a")!=nullptr, "task xy plot");
-  expect(task.results().get<MATH::DataPointsVector>("plots/c_bars")!=nullptr, "task bars");
+  expect(task.results().get<MATH::DataPointColumns>("plots/sum_vs_a")!=nullptr, "task xy plot");
+  expect(task.results().get<MATH::DataPointColumns>("plots/c_bars")!=nullptr, "task bars");
   DatumFile in("test_task.datum",File::kReadOnly);
   in.read();
   expect(in.get<MATH::Table2D>("summary")!=nullptr && in.get<MATH::Histogram>("plots/a_distribution")!=nullptr, "task output file");
@@ -235,6 +274,7 @@ int main()
     testReaderCases();
     testPlots();
     testTask();
+    testDataPointsFile();
     }
   catch (const std::exception & e)
     {
