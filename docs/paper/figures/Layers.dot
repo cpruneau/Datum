@@ -9,28 +9,29 @@ digraph Layers {
       <TD BGCOLOR="#ffffff" BORDER="0" ALIGN="RIGHT"><I>Front ends</I></TD>
       <TD COLSPAN="3" BGCOLOR="#fff8e6">BuildDatum.py (build)</TD>
       <TD COLSPAN="3" BGCOLOR="#fff8e6">RunDatum.py (workflows, jobs)</TD>
-      <TD COLSPAN="2" BGCOLOR="#fff8e6">ParticleDbEditor.py</TD>
+      <TD COLSPAN="3" BGCOLOR="#fff8e6">ParticleDbEditor.py, NucleusDbEditor.py</TD>
     </TR>
     <TR>
       <TD BORDER="0" ALIGN="RIGHT"><I>Applications</I></TD>
       <TD COLSPAN="4" BGCOLOR="#f3e9f7"><B>Datum</B> (jobs: task trees read from XML)</TD>
       <TD BGCOLOR="#f3e9f7">DatumShell</TD>
-      <TD COLSPAN="2" BGCOLOR="#f3e9f7">DatumGui</TD>
-      <TD BGCOLOR="#f3e9f7">CapRootConvert</TD>
+      <TD COLSPAN="3" BGCOLOR="#f3e9f7">DatumGui</TD>
+      <TD BGCOLOR="#f3e9f7"><I>DatumRootConvert</I></TD>
     </TR>
     <TR>
       <TD BORDER="0" ALIGN="RIGHT"><I>Models</I><BR/><FONT POINT-SIZE="8">src/models</FONT></TD>
-      <TD COLSPAN="4" BGCOLOR="#e9f3ea">BasicEventGen, Glauber, Therminator3,<BR/>Epos, PHSD, <I>Pythia</I></TD>
+      <TD COLSPAN="4" BGCOLOR="#e9f3ea">BasicEventGen, <I>Glauber, Therminator3,<BR/>PHSD, Epos, Pythia, Herwig</I></TD>
       <TD ROWSPAN="3" BGCOLOR="#f4f4f4">Interpreter</TD>
-      <TD ROWSPAN="3" BGCOLOR="#f4f4f4">Latex</TD>
-      <TD ROWSPAN="3" BGCOLOR="#f4f4f4">Graphics</TD>
-      <TD ROWSPAN="3" BGCOLOR="#f4f4f4">Helpers<BR/><FONT POINT-SIZE="8">(ROOT files)</FONT></TD>
+      <TD ROWSPAN="3" BGCOLOR="#f4f4f4"><I>Latex</I></TD>
+      <TD ROWSPAN="3" BGCOLOR="#f4f4f4"><I>Graphics</I></TD>
+      <TD ROWSPAN="3" BGCOLOR="#f4f4f4"><I>HEPData</I><BR/><FONT POINT-SIZE="8">(YAML files)</FONT></TD>
+      <TD ROWSPAN="3" BGCOLOR="#f4f4f4"><I>RootConvert</I><BR/><FONT POINT-SIZE="8">(ROOT files)</FONT></TD>
     </TR>
     <TR>
       <TD BORDER="0" ALIGN="RIGHT"><I>Analyses</I><BR/><FONT POINT-SIZE="8">src/analysis</FONT></TD>
       <TD BGCOLOR="#e8f0fa">ParticleSingle<BR/>ParticlePair<BR/>ParticlePair3D</TD>
-      <TD BGCOLOR="#e8f0fa">PtPt<BR/>NuDyn</TD>
-      <TD BGCOLOR="#e8f0fa">Global<BR/>Spherocity</TD>
+      <TD BGCOLOR="#e8f0fa">PtPt<BR/>NuDyn<BR/>ParticleFlow</TD>
+      <TD BGCOLOR="#e8f0fa">Global<BR/>Spherocity<BR/>Spreadsheet</TD>
       <TD BGCOLOR="#e8f0fa">Performance<BR/>SubSample<BR/><I>Jets</I></TD>
     </TR>
     <TR>
@@ -39,19 +40,22 @@ digraph Layers {
     </TR>
     <TR>
       <TD BORDER="0" ALIGN="RIGHT"><I>Core</I><BR/><FONT POINT-SIZE="8">src/core</FONT></TD>
-      <TD COLSPAN="8" BGCOLOR="#e6e6e6"><B>Math</B>: data points, histograms, functions, fits, searches, random numbers, statistical tests</TD>
+      <TD COLSPAN="9" BGCOLOR="#e6e6e6"><B>Math</B>: data points, histograms, functions, fits, Fourier transforms, searches, random numbers, statistics</TD>
     </TR>
     <TR>
       <TD BORDER="0"></TD>
-      <TD COLSPAN="8" BGCOLOR="#d9d9d9"><B>Base</B>: objects, folders, reflection, tasks, configuration, XML, binary files</TD>
+      <TD COLSPAN="9" BGCOLOR="#d9d9d9"><B>Base</B>: objects, folders, reflection, tasks, configuration, XML, binary files</TD>
     </TR>
     <TR>
       <TD BORDER="0" ALIGN="RIGHT"><I>External</I></TD>
-      <TD COLSPAN="2" BGCOLOR="#fde8e8">ROOT <FONT POINT-SIZE="8">(being removed)</FONT></TD>
       <TD BGCOLOR="#ffffff" STYLE="dashed">Pythia8</TD>
+      <TD BGCOLOR="#ffffff" STYLE="dashed">Herwig</TD>
       <TD BGCOLOR="#ffffff" STYLE="dashed">FastJet</TD>
-      <TD COLSPAN="3" BGCOLOR="#ffffff">Dear ImGui, GLFW, OpenGL</TD>
-      <TD BGCOLOR="#ffffff">LaTeX</TD>
+      <TD BGCOLOR="#ffffff" STYLE="dashed">zlib</TD>
+      <TD BGCOLOR="#ffffff" STYLE="dashed">LaTeX</TD>
+      <TD COLSPAN="2" BGCOLOR="#ffffff">Dear ImGui, GLFW,<BR/>NanoSVG, OpenGL</TD>
+      <TD BGCOLOR="#ffffff">yaml-cpp</TD>
+      <TD BGCOLOR="#ffffff" STYLE="dashed">ROOT</TD>
     </TR>
   </TABLE>>];
 }

@@ -5,15 +5,16 @@
 \subsection{Organisation in folders}
 \label{sec:folders}
 
-The C++ sources of \Datum{} are in \code{src}, in four folders, each holding one library per sub-folder, built as a
-shared library of the same name (Table~\ref{tab:libraries}).
+The C++ sources of \Datum{} are in a top folder \code{src}, containing  four folders, each holding one library per sub-folder, built as a
+shared library of the same name. Folders and subfolders are listed in  Table~\ref{tab:libraries}.
 
 \paragraph{\code{src/core}.}
 The core holds what does not depend on particles or events: Base (objects, folders, reflection, tasks, configuration,
 XML and binary files; Section~\ref{sec:base}), Math (data, functions, fits and the other numerical classes;
 Section~\ref{sec:math}), Graphics, Latex and Interpreter (figures, documents and the command language;
-Section~\ref{sec:graphics}), and Helpers, which converts histograms between ROOT files and Datum files. The core is
-usable on its own, for work that has nothing to do with collisions: fitting data, drawing them, or storing them.
+Section~\ref{sec:graphics}), HEPData, which reads and writes the tables of the HEPData repository
+(Section~\ref{sec:hepdata}), and RootConvert (optional), which converts histograms between ROOT files and Datum files.
+The core is usable on its own, for work that has nothing to do with collisions: fitting data, drawing them, or storing them.
 
 \paragraph{\code{src/analysis}.}
 The analyses hold the event processing: the library Particles, the framework shared by all analyses (events,
@@ -22,62 +23,67 @@ histogram folders; Section~\ref{sec:analysis}), and one library per family of ob
 single-particle spectra (ParticleSingle), pair correlations (ParticlePair) and their three-dimensional version
 (ParticlePair3D), transverse-momentum correlators (PtPt), multiplicity fluctuations (NuDyn), anisotropic flow
 (ParticleFlow), global observables (Global) and event shapes (Spherocity), performance studies (Performance), the
-combination of sub-samples (SubSample), and jet analyses (Jets, optional).
+combination of sub-samples (SubSample), and jet analyses (Jets, optional). The library Spreadsheet, the tables of
+data and their statistics (Section~\ref{sec:tables}), is in this folder too, but does not depend on particles or events.
 
 \paragraph{\code{src/models}.}
 The models produce events (Section~\ref{sec:generators}): a simple generator (BasicEventGen), the Glauber model of
 nucleus--nucleus collisions (Glauber), a thermal model (Therminator3), interfaces to Pythia~8 and Herwig~7 (Pythia,
-Herwig, optional), and readers of the events of EPOS and PHSD (Epos, PHSD).
+Herwig, optional), and readers of the events of EPOS and PHSD (Epos, PHSD). Interfaces to Sherpa and to
+Thermal-FIST are foreseen: the build locates these packages, but \Datum{} has no interface to them yet.
 
 \paragraph{\code{src/gui}.}
 The sources of the graphical interface DatumGui (Section~\ref{sec:capgui}).
 
 \paragraph{Other folders.}
 
-The top-level folder of \Datum{} also holds the Python front ends (\code{BuildDatum.py}, \code{RunDatum.py} and the particle-database editor \code{ParticleDbEditor.py}) and the script \code{SetupDatum.sh}, which sets the environment
+The top-level folder of \Datum{} also holds the Python front ends (\code{BuildDatum.py}, \code{RunDatum.py} and the editors of the databases of particles and of nuclei,
+\code{ParticleDbEditor.py} and \code{NucleusDbEditor.py}) and the script \code{SetupDatum.sh}, which sets the environment
 variables of \Datum{}; \code{DB}, the data that jobs read: the particle database (\code{DB/ParticleData}, an XML file
 of the particles and their decay modes), the inputs of the thermal model (\code{DB/Therminator}), and the XML
 templates of the task classes (\code{DB/Templates}, Section~\ref{sec:xml}); \code{projects}, example workflows of
 the generators (Pythia, Therminator, Glauber, PHSD, and a Gaussian test); \code{external}, the sources of the
-libraries distributed with \Datum{} for DatumGui (Dear ImGui, GLFW, NanoSVG); \code{Grid}, scripts submitting jobs to
+libraries distributed with \Datum{} (Dear ImGui, GLFW and NanoSVG for DatumGui, yaml-cpp for HEPData); \code{Grid}, scripts submitting jobs to
 the computing clusters of the authors; \code{tests}, the tests of the Python front ends; and \code{docs}.
 The libraries and the programs are installed in \code{lib} and \code{bin}.
 
-\begin{table}[t]
+\begin{table*}[t]
   \centering
   \caption{Libraries of \Datum{}, with the libraries of \Datum{} they link to (those reached through them are not
   repeated) and the size of their sources, in thousands of lines, tests excluded. Optional libraries are marked with
   an asterisk.}
   \label{tab:libraries}
   \small
-  \begin{tabular}{@{}p{5cm}llr@{}}
+  \begin{tabular}{@{}p{4.6cm}lp{6.2cm}r@{}}
     \toprule
     Library & Folder & Uses & kLines \\
     \midrule
-    Base           & core     & ---                                & 21.1 \\
-    Math           & core     & Base                               & 39.3 \\
-    Helpers        & core     & Math; ROOT                         &  7.3 \\
-    Graphics$^*$   & core     & Math; LaTeX (optional)             & 11.6 \\
-    Latex$^*$      & core     & Helpers, Graphics                  &  1.8 \\
+    Base           & core     & ---; zlib (optional)               & 22.4 \\
+    Math           & core     & Base                               & 51.2 \\
+    Graphics$^*$   & core     & Math; LaTeX (optional)             & 16.7 \\
+    HEPData$^*$    & core     & Math; yaml-cpp                     &  4.1 \\
+    Latex$^*$      & core     & Math; Graphics (if built)          &  1.8 \\
     Interpreter    & core     & Math; Graphics, Latex (if built)   &  1.9 \\
+    RootConvert$^*$ & core    & Particles; ROOT                    &  1.2 \\
     \midrule
-    Particles      & analysis & Helpers                            & 13.6 \\
-    \raggedright ParticleSingle, PtPt, NuDyn, Global, Spherocity & analysis & Particles & 4.6 \\
+    Particles      & analysis & Math                               & 14.7 \\
+    \raggedright ParticleSingle, PtPt, NuDyn, Global, Spherocity & analysis & Particles & 3.7 \\
     ParticleFlow   & analysis & Particles                          &  1.6 \\
-    ParticlePair, ParticlePair3D & analysis & ParticleSingle      &  6.7 \\
-    Performance, SubSample & analysis & Particles                 &  3.1 \\
-    Jets$^*$       & analysis & Particles; FastJet                 &  2.8 \\
+    ParticlePair, ParticlePair3D & analysis & ParticleSingle      &  4.1 \\
+    Performance, SubSample & analysis & Particles                 &  4.0 \\
+    Jets$^*$       & analysis & Particles; FastJet                 &  3.3 \\
+    Spreadsheet    & analysis & Math                               &  2.1 \\
     \midrule
-    \raggedright BasicEventGen, Epos$^*$, PHSD$^*$ & models & Particles         &  0.7 \\
-    Glauber        & models   & Particles                          &  9.3 \\
-    Therminator3$^*$ & models & Particles                          &  4.8 \\
-    Pythia$^*$     & models   & Particles; Pythia8                 &  0.8 \\
-    Herwig$^*$     & models   & Particles; Herwig, ThePEG          &  0.5 \\
+    \raggedright BasicEventGen, Epos$^*$, PHSD$^*$ & models & Particles; ROOT (Epos) &  1.3 \\
+    Glauber$^*$    & models   & Particles                          &  9.5 \\
+    Therminator3$^*$ & models & Particles                          &  4.7 \\
+    Pythia$^*$     & models   & Particles; Pythia8                 &  0.9 \\
+    Herwig$^*$     & models   & Particles; Herwig, ThePEG          &  0.7 \\
     \midrule
-    DatumGui$^*$ (program) & gui & Graphics; Dear ImGui, GLFW, OpenGL &  9.4 \\
+    DatumGui$^*$ (program) & gui & \raggedright Graphics, Spreadsheet, Particles; Latex, HEPData, RootConvert (if built); Dear ImGui, GLFW, OpenGL & 22.7 \\
     \bottomrule
   \end{tabular}
-\end{table}
+\end{table*}
 
 % ---------------------------------------------------------------------------------------------------------------
 \subsection{Layers and dependencies}
@@ -85,7 +91,7 @@ The libraries and the programs are installed in \code{lib} and \code{bin}.
 
 The libraries form layers (Fig.~\ref{fig:layers}), each of which uses only the layers below it. Base depends on no
 other library of \Datum{}, and Math only on Base. Graphics, Latex and Interpreter use Math but no part of the analyses,
-so that the figures, documents and scripts work on any data. The framework of the analyses, Particles, uses the core;
+so that the figures, documents and scripts work on any data; only RootConvert, an option, looks up to Particles. The framework of the analyses, Particles, uses the core;
 the analyses and the models use Particles, and never each other, with one exception: the pair analyses use the
 single-particle histograms of ParticleSingle. The models and the analyses therefore meet only through the events
 and the tasks of Particles: a new generator works with every analysis, and a new analysis with every generator.
@@ -93,37 +99,38 @@ and the tasks of Particles: a new generator works with every analysis, and a new
 Four programs sit on top. \code{Datum} runs the jobs: it links the analyses and the models, so that every task class
 they register can be named in a workflow, and creates the tasks of a job by name through the registry of classes
 (Section~\ref{sec:objects}). DatumShell runs the command language of Interpreter. DatumGui shows and fits the content of
-Datum files (Section~\ref{sec:capgui}); it uses the core only, so that it reads the results of every analysis without
-linking any of them, since the files hold histograms and folders of the core. \code{DatumRootConvert} converts
-histograms between ROOT and Datum files. The Python front ends are not linked to anything: \code{BuildDatum.py} runs
+Datum files (Section~\ref{sec:capgui}); it uses the core, the tables of Spreadsheet, and Particles for its detector
+maps, so that it reads the results of every analysis without linking any of them, since the files hold histograms and
+folders of the core. \code{DatumRootConvert} converts
+histograms between ROOT and Datum files, when \Datum{} is built with ROOT. The Python front ends are not linked to anything: \code{BuildDatum.py} runs
 CMake, and \code{RunDatum.py} writes workflow files and runs \code{Datum} on them.
 
-\begin{figure}[t]
+\begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{Layers}
   \caption{Layers of \Datum{}. Each layer uses only the layers below it; the libraries of the core on the right
-  (Interpreter, Latex, Graphics, Helpers) use Math and Base, and not the analyses. Names in italics are optional
-  modules; dashed boxes are optional external packages. The uses of ROOT that remain in the core and in the analyses are
-  being removed (Section~\ref{sec:external}).}
+  (Interpreter, Latex, Graphics, HEPData) use Math and Base, and not the analyses. RootConvert also uses Particles, and
+  Spreadsheet, shown with the analyses, only Math. Names in italics are optional
+  modules; dashed boxes are optional external packages.}
   \label{fig:layers}
-\end{figure}
+\end{figure*}
 
 % ---------------------------------------------------------------------------------------------------------------
 \subsection{External software}
 \label{sec:external}
 
 \paragraph{Required.}
-\Datum{} is built with CMake (3.5 or later) and a C++17 compiler; it is developed on macOS with Clang and built on Linux
-with GCC. ROOT~\cite{Brun:1997pa} is still required to build it. Its remaining uses are listed here, as they are
-the work left to make \Datum{} independent of ROOT: random numbers (\code{gRandom}) in a few tasks of the analyses and
-models; system utilities and the \code{TString} class used by older code in Base; the reading of ROOT files by some
-tasks; and the Glauber and Therminator3 models, written for earlier versions of \Datum{}. The conversion of
-histograms from and to ROOT files (Helpers, \code{DatumRootConvert}, and the reading of ROOT files by DatumGui) will keep
-using ROOT, but as an option (\code{Datum\_WITH\_ROOT\_FILES}). The front ends need Python~3.7 or later with tkinter.
-\todo{\code{src/CMakeLists.txt} sets \code{CMAKE\_CXX\_STANDARD} to 14; the code is compiled as C++17 only because
-the flags of ROOT ask for it. Set the standard to 17 before submission.}
+\Datum{} is built with CMake (3.14 or later) and a C++17 compiler; it is developed on macOS with Clang and built on
+Linux with GCC. The front ends need Python~3.7 or later with tkinter.
 
 \paragraph{Optional.}
+ROOT~\cite{Brun:1997pa}, on which the earlier versions were built, is an option (\code{DATUM\_WITH\_ROOT}, off by
+default); without it, no file of \Datum{} includes a ROOT header and no library or program links to ROOT. Random
+numbers come from the generator of Math (Section~\ref{sec:mathother}), the special functions and the histograms from
+Math, and the system utilities from Base. With it, \Datum{} converts histograms from and to ROOT files (RootConvert,
+\code{DatumRootConvert}, and the \code{.root} files opened by DatumGui) and reads the events that EPOS and Pythia
+programs stored in ROOT trees (Section~\ref{sec:readers}).
+
 The interfaces to Pythia~8~\cite{Bierlich:2022pfr} and Herwig~7~\cite{Bellm:2015jjp}, and the jet analyses, which
 use FastJet~\cite{Cacciari:2011ma}, are built when asked for. CMake looks for each package in turn in a copy
 distributed with \Datum{} (a folder \code{pythia8*}, \code{Herwig*} or \code{fastjet*} in the \Datum{} folder or in
@@ -132,12 +139,14 @@ at the location given by an environment variable, and through the configuration 
 (\code{pythia8-config}, \code{Herwig-config}, \code{fastjet-config}), or uses the location given explicitly. A LaTeX installation with \code{dvisvgm} is used, when
 present, to typeset the texts of the figures (Section~\ref{sec:graphicscore}), and \code{pdflatex} to compile the
 presentations; without them, texts are drawn with plain fonts. DatumShell uses the \code{editline} library, when
-present, for line editing and history.
+present, for line editing and history. With zlib, the records of Datum files are compressed (Section~\ref{sec:binary});
+a program built without it writes them uncompressed, and refuses to read compressed ones.
 
 \paragraph{Distributed with \Datum{}.}
 DatumGui is built on Dear ImGui~\cite{DearImGui} and GLFW, whose sources are in \code{external} and are compiled with
 \Datum{}, and on OpenGL, which every desktop system provides; the texts typeset by LaTeX are rasterised for the screen with NanoSVG. Nothing else needs to be
-installed to build the interface.
+installed to build the interface. The YAML files of HEPData are read and written with yaml-cpp, also in
+\code{external}; a yaml-cpp installed on the system is used instead when CMake finds one.
 
 % ---------------------------------------------------------------------------------------------------------------
 \subsection{Building: BuildDatum.py}
@@ -145,37 +154,39 @@ installed to build the interface.
 
 \Datum{} is built with CMake, in a build folder of the \Datum{} folder, and installed in its folders \code{lib} and
 \code{bin}. The script \code{BuildDatum.py} is a window from which the build is configured and run (Fig.~\ref{fig:buildcap}).
-It lists the core modules, always built, and the optional modules (Therminator3, Latex, Graphics, DatumGui, the
-conversion of ROOT files, Jets, Epos, PHSD, Pythia and Herwig), each with a check box, together with the locations of ROOT and of
+It lists the core modules, always built, and the optional modules (Glauber, Therminator3, Epos, PHSD, Pythia, Herwig,
+Jets, ROOT, Latex, Graphics and DatumGui, and the placeholders of Sherpa and Thermal-FIST), each with a check box, together with the locations of ROOT and of
 the external packages; a button shows which installation of each package CMake will use. A toolbar chooses the build
 folder, the build type, the number of parallel jobs, and whether to install, and the output of CMake and make is shown
 in the lower half of the window and can be saved. Each command is printed before it runs, and the same build is made
 from a terminal with
 \begin{verbatim}
 source SetupDatum.sh
-cmake -S src -B build -DDATUM_WITH_PYTHIA8=ON -DDATUM_PYTHIA8_DIR=/opt/pythia8   # options as needed
+cmake -S src -B build -DDATUM_WITH_PYTHIA8=ON \
+  -DDATUM_PYTHIA8_DIR=/opt/pythia8
 make -C build -j8 install
 \end{verbatim}
 \code{BuildDatum.py -{}-print-commands} prints the commands of the saved settings without opening the window. Several build
 folders can coexist, for instance one with Pythia and one without, or a release and a debug build. The environment
 of \code{SetupDatum.sh} (the paths of \Datum{}, its libraries, its programs, its database and its projects) is set for the
-commands, verbatim that the window works without a prepared shell. After a build, \code{ctest} runs the tests of the
-modules: the test programs of Base, Math, Graphics, Latex, Interpreter, Helpers and Therminator3, and the tests of
-the Python front ends.
+commands, so that the window works without a prepared shell. After a build, \code{ctest} runs the tests of the
+modules built: the test programs of the core (Base, Math, Graphics, Latex, Interpreter, HEPData, and RootConvert with
+ROOT), of the analyses (Particles, ParticleFlow, Jets, Performance, SubSample, Spreadsheet), of the models
+(BasicEventGen, Therminator3, Glauber) and of DatumGui, and the tests of \code{RunDatum.py}.
 
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=0.85\textwidth]{BuildPythia}
+  \includegraphics[width=0.85\textwidth]{DatumBuild}
   \caption{The window of \code{BuildDatum.py}. The toolbar runs and stops the build, loads and saves its configuration,
   and saves or clears the output; below it are the build folder (here an existing one, whose options are loaded), the
   build type, the number of parallel jobs, and whether to install and to configure afresh. On the left, the core
   modules, always built, and the folder where the libraries are installed; on the right, the optional modules, each
   with a check box and a short description and, for those depending on an external package, its location, with a
   \emph{Browse} button and the installation that CMake will use, found from the field, from the environment or next to
-  \Datum{} (green), or not found (red). Here Glauber, Pythia, Herwig, Jets (with FastJet), Latex, Graphics and DatumGui are
-  selected; \emph{Detect packages again} searches the packages anew. The output of CMake and make is shown at the
-  bottom, as the build runs.}
+  \Datum{} (green), or not found (red). Here Glauber, Pythia, Herwig and Jets are selected, and the list continues below
+  with ROOT, Latex, Graphics and DatumGui; \emph{Detect packages again} searches the packages anew. The output of CMake
+  and make is shown at the bottom, here at the end of a build, with its result and duration.}
   \label{fig:buildcap}
 \end{figure*}
 
@@ -204,17 +215,17 @@ when the file is loaded.
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=0.9\textwidth]{RunCap}
-  \caption{The window of \code{RunDatum.py}, running a jet study of Pythia in sub-samples and $\hat{p}_T$ bins. Top: the
-  task classes of the build (left) and the tasks of the event-processing stage of the workflow (right), an event
-  iterator holding the Pythia generator and the three jet analyzers. Middle: the filter editor, with the objects of the
-  workflow (event and particle filters, jet settings \code{AntiKtR0p4}, a jet filter and a jet-pair filter, with the
-  tasks using each) and, on the right, the conditions of the object selected, here a jet-pair filter on the rank of the
-  first jet. Below: the stage buttons, the input and output files of the job, and the three lines of the sub-samples,
-  ten sub-samples run sixteen at a time on the computer, each in the $\hat{p}_T$ bins whose edges are listed, combined
-  by their average as differential cross sections in mb; then the task list, with the filters each task uses and the
-  problems found in its configuration. Bottom: the output of the jobs, each line prefixed by its job
-  (\code{sub\_008\_pthat05}: sub-sample 8, $\hat{p}_T$ bin 5), and the progress of the production in the status bar.}
+  \includegraphics[width=0.9\textwidth]{RunDatum}
+  \caption{The window of \code{RunDatum.py}, with the workflow of a jet study of Pythia in sub-samples and $\hat{p}_T$
+  bins. Top: the task classes of the build (left) and the tasks of the event-processing stage of the workflow (right), an
+  event iterator holding the Pythia generator and the two jet analyzers. Middle: the filter editor, with the objects of
+  the workflow (event and particle filters, jet settings, jet filter and jet-pair filter) and the tasks using each, and,
+  on the right, the objects of the kind selected, here the event filters. Below: the stage buttons, the input and
+  output files of the job, and the three lines of the sub-samples, ten sub-samples run sixteen at a time on the computer,
+  each in the $\hat{p}_T$ bins whose edges are listed, combined by their average as differential cross sections in mb;
+  then the task list, with the filters each task uses and the problems found in its configuration. Bottom: the output,
+  here that of the program writing the templates of its tasks and its catalogue of functions, and a warning about a task
+  of the file that no longer exists.}
   \label{fig:rundatum}
 \end{figure*}
 
@@ -222,7 +233,9 @@ when the file is loaded.
 A workflow has up to three stages, which are the phases of Section~\ref{sec:phases}: event processing, derived
 histograms and balance functions. Each stage is run as a job of its own,
 \begin{verbatim}
-bin/Datum <stage task> <directory of the workflow>/ <workflow file> <output directory>/
+bin/Datum <stage task> \
+  <directory of the workflow>/ \
+  <workflow file> <output directory>/
 \end{verbatim}
 the stages running one after the other, each reading the output file of the previous one. The derived-histogram stage is
 made by \code{RunDatum.py} from the analyzers of the first stage, the first time it is shown: each analyzer gets its
@@ -242,7 +255,7 @@ instance to compute the derived histograms of a production made elsewhere.
 Three lines below set up the runs in sub-samples (Section~\ref{sec:subsample}). The first chooses where they run: on
 the computer, with the number of sub-samples run at once, or on a Slurm cluster. The second sets the number of
 sub-samples, the estimate of the uncertainties (sub-sample average, jackknife on the results, or jackknife through the
-stages), the stage whose output is combined, and, for Pythia, the edges of the $\hat{p}_T$ bins and the normalisation
+stages), the stage whose output is combined, and, for the generators that produce events in $\hat{p}_T$ bins (Pythia and Herwig), the edges of the $\hat{p}_T$ bins and the normalisation
 of their sum, the differential cross section in mb or per event of the range covered (Section~\ref{sec:pythia}); a
 button combines sub-samples already run. The third holds the settings of the cluster (host, directories, partition,
 time, memory, and the commands that set up the environment of the jobs) and the buttons that submit the job array

@@ -2,4 +2,82 @@
 \section{Installation on macOS and Linux}
 \label{app:install}
 
-\todo{step-by-step recipes for macOS and Linux.}
+\paragraph{Prerequisites.}
+\Datum{} needs a C++17 compiler (Clang or GCC), CMake 3.14 or later, \code{make}, and, for its front ends, Python~3.7 or
+later with tkinter. DatumGui needs OpenGL. Every other package is optional (Section~\ref{sec:external}). On macOS, the
+compiler and \code{make} come with the command-line tools of Xcode (\code{xcode-select -{}-install}); the build is
+set for macOS~26 or later. On Linux, they are packages of the distribution, as are, for DatumGui, the development files
+of OpenGL and those that GLFW needs for the X11 or Wayland display.
+
+\paragraph{Sources.}
+The sources are on GitHub:
+{\small
+\begin{verbatim}
+git clone https://github.com/cpruneau/Datum.git
+cd Datum
+\end{verbatim}}
+
+\paragraph{Build.}
+\code{python3 BuildDatum.py} opens the build window (Section~\ref{sec:build}). From a shell, the same is done with
+{\small
+\begin{verbatim}
+source SetupDatum.sh
+cmake -S src -B build
+make -C build -j8 install
+(cd build && ctest)
+\end{verbatim}}
+\noindent The libraries and the programs are installed in the folders \code{lib} and \code{bin} of \Datum{}, and the last
+command runs the tests. \code{SetupDatum.sh} must be sourced from the folder of \Datum{}; it defines the paths used by
+the build and by the jobs, and adds the programs to the path of the shell.
+
+\paragraph{Options.}
+Table~\ref{tab:options} lists the options of the build, given to CMake as \code{-D<option>=ON} or \code{OFF}. The
+location of an external package is taken from the variable given in the table, or is searched for as described in
+Section~\ref{sec:external}; for instance,
+{\small
+\begin{verbatim}
+cmake -S src -B build \
+  -DDATUM_WITH_PYTHIA8=ON \
+  -DDATUM_PYTHIA8_DIR=/opt/pythia8
+\end{verbatim}}
+\noindent On macOS, Herwig and ThePEG must be built with the options given in Section~\ref{sec:herwig}.
+
+\begin{table*}[t]
+  \centering
+  \caption{Options of the build, with their default values.}
+  \label{tab:options}
+  \small
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    Option & Default & Builds & Needs \\
+    \midrule
+    \code{DATUM\_WITH\_GLAUBER} & on & Glauber model & \\
+    \code{DATUM\_WITH\_THERMINATOR3} & on & thermal model & \\
+    \code{DATUM\_WITH\_PHSD} & on & reader of PHSD events & \\
+    \code{DATUM\_WITH\_GRAPHICS} & on & drawing library & \\
+    \code{DATUM\_WITH\_GUI} & on & DatumGui & \code{DATUM\_WITH\_GRAPHICS}, OpenGL \\
+    \code{DATUM\_WITH\_LATEX} & on & documents of results & \\
+    \code{DATUM\_WITH\_YAML} & on & HEPData & yaml-cpp (distributed) \\
+    \code{DATUM\_WITH\_PYTHIA8} & off & Pythia~8 generator & Pythia~8, \code{DATUM\_PYTHIA8\_DIR} \\
+    \code{DATUM\_WITH\_HERWIG} & off & Herwig~7 generator & Herwig, \code{DATUM\_HERWIG\_DIR} \\
+    \code{DATUM\_WITH\_JETS} & off & jet analyses & FastJet, \code{DATUM\_FASTJET\_DIR} \\
+    \code{DATUM\_WITH\_ROOT} & off & ROOT files, readers of ROOT trees & ROOT, \code{ROOTSYS} \\
+    \code{DATUM\_WITH\_EPOS} & off & reader of EPOS events & \code{DATUM\_WITH\_ROOT} \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\paragraph{Folders of the user.}
+The folders from which the jobs read histograms and data, and to which they write them, are defined in the profile of
+the shell, before \code{SetupDatum.sh} is sourced:
+{\small
+\begin{verbatim}
+export DATUM_USER_HISTO_IMPORT_PATH=<folder>
+export DATUM_USER_HISTO_EXPORT_PATH=<folder>
+export DATUM_USER_DATA_IMPORT_PATH=<folder>
+export DATUM_USER_DATA_EXPORT_PATH=<folder>
+\end{verbatim}}
+
+\paragraph{First run.}
+\code{python3 RunDatum.py} opens the workflow window, from which one of the workflows of \code{projects} is loaded and
+run; its output is then opened with \code{bin/DatumGui <file>.datum}.

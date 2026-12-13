@@ -6,9 +6,9 @@ The Math library (\code{src/core/Math}) holds the numerical objects of \Datum{}:
 fits, extremum searches, random numbers, statistical tests and linear algebra. It replaces the parts of ROOT that
 earlier versions of \Datum{} relied on (histograms, \code{TF1}, \code{TGraph}, \code{TProfile}, the fitters and
 \code{gRandom}); its sources use only the Base library and the C++ standard library, and include no ROOT header. Its classes are arranged in
-eleven folders: \code{Basic} (constants, special functions, statistics), \code{Data}, \code{Functions},
-\code{Interpolation}, \code{Integral}, \code{Derivative}, \code{Fitting}, \code{Search}, \code{Random},
-\code{StatisticalTests} and \code{LinearAlgebra}.
+thirteen folders: \code{Basic} (constants, special functions, statistics), \code{Data}, \code{Functions},
+\code{Interpolation}, \code{Integral}, \code{Derivative}, \code{Fourier}, \code{Fitting}, \code{Search}, \code{Random},
+\code{Statistics} (statistics of tables, Section~\ref{sec:tables}), \code{StatisticalTests} and \code{LinearAlgebra}.
 Figure~\ref{fig:hierarchy} shows the class hierarchy of the functions and of the data.
 
 \begin{figure*}[tp]
@@ -17,7 +17,7 @@ Figure~\ref{fig:hierarchy} shows the class hierarchy of the functions and of the
   \caption{Class hierarchy of the functions and histograms of \Datum{}. Open arrows point to the base class.
   (a)~Functions (\code{core/Math/Functions}); (b)~data points and histograms (\code{core/Math/Data});
   (c)~histogram folders of the analyses (\code{src/analysis}). Dashed boxes are views (\code{ProjectedFunction})
-  or optional modules (Jets).}
+  or optional modules (Jets, and the models).}
   \label{fig:hierarchy}
 \end{figure*}
 
@@ -28,16 +28,25 @@ Figure~\ref{fig:hierarchy} shows the class hierarchy of the functions and of the
 \paragraph{Data points.}
 \code{DataPoints} is the abstract base of every set of measured or computed values. A set has a rank $r$, the number
 of its coordinates, and each of its points has coordinates $\mathbf{x}_i = (x_{i,1},\dots,x_{i,r})$ with their
-uncertainties, a value $y_i$, a statistical uncertainty $\sigma_i$ and a systematic uncertainty $s_i$. The interface
-(\code{coordinatesAt()}, \code{valueAt()}, \code{statErrorAt()}, \code{sysErrorAt()}) is the same for every rank, so
+uncertainties, a value $y_i$, a statistical uncertainty $\sigma_i$ and a systematic uncertainty with an upper side
+$s_i^+$ and a lower side $s_i^-$, equal when it is symmetric. The interface
+(\code{coordinatesAt()}, \code{valueAt()}, \code{statErrorAt()}, \code{sysErrorPlusAt()}, \code{sysErrorMinusAt()}) is the same for every rank, so
 that the fitter, the extremum searches and the graphics work on any set of points without knowing how it is stored.
 Two classes store points: \code{DataPointsVector}, a vector of point objects (\code{DataPoint2D},
 \code{DataPoint3D}, \code{DataPointND}), and \code{DataPointColumns}, one vector per quantity, which is more compact
 for large sets. A set of points also holds the fits made to it (Section~\ref{sec:fitting}).
 
+A set can also have a \emph{common} systematic uncertainty (\code{setCommonSyst()}), shared by all its points, such as
+that of a luminosity or of a normalisation. It is relative to the values, has an upper and a lower side, and is kept
+apart from the uncertainties of the points: it is not added to them, and is saved with the set. The common
+uncertainties of the operands of a sum, difference, product or ratio are added in quadrature, each side separately,
+the sides of the operand that enters with a negative sign, or as a divisor, being exchanged.
+
 \paragraph{Partitions.}
-The binning of a histogram is a \code{Partition}: a regular partition of a space of any rank, built one axis at a
-time. Axis $k$ is divided into $n_k$ bins of equal width over $[a_k, b_k)$. A bin is addressed by its indices
+The binning of a histogram is a \code{Partition} of a space of any rank, built one axis at a time. Axis $k$ is
+divided into $n_k$ bins over $[a_k, b_k)$, either regular, of equal width, or variable, given by their $n_k+1$
+increasing edges (\code{isRegular()}, \code{binEdges()}); a partition can have axes of both kinds. The lower edge of a
+bin belongs to it, and the upper edge does not. A bin is addressed by its indices
 $(i_0, i_1, \dots)$ along the axes, by the coordinates of a point inside it, or by a single global index
 \begin{align}
   g &= i_0 + n_0\,\bigl(i_1 + n_1\,(i_2 + \dots)\bigr), \qquad \\ \nonumber &\hspace{0.2in} 0 \le g < \prod_k n_k ,
@@ -62,7 +71,8 @@ The histogram library includes the operations the analyses need on their histogr
 projections and reductions (for example from $(\eta_1,\varphi_1,\eta_2,\varphi_2)$ to $(\Delta\eta,\Delta\varphi)$), symmetrisation, shifts of the $\Delta\varphi$ range, and the computation of the correlation functions of Section~\ref{sec:observables}: products of single-particle densities, cumulants $C_2$, normalised cumulants $R_2$, the correlators $\avg{\Delta\pT\Delta\pT}$ and $G_2$, balance functions, and the factorial moments and $\nudyn$ of multiplicity distributions. A histogram of any rank is rebinned by merging its bins $n$ by $n$ along every axis, or by a factor per axis
 (\code{Histogram::rebin()}): an axis of $m$ bins becomes one of $\lceil m/n\rceil$ bins of $n$ times the width, the
 contents summed and the uncertainties added in quadrature; when $n$ does not divide $m$, the last bin covers only the
-$r = m \bmod n$ last bins, and its content is scaled by $n/r$ so that it counts as $n$ bins, as the others. A profile
+$r = m \bmod n$ last bins, and its content is scaled by $n/r$ so that it counts as $n$ bins, as the others (on an axis
+of variable bins, it is not scaled). A profile
 is rebinned by merging its sums, which gives the weighted mean of the entries of the bins merged.
 
 \paragraph{Profiles.}
@@ -71,7 +81,65 @@ uncertainty. Each bin keeps the sums of the weights $w$, of their squares, of $w
 the mean and the bin uncertainty the standard error of the mean. Adding two profiles combines these sums, so
 merging the profiles of several jobs or sub-samples gives the exact weighted mean.
 
+\paragraph{Histograms with systematic uncertainties.}
+\code{HistogramSyst} derives from \code{Histogram} and adds to each bin $g$ the upper and lower systematic
+uncertainties of its value, $s_g^+$ and $s_g^-$, set by \code{setBinSystAt()}. They are uncertainties of the bin value,
+not of its entries: filling a bin does not change them. Arithmetic propagates them to first order, each side
+separately, for independent operands: in quadrature for sums, differences, products and ratios, an operand that enters
+with a negative derivative (the second of a difference, the divisor of a ratio) contributing its lower side to the
+upper side of the result, and conversely. When bins are merged, their systematic uncertainties are added linearly, as
+correlated from bin to bin, whereas their statistical uncertainties are added in quadrature:
+\begin{widetext}
+\begin{verbatim}
+Datum::MATH::HistogramSyst h("pt", "dN/dpT (1/GEV)", {0.0, 1.0, 2.0, 4.0, 8.0});
+h.setBinAt(1, 1, 120.0, 11.0);       // bin 1, one entry: 120 +- 11 (stat)
+h.setBinSystAt(1, 6.0, 4.0);         // +6 -4 (syst)
+h.setCommonSyst(0.03);               // 3% of the value of every bin
+\end{verbatim}
+\end{widetext}
+
 % ---------------------------------------------------------------------------------------------------------------
+\begin{table*}[t]
+  \centering
+  \caption{Parameterised functions of \Datum{} (\code{core/Math/Functions}).}
+  \label{tab:functions}
+  \small
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Class & Rank & Form \\
+    \midrule
+    \code{Polynomial} (\code{Constant} to \code{Quartic}) & 1 & $\sum_{k=0}^{n} c_k x^k$ \\
+    \code{Normal} & 1 & $A\, e^{-(x-\mu)^2/2\sigma^2}$ \\
+    \code{LogNormal} & 1 & $\dfrac{A}{x\sigma\sqrt{2\pi}}\, e^{-(\ln x-\mu)^2/2\sigma^2}$ \\
+    \code{Exponential} & 1 & $a\, e^{b x}$ \\
+    \code{LegendreSeries}, \code{ChebyshevSeries} & 1 & $\sum_{k=0}^{N} c_k P_k(t)$, $t\in[-1,1]$ \\
+    \code{HermiteSeries} & 1 & $\sum_{k=0}^{N} c_k H_k(t)$ \\
+    \code{LaguerreSeries} & 1 & $\sum_{k=0}^{N} c_k L^{\alpha}_k(t)$ \\
+    \code{BesselJFunction} (and \code{Y}, \code{I}, \code{K}) & 1 & $A\, Z_n\bigl(k(x-x_0)\bigr)$ \\
+    \code{Normal2D} & 2 & $A\exp\!\left[-\dfrac{u^2 - 2\rho u v + v^2}{2(1-\rho^2)}\right]$ \\
+    \code{Polynomial2D} & 2 & $\sum_{i+j\le N} c_{ij}\, t^i s^j$ \\
+    \code{FourierDecomposition} & 1 & $k + \sum_{n=1}^{n_{\max}} \left[c_n \cos nx + s_n \sin nx\right]$ \\
+    \code{FourierFlow} & 1 & $k\left[1 + 2\sum_{n=1}^{n_{\max}} v_n \cos n(x-\psi_n)\right]$ \\
+    \code{BezierCurve} & 1 & cubic B\'ezier segments through knots $(x_k, y_k)$ \\
+    \code{Boxcar}, \code{Triangle} & 1 & $A$ for $|u| < w/2$; $A\,(1-|u|/w)$ for $|u| < w$ \\
+    \code{Sinc} & 1 & $A \sin(qu)/(qu)$ \\
+    \code{TwoSidedExponential} & 1 & $A\,e^{-|u|/\tau}$ \\
+    \code{OneSidedExponential} & 1 & $A\,e^{-u/\tau}$ for $u \ge 0$ \\
+    \code{DampedOscillation} & 1 & $A\,e^{-u/\tau} \sin(\omega u + \phi)$ for $u \ge 0$ \\
+    \code{GaussianWavePacket} & 1 & $A\,e^{-u^2/2\sigma^2} \cos(k_0 u + \phi)$ \\
+    \code{HyperbolicSecant} & 1 & $A\,\mathrm{sech}(u/s)$ \\
+    \code{HermiteFunction} & 1 & $A\,H_n(t)\,e^{-t^2/2}/\sqrt{2^n n!\sqrt{\pi}}$, $t = u/s$ \\
+    \code{Voigt} & 1 & $A$ times the convolution of a Gaussian ($\sigma$) and a Cauchy density ($\gamma$) \\
+    \code{HeavisideStep}, \code{DiracComb} & 1 & $A\,\theta(u)$; $A \sum_m \delta(u - mL)$ \\
+    Distributions (Table~\ref{tab:distributions}) & 1 to $m-1$ & $A\, p(\mathbf{x};\boldsymbol{\theta})$ \\
+    \code{ParameterizedComposite} & any & $\sum_k c_k f_k$, $\prod_k c_k f_k$, $(c_1 f_1)/(c_2 f_2)$, or $f(x)\,g(y)$ \\
+    \bottomrule
+  \end{tabular}
+  \par\smallskip
+  \raggedright\footnotesize In \code{Normal2D}, $u=(x-\mu_x)/\sigma_x$ and $v=(y-\mu_y)/\sigma_y$. In \code{Polynomial2D} and the
+  series, $t$ and $s$ are $x$ and $y$ mapped onto the domain of the polynomials. In the signal functions, $u = x - x_0$.
+\end{table*}
+
 \subsection{Functions}
 \label{sec:functions}
 
@@ -106,7 +174,7 @@ rank one; its parameters are read with \code{parameters()} and \code{parameter(i
 and \code{setParameterLimits(i, min, max)}. \code{clone()} returns a copy of the function's own class, which is how
 fits keep the fitted function:
 \begin{widetext}
-\begin{verbatim}[language=C++]
+\begin{verbatim}
 using namespace Datum::MATH;
 Normal g(100.0, 0.0, 1.0);              // amplitude, mean, width: parameters 0, 1, 2
 double y  = g(0.5);                     // g.evaluateAt(0.5); rank 2: g.evaluateAt(x, y)
@@ -128,7 +196,7 @@ one, the vector version for any rank); the base class provides the others, and n
 integrals until the class overrides them with analytical ones. Implementing \code{clone()} and registering the class
 let fits of it be copied, saved and read back:
 \begin{widetext}
-\begin{verbatim}[language=C++]
+\begin{verbatim}
 class Power : public ParameterizedFunction     // f(x) = a x^n
 {
 public:
@@ -156,41 +224,13 @@ conditioned in fits; the series of orthogonal polynomials map the range of a fit
 polynomials (for example $[-1,1]$ for Legendre and Chebyshev polynomials), where they are nearly orthogonal, and
 being linear in their coefficients, their least-squares coefficients are obtained exactly. The Fourier decompositions
 (Section~\ref{sec:fourier}) describe functions of an angle, and the B\'ezier curves, smooth curves through knots
-moved with the mouse, describe efficiencies and resolutions in DatumGui. Twelve probability distributions, discrete,
-continuous and multivariate, are presented in Section~\ref{sec:distributions}. The library also includes
+moved with the mouse, describe efficiencies and resolutions in DatumGui. Thirteen probability distributions, discrete,
+continuous and multivariate, are presented in Section~\ref{sec:distributions}. The signal functions (from
+\code{Boxcar} to \code{DiracComb}) are the usual shapes of signals and wave packets, whose Fourier transforms are known
+(Section~\ref{sec:fouriertransform}). The library also includes
 special functions without parameters (gamma, beta and incomplete gamma functions, Bessel, Legendre and Laguerre functions, spherical harmonics) and scalar fields, functions of any rank defined by their values on a regular mesh and interpolated multilinearly, which Therminator3 uses for its chemical potentials and viscosity (Section~\ref{sec:therminator}).
 
 
-\begin{table*}[t]
-  \centering
-  \caption{Parameterised functions of \Datum{} (\code{core/Math/Functions}).}
-  \label{tab:functions}
-  \small
-  \begin{tabular}{@{}lll@{}}
-    \toprule
-    Class & Rank & Form \\
-    \midrule
-    \code{Polynomial} (\code{Constant} to \code{Quartic}) & 1 & $\sum_{k=0}^{n} c_k x^k$ \\
-    \code{Normal} & 1 & $A\, e^{-(x-\mu)^2/2\sigma^2}$ \\
-    \code{LogNormal} & 1 & $\dfrac{A}{x\sigma\sqrt{2\pi}}\, e^{-(\ln x-\mu)^2/2\sigma^2}$ \\
-    \code{Exponential} & 1 & $a\, e^{b x}$ \\
-    \code{LegendreSeries}, \code{ChebyshevSeries} & 1 & $\sum_{k=0}^{N} c_k P_k(t)$, $t\in[-1,1]$ \\
-    \code{HermiteSeries} & 1 & $\sum_{k=0}^{N} c_k H_k(t)$ \\
-    \code{LaguerreSeries} & 1 & $\sum_{k=0}^{N} c_k L^{\alpha}_k(t)$ \\
-    \code{BesselJFunction} (and \code{Y}, \code{I}, \code{K}) & 1 & $A\, Z_n\bigl(k(x-x_0)\bigr)$ \\
-    \code{Normal2D} & 2 & $A\exp\!\left[-\dfrac{u^2 - 2\rho u v + v^2}{2(1-\rho^2)}\right]$ \\
-    \code{Polynomial2D} & 2 & $\sum_{i+j\le N} c_{ij}\, t^i s^j$ \\
-    \code{FourierDecomposition} & 1 & $k + \sum_{n=1}^{n_{\max}} \left[c_n \cos nx + s_n \sin nx\right]$ \\
-    \code{FourierFlow} & 1 & $k\left[1 + 2\sum_{n=1}^{n_{\max}} v_n \cos n(x-\psi_n)\right]$ \\
-    \code{BezierCurve} & 1 & cubic B\'ezier segments through knots $(x_k, y_k)$ \\
-    Distributions (Table~\ref{tab:distributions}) & 1 to $m-1$ & $A\, p(\mathbf{x};\boldsymbol{\theta})$ \\
-    \code{ParameterizedComposite} & any & $\sum_k c_k f_k$, $\prod_k c_k f_k$, $(c_1 f_1)/(c_2 f_2)$, or $f(x)\,g(y)$ \\
-    \bottomrule
-  \end{tabular}
-  \par\smallskip
-  \raggedright\footnotesize In \code{Normal2D}, $u=(x-\mu_x)/\sigma_x$ and $v=(y-\mu_y)/\sigma_y$. In \code{Polynomial2D} and the
-  series, $t$ and $s$ are $x$ and $y$ mapped onto the domain of the polynomials.
-\end{table*}
 
 \paragraph{Composite functions.}
 A \code{ParameterizedComposite} is a sum of parameterised functions, $f = \sum_k f_k(\mathbf{x};\mathbf{p}_k)$, whose
@@ -202,7 +242,7 @@ $f = (c_1 f_1)/(c_2 f_2)$: the sums, differences, products, ratios and scalings 
 menu of DatumGui (Section~\ref{sec:guifunctions}) are such composites. Its derivatives and integrals are those of its
 components, analytical when theirs are. A composite can be fitted, copied and stored with its fits like any other function:
 \begin{widetext}
-\begin{verbatim}[language=C++]
+\begin{verbatim}
 Datum::MATH::ParameterizedComposite model;
 model.add("signal",     Datum::MATH::Normal(100.0, 0.0, 1.0));
 model.add("background", Datum::MATH::Linear(10.0, 0.0));
@@ -261,6 +301,7 @@ mean $\mu$ at $k$.
 			\code{ChiSquare} & $k$ & $k$ & $2k$ \\
 			\code{FDistribution} & $d_1$, $d_2$ & $d_2/(d_2-2)$ ($d_2 > 2$) &
 			$\dfrac{2 d_2^2 (d_1 + d_2 - 2)}{d_1 (d_2-2)^2 (d_2-4)}$ ($d_2 > 4$) \\
+			\code{GammaDistribution} & $\alpha$, $\theta$ & $\alpha\theta$ & $\alpha\theta^2$ \\
 			\code{Cauchy} & $x_0$, $\gamma$ & undefined & undefined \\
 			\code{MaxwellBoltzmann} & $a$ & $2a\sqrt{2/\pi}$ & $a^2 (3\pi - 8)/\pi$ \\
 			\code{Weibull} & $k$, $\lambda$ & $\lambda\,\Gamma(1 + 1/k)$ & $\lambda^2\left[\Gamma(1 + 2/k) - \Gamma^2(1 + 1/k)\right]$ \\
@@ -312,7 +353,7 @@ Between  integer values, the factorials and binomial coefficients are continued 
 $k! = \Gamma(k+1)$ and $\binom{n}{k} = \Gamma(n+1)/[\Gamma(k+1)\,\Gamma(n-k+1)]$, so that $f$ is a smooth function of $k$ and of the parameters, equal to $A\,P(k)$ at the integers and zero outside the support: $\sum_k f(k) = A$. A histogram of counts, with bins of width one centred on the integers, is fitted by comparing each bin to the value of $f$ at its centre (not to the integral of the continuation over the bin, which is not $P(k)$). The probability $P(k)$, the cumulative distribution and the moments are those of the counts. The cumulative distributions of the Poisson and negative binomial distributions are $Q(k+1, \mu)$ and the regularised incomplete beta function $I_q(\kappa, k+1)$; the others are sums.
 
 \paragraph{Continuous distributions.}
-The densities of Student's $t$ of $\nu$ degrees of freedom, location $\mu$ and scale $\sigma$, of the $\chi^2$ of $k$ degrees of freedom, of Fisher's $F$ of $d_1$ and $d_2$ degrees of freedom, of Cauchy (Breit--Wigner), of Maxwell--Boltzmann and of Weibull are
+The densities of Student's $t$ of $\nu$ degrees of freedom, location $\mu$ and scale $\sigma$, of the $\chi^2$ of $k$ degrees of freedom, of Fisher's $F$ of $d_1$ and $d_2$ degrees of freedom, of Cauchy (Breit--Wigner), of Maxwell--Boltzmann, of Weibull and of the gamma distribution of shape $\alpha$ and scale $\theta$ are
 \begin{widetext}
 	\begin{align}
   p_t(x;\nu,\mu,\sigma) &= \frac{\Gamma\bigl(\tfrac{\nu+1}{2}\bigr)}{\sqrt{\nu\pi}\,\Gamma\bigl(\tfrac{\nu}{2}\bigr)\,\sigma}
@@ -322,7 +363,8 @@ The densities of Student's $t$ of $\nu$ degrees of freedom, location $\mu$ and s
      \sqrt{\frac{(d_1 x)^{d_1}\, d_2^{d_2}}{(d_1 x + d_2)^{d_1 + d_2}}}, \qquad x \ge 0, \\
   p_C(x;x_0,\gamma) &= \frac{\gamma}{\pi\left[(x-x_0)^2 + \gamma^2\right]}, \\
   p_{\mathrm{MB}}(v;a) &= \sqrt{\frac{2}{\pi}}\, \frac{v^2}{a^3}\, e^{-v^2/2a^2}, \qquad v \ge 0, \\
-  p_W(x;k,\lambda) &= \frac{k}{\lambda} \left(\frac{x}{\lambda}\right)^{k-1} e^{-(x/\lambda)^k}, \qquad x \ge 0 .
+  p_W(x;k,\lambda) &= \frac{k}{\lambda} \left(\frac{x}{\lambda}\right)^{k-1} e^{-(x/\lambda)^k}, \qquad x \ge 0, \\
+  p_\Gamma(x;\alpha,\theta) &= \frac{x^{\alpha-1}\, e^{-x/\theta}}{\Gamma(\alpha)\,\theta^{\alpha}}, \qquad x \ge 0 .
 \end{align}
 %\end{widetext}
 Their cumulative distributions $F_x$ are computed based on the regularised incomplete beta function $I_z(a,b)$,
@@ -333,7 +375,8 @@ Their cumulative distributions $F_x$ are computed based on the regularised incom
   F_F &= I_{d_1 x/(d_1 x + d_2)}\bigl(\tfrac{d_1}{2}, \tfrac{d_2}{2}\bigr),\\
   F_C &= \frac{1}{2} + \frac{1}{\pi}\arctan\frac{x - x_0}{\gamma}, \quad\\
   F_{\mathrm{MB}}& = \mathrm{erf}\left(\frac{u}{\sqrt{2}}\right) - \sqrt{\frac{2}{\pi}}\, u\, e^{-u^2/2} \;(u = v/a), \quad\\
-  F_W &= 1 - e^{-(x/\lambda)^k} .
+  F_W &= 1 - e^{-(x/\lambda)^k}, \quad\\
+  F_\Gamma &= P\bigl(\alpha, \tfrac{x}{\theta}\bigr) .
 \end{align}
 \end{widetext}
 The degrees of freedom need not be integers. Student's $t$ of one degree of freedom is the Cauchy distribution of
@@ -359,7 +402,7 @@ distribution and the beta distribution $x^{\alpha_1-1}(1-x)^{\alpha_2-1}/B(\alph
 functions of two variables, drawn and fitted as such. The counts of the multinomial distribution are continued
 between the integers as above.
 \begin{widetext}
-\begin{verbatim}[language=C++]
+\begin{verbatim}
 Datum::MATH::NegativeBinomialDistribution nbd(nEvents, 20.0, 2.0);  // A, mean, k
 Datum::MATH::Fitter fitter(nbd, multiplicity);                       // a histogram of counts
 Datum::MATH::FitResult r = fitter.fit();
@@ -397,19 +440,17 @@ The three steering classes share one pattern. The method is an enumeration, give
 accessible. The values, derivatives and integrals of a function or table are obtained by the same calls whatever the
 method chosen:
 \begin{widetext}
-\begin{verbatim}[language=C++]
+\begin{verbatim}
 using namespace Datum::MATH;
 Interpolation f(x, y, Interpolation::Spline);   // a Function through the points (x_i, y_i)
 double v = f(2.5);
 double s = f.integralInRange(0.0, 4.0);         // exact for the splines and Linear
 
-Integration integration(Integration::Romberg, 1.0E-10);   // or Trapezoid, Simpson,
-                                                          // GaussLegendre, MonteCarlo, Automatic
-IntegralResult r = integration.integrate(g, 0.0, 1.0);    // value, error, nEvaluations, converged
+Integration integration(Integration::Romberg, 1.0E-10);   // or Trapezoid, Simpson, ...
+IntegralResult r = integration.integrate(g, 0.0, 1.0);    // value, error, converged
 double w = integration.integral(h, low, high);            // h of any rank, over a box
 
-Differentiation differentiation(Differentiation::Cubic);  // or Automatic, Analytical,
-                                                          // Linear, Quadratic, Polynomial
+Differentiation differentiation(Differentiation::Cubic);  // or Linear, Polynomial, ...
 double d2 = differentiation.derivative(g, 0.3, 2);        // g''(0.3)
 Derivative dg(g);                     // g' as a Function: analytical when g provides it
 \end{verbatim}
@@ -422,14 +463,12 @@ Monte Carlo beyond. \code{Differentiation} and \code{Interpolation} are configur
 and \code{setPoints()} for the second.
 
 
-\begin{widetext}
-\begin{figure}[t]
+\begin{figure*}[t]
   \centering
   \includegraphics[width=\columnwidth]{InterpolationClasses}
   \caption{Classes of interpolation (\code{core/Math/Interpolation}) and their users. Boxes: abstract classes (blue), classes (light blue), the entry classes of the folder (green), free functions (yellow), classes of other folders (grey, dashed). Open triangles point to the base class; dashed lines are dependencies, the diamond marking the owner.}
   \label{fig:interpolation}
-\end{figure}
-\end{widetext}
+\end{figure*}
 
 \paragraph{Interpolation.}
 Figure~\ref{fig:interpolation} shows the classes of the folder.
@@ -495,14 +534,12 @@ interpolation;
 \item \code{interpolateMultilinear}, which weights the $2^r$ corners of the cell of a regular grid of rank $r$ by products of $1-u_k$ and $u_k$, the fractional positions $u_k$ in the cell. Scalar fields use it.
 \end{itemize}
 
-\begin{widetext}
 \begin{figure*}[t]
   \centering
   \includegraphics[width=0.9\textwidth]{IntegralClasses}
   \caption{Classes of integration (\code{core/Math/Integral}) and their users. Boxes: abstract classes (blue), classes (light blue), the entry classes of the folder (green), free functions (yellow), classes of other folders (grey, dashed). Open triangles point to the base class; dashed lines are dependencies, the diamond marking the owner.}
   \label{fig:integral}
 \end{figure*}
-\end{widetext}
 
 \paragraph{Integrators.}
 Figure~\ref{fig:integral} shows the classes of the folder.
@@ -576,14 +613,12 @@ integrated with the parabola through the last three points);
 Section~\ref{sec:basicgen} build their cumulative distributions.
 \end{itemize}
 
-\begin{widetext}
-\begin{figure}[h]
+\begin{figure*}[t]
   \centering
   \includegraphics[width=0.8\textwidth]{DerivativeClasses}
   \caption{Classes of differentiation (\code{core/Math/Derivative}). Boxes: abstract classes (blue), classes (light blue), the entry classes of the folder (green), free functions (yellow), classes of other folders (grey, dashed). Open triangles point to the base class; dashed lines are dependencies, the diamond marking the owner.}
   \label{fig:derivative}
-\end{figure}
-\end{widetext}
+\end{figure*}
 
 \paragraph{Differentiation.}
 Figure~\ref{fig:derivative} shows the classes of the folder.
@@ -640,7 +675,7 @@ applies the same scheme as a function of the same rank: it computes the analytic
 numerically at each call. The function differentiated is referred to, not copied; a \code{std::shared\_ptr} shares
 its ownership instead. A \code{Derivative} can itself be integrated, plotted, fitted or differentiated again:
 \begin{widetext}
-\begin{verbatim}[language=C++]
+\begin{verbatim}
 Polynomial p{1.0, -2.0, 0.0, 4.0};
 Derivative d3(p, 3);                        // 24, analytical: three polynomials
 Normal g(1.0, 0.0, 1.5);
@@ -675,8 +710,9 @@ $\chi^2$,
   \chi^2(\mathbf{p}) &= \sum_{i} \frac{\bigl(y_i - f(\mathbf{x}_i;\mathbf{p})\bigr)^2}{V_i},\\
   \qquad V_i& = \sigma_i^2 + s_i^2 + \sum_{k} \left(\frac{\partial f}{\partial x_k}\right)^{\!2} \sigma_{x_k,i}^2 ,
 \end{align}
-where the systematic uncertainties $s_i$ and the effective variance from the coordinate uncertainties are included
-on request (for rank one, the covariance of $x$ and $y$ is included as well). Points without an uncertainty, such as
+where the systematic uncertainties $s_i = \max(s_i^+, s_i^-)$ and the effective variance from the coordinate uncertainties are included
+on request (for rank one, the covariance of $x$ and $y$ is included as well); the common systematic uncertainty of the
+set is not. Points without an uncertainty, such as
 the empty bins of a histogram, are left out. For histograms with few entries per bin, the binned Poisson likelihood
 ratio of Baker and Cousins~\cite{Baker:1983tu},
 \begin{align}
@@ -749,7 +785,7 @@ the function being recreated through the registry, so that a fit made in a progr
 DatumGui, and the reverse. The residuals of a fit, $y_i - f(\mathbf{x}_i)$ or the pulls, are computed for the points
 used, and the fits of rank two of a histogram can be projected onto either axis with the histogram:
 \begin{widetext}
-\begin{verbatim}[language=C++]
+\begin{verbatim}
 Datum::MATH::Normal model(100.0, 0.0, 1.0);            // starting values
 Datum::MATH::Fitter fitter(model, histogram);          // chi square by default
 fitter.exclude(0, 4.5, 5.5);                         // leave a region out
@@ -834,15 +870,65 @@ largest and root-mean-square differences between the points and the decompositio
 given to its samples is chosen by the user; with the default, one, the $\chi^2$ is the sum of the squared
 differences.
 \begin{widetext}
-\begin{verbatim}[language=C++]
-Datum::MATH::CalculateFourierDecomposition calculator(4, Datum::MATH::FourierDecomposition::kFlow,
-                                                    Datum::MATH::CalculateFourierDecomposition::kFit);
+\begin{verbatim}
+using namespace Datum::MATH;
+CalculateFourierDecomposition calculator(4, FourierDecomposition::kFlow,
+                                         CalculateFourierDecomposition::kFit);
 calculator.setBinAveraging(true);                       // contents: averages over the bins
-Datum::MATH::FourierDecomposition d = calculator.calculate(histogram);
+FourierDecomposition d = calculator.calculate(histogram);
 double v2 = d.flow(2), error = calculator.result().errors[d.harmonicIndex(2)];
 double chi2PerNdf = calculator.chiSquarePerDegreeOfFreedom();
 \end{verbatim}
 \end{widetext}
+
+% ---------------------------------------------------------------------------------------------------------------
+\subsection{Fourier transforms}
+\label{sec:fouriertransform}
+
+\paragraph{Transforms of functions.}
+The functions of \Datum{} give their Fourier transforms, with the convention
+\begin{align}
+  F(k) = \int f(x)\, e^{-ikx}\, dx ,
+\end{align}
+over the whole line (\code{fourierTransform()}) or over a domain $[a,b]$ (\code{fourierTransform(a, b)}). The result is a
+\code{FourierTransform}, itself a \code{Function} of $k$: \code{valueAt(k)} gives the complex number $F(k)$, and
+\code{evaluateAt(k)} the part chosen by \code{setPart()}, real or imaginary part, modulus, squared modulus (the power
+spectrum) or phase, so that a transform is drawn, integrated or fitted like any function. It is that of the function
+when it was computed, and does not follow later changes of its parameters. On a domain of length $L = b-a$, the
+coefficients of the Fourier series of the periodic function equal to $f$ on the domain follow from the same transform,
+\begin{align}
+  c_n = \frac{1}{L}\,F_{[a,b]}\!\left(\frac{2\pi n}{L}\right), \qquad f(x) = \sum_{n=-\infty}^{\infty} c_n\, e^{2\pi i n x/L} .
+\end{align}
+
+\paragraph{Exact and approximate transforms.}
+How a transform was obtained is recorded with it (\code{method()}). It is in closed form on the whole line for the
+Gaussian functions of one and two variables, most of the distributions of Table~\ref{tab:distributions}, some Bessel
+functions, and the signal functions of Table~\ref{tab:functions} other than the step and the comb, whose transforms are
+not functions. It is exact on a domain for the polynomials, the orthogonal series, the exponential, the B\'ezier
+curves, the Fourier decompositions, the Gaussian, and several of the signal functions. These transforms use special
+functions where needed: the Faddeeva function $w(z) = e^{-z^2}\mathrm{erfc}(-iz)$ for Gaussians cut by a domain,
+spherical Bessel functions for polynomials, and Bessel functions $K_\nu$ of real order for Student's $t$. The
+distributions of counts are transformed as such, $F(k) = \sum_m P(m)\, e^{-ikm}$.
+
+For the other functions of one variable, $f$ is replaced on the domain by a series of Legendre polynomials, whose
+degree is raised until its last coefficients are negligible, and whose transform is exact,
+\begin{align}
+  F(k) \simeq \frac{b-a}{2}\, e^{-ik(a+b)/2} \sum_{n} 2(-i)^n c_n\, j_n\!\left(\frac{k(b-a)}{2}\right),
+\end{align}
+with $c_n$ the coefficients of the series and $j_n$ the spherical Bessel functions. The error is at most the integral
+of the difference between $f$ and the series over the domain, whatever $k$, so that the transform stays accurate at
+large $k$, where a quadrature of the oscillating integrand does not. The densities without a transform in closed form
+(log-normal, $F$, and Weibull of most shapes) are approximated in the same way on segments cut at their quantiles.
+\begin{widetext}
+\begin{verbatim}
+Datum::MATH::Normal g(1.0, 0.0, 2.0);
+std::unique_ptr<Datum::MATH::FourierTransform> G(g.fourierTransform());
+std::complex<double> v = G->valueAt(0.5);                    // 2 sqrt(2 pi) exp(-0.5)
+G->setPart(Datum::MATH::FourierTransform::kModulusSquared);  // the power spectrum
+std::complex<double> c3 = g.fourierCoefficient(3, -5.0, 10.0);  // period 10 from x = -5
+\end{verbatim}
+\end{widetext}
+Transforms of sampled data and of histograms, by a fast Fourier transform, are planned.
 
 % ---------------------------------------------------------------------------------------------------------------
 \subsection{Searches, random numbers, statistical tests and linear algebra}
@@ -868,14 +954,12 @@ Kolmogorov--Smirnov test are provided, with one- or two-sided alternatives, toge
 distributions they need. Upper tails are computed directly, so that small $p$-values keep their precision.
 Figure~\ref{fig:stattests} shows the functions of the folder and their dependencies.
 
-\begin{widetext}
-\begin{figure}[t]
+\begin{figure*}[t]
   \centering
   \includegraphics[width=0.8\textwidth]{StatisticalTestsClasses}
   \caption{Statistical tests (\code{core/Math/StatisticalTests}): the tests, their result and the distributions they use. Boxes: abstract classes (blue), classes (light blue), the entry classes of the folder (green), free functions (yellow), classes of other folders (grey, dashed). Open triangles point to the base class; dashed lines are dependencies, the diamond marking the owner.}
   \label{fig:stattests}
-\end{figure}
-\end{widetext}
+\end{figure*}
 
 \paragraph{Linear algebra and kinematics.}
 \code{Matrix} provides the dense matrices of the fits (products, inverses, determinants), and \code{Vector2D},
