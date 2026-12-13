@@ -2,4 +2,149 @@
 \section{Configuration keys of an analysis task}
 \label{app:xml}
 
-\todo{the keys of a typical analysis task (filters, HISTOGRAM group, SOURCE\_TASK), with an excerpt of a workflow.}
+This appendix describes the keys of an analysis task, with the pair analysis as the example. The complete list of the
+keys of a class, with their types and default values, is its template, written by
+\begin{verbatim}
+bin/Datum --xml-templates <directory> \
+  [class ...]
+\end{verbatim}
+A key is written below as a path, \code{<task>:GROUP:PARAMETER}; in the XML file, each component but the last is a
+\code{GROUP} element within the \code{TASK} element (Section~\ref{sec:xml}).
+
+\paragraph{Lists of objects.}
+Filters, efficiencies, smearers, events, particle databases and histogram folders are given as lists, all configured by
+the same keys (Table~\ref{tab:listkeys}). The objects are usually created once, by the creator tasks at the start of the
+job (\code{OWNER} true), and the other tasks name those they use (\code{OWNER} false).
+
+\begin{table*}[t]
+  \centering
+  \caption{Keys common to the lists of objects. \code{<LIST>} is \code{EVENT}, \code{EVENT\_FILTER},
+  \code{EVENT\_EFFICIENCY}, \code{EVENT\_SMEARER}, \code{PARTICLE\_DB}, \code{PARTICLE\_FILTER},
+  \code{PARTICLE\_EFFICIENCY}, \code{PARTICLE\_SMEARER} or \code{HISTOGRAM}, and $k = 0, 1, \dots, N-1$.}
+  \label{tab:listkeys}
+  \small
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Key & Type & Meaning \\
+    \midrule
+    \code{<LIST>:USE} & bool & whether the task uses the list \\
+    \code{<LIST>:N} & int & number of objects \\
+    \code{<LIST>:CREATE}, \code{IMPORT}, \code{EXPORT} & bool & whether the objects are created, read, or written by the task \\
+    \code{<LIST>:IMPORT:PATH}, \code{FILE\_NAME}, \code{BASE\_NAME} & string & where they are read from (\code{DEFAULT}: that of the job) \\
+    \code{<LIST>:EXPORT:PATH}, \code{FILE\_NAME}, \code{BASE\_NAME} & string & where they are written \\
+    \code{<LIST>:EXPORT:FORCE\_REWRITE} & bool & whether an existing file is replaced \\
+    \code{<LIST>\_<k>:NAME}, \code{TITLE} & string & name and title of object $k$ \\
+    \code{<LIST>\_<k>:OWNER} & bool & created here, or taken by name from the store of the job \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\paragraph{Conditions of the filters.}
+A filter $k$ has \code{CONDITION:N} conditions, \code{CONDITION\_0}, \code{CONDITION\_1}, \dots, each with the keys
+\code{TYPE}, \code{SUBTYPE}, \code{MINIMUM} and \code{MAXIMUM}. The types of the conditions on particles are
+\begin{itemize}
+  \item \code{DOUBLE\_RANGE}, a range of one of the quantities \code{PT}, \code{PX}, \code{PY}, \code{PZ},
+  \code{ENERGY}, \code{ETA}, \code{RAPIDITY} and \code{PHI};
+  \item \code{DOUBLE\_DUAL\_RANGE}, two ranges of the same quantities, the second given by \code{MINIMUM2} and
+  \code{MAXIMUM2};
+  \item \code{INTEGER}, the value \code{MINIMUM} of \code{PDG}, \code{CHARGE}, \code{BARYON}, \code{STRANGE} or
+  \code{CHARM}.
+\end{itemize}
+The conditions on events are of the types \code{DOUBLE\_RANGE} and \code{DOUBLE\_DUAL\_RANGE}; those on a quantity
+of selected particles name their particle filter with the key \code{SELECTION} (Section~\ref{sec:filters}).
+
+\paragraph{Histograms.}
+The group \code{HISTOGRAM} holds, with the keys of the list of folders, the binning of the histograms and the options
+that choose which are filled. An axis $x$ has the keys \code{<x>\_nbins}, \code{<x>\_min} and \code{<x>\_max}, and
+the options are booleans. Table~\ref{tab:pairkeys} lists those of the pair analysis. A folder can have a binning of
+its own: a parameter given in the group \code{HISTOGRAM\_<k>} replaces that of the group \code{HISTOGRAM} for folder
+$k$.
+
+\begin{table}[t]
+  \centering
+  \caption{Main keys of the group \code{HISTOGRAM} of \code{ParticlePairAnalyzer}, with their default values.}
+  \label{tab:pairkeys}
+  \small
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Axis & Bins & Range \\
+    \midrule
+    \code{n1} (singles per event) & 100 & 0 to 100 \\
+    \code{n2} (pairs per event) & 100 & 0 to 1000 \\
+    \code{pt} (GeV/$c$) & 18 & 0.2 to 2 \\
+    \code{eta}, \code{rapidity} & 20 & $-1$ to 1 \\
+    \code{phi} & 72 & 0 to $2\pi$ \\
+    \code{Dphi} & 36 & 0 to $2\pi$ \\
+    \code{Deta}, \code{Drapidity} & 39 & $-2$ to 2 \\
+    \midrule
+    Option & Default & \\
+    \midrule
+    \code{eta\_fill} & false & \\
+    \code{rapidity\_fill} & true & \\
+    \code{p2\_fill} & false & \\
+    \code{FillPtvsY} & false & \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Calculators.}
+The derived calculator and the balance-function calculator of an analysis have the lists of filters and the
+\code{HISTOGRAM} group of their analyzer, with the same values, and the key \code{SOURCE\_TASK}, the name of the
+analyzer task whose folders they read and complete. The folders are by default read (\code{HISTOGRAM:IMPORT} true)
+rather than created (\code{HISTOGRAM:CREATE} false).
+
+\paragraph{Event loop and job.}
+The event iterator has the number of events requested, \code{EVENT:REQUESTED:N}, and the number of events between two
+reports, \code{EVENT:REPORT:N}. The keys of the job are in the group \code{JOB} of the top-level task of a stage:
+\begin{itemize}
+  \item \code{OUTPUT\_FILE}, the Datum file holding the histograms of all the tasks (by default, the name of the task);
+  \item \code{INPUT\_FILE}, the file from which histograms are imported (\code{NONE}: none), and \code{INPUT\_PATH}, its
+  directory (by default, the output directory);
+  \item \code{SEED}, the seed of the random numbers of \Datum{} (112133 by default);
+  \item \code{NORMALIZE}, false for histograms kept as raw counts (Section~\ref{sec:subsample}).
+\end{itemize}
+
+\paragraph{Excerpt.}
+The following excerpt of a workflow defines a filter selecting positive pions and the pair analysis using it; the
+parts left out are marked by dots.
+\begin{widetext}
+{\footnotesize
+\begin{verbatim}
+<TASK name="ParticleFilters" class="Datum::ParticleFilterCreator" severity="INFO">
+  <GROUP name="PARTICLE_FILTER">
+    <PARAMETER name="USE" type="bool">true</PARAMETER>
+    <PARAMETER name="N" type="int">2</PARAMETER> ...
+  </GROUP>
+  <GROUP name="PARTICLE_FILTER_0">
+    <PARAMETER name="NAME" type="string">PiP</PARAMETER>
+    <PARAMETER name="TITLE" type="string">#pi^{+}</PARAMETER>
+    <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+    <GROUP name="CONDITION"><PARAMETER name="N" type="int">2</PARAMETER></GROUP>
+    <GROUP name="CONDITION_0">
+      <PARAMETER name="TYPE" type="string">DOUBLE_RANGE</PARAMETER>
+      <PARAMETER name="SUBTYPE" type="string">PT</PARAMETER>
+      <PARAMETER name="MINIMUM" type="double">0.2</PARAMETER>
+      <PARAMETER name="MAXIMUM" type="double">2</PARAMETER>
+    </GROUP>
+    <GROUP name="CONDITION_1">
+      <PARAMETER name="TYPE" type="string">INTEGER</PARAMETER>
+      <PARAMETER name="SUBTYPE" type="string">PDG</PARAMETER>
+      <PARAMETER name="MINIMUM" type="double">211</PARAMETER>
+      <PARAMETER name="MAXIMUM" type="double">211</PARAMETER>
+    </GROUP>
+  </GROUP> ...
+</TASK>
+...
+<TASK name="ParticlePairAnalyzer" class="Datum::ParticlePairAnalyzer" severity="INFO">
+  <GROUP name="PARTICLE_FILTER_0">
+    <PARAMETER name="NAME" type="string">PiP</PARAMETER>
+    <PARAMETER name="OWNER" type="bool">false</PARAMETER> ...
+  </GROUP>
+  <GROUP name="HISTOGRAM">
+    <PARAMETER name="USE" type="bool">true</PARAMETER>
+    <PARAMETER name="CREATE" type="bool">true</PARAMETER>
+    <PARAMETER name="Dphi_nbins" type="int">36</PARAMETER> ...
+  </GROUP> ...
+</TASK>
+\end{verbatim}}
+\end{widetext}

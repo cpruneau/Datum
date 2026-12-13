@@ -5,6 +5,10 @@ bin
 lib
 bin*
 lib*
+# lib* above also matched the autotools sources of the bundled FastJet: keep them in the repository
+!**/m4/libtool.m4
+# FastJet built and installed by BuildDatum.py (from fastjet-X.Y.Z)
+external/fastjet/
 !src/**/Binary*
 !external/yaml-cpp/**/binary.*
 DOC
@@ -80,3 +84,39 @@ DB/FunctionCatalog.xml
 
 # videos (large files, kept out of git)
 docs/video/
+
+# FastJet build products (machine-specific; BuildDatum.py rebuilds them on each computer)
+fastjet-*/**/.deps/
+fastjet-*/**/.libs/
+fastjet-*/**/config.status
+fastjet-*/**/config.log
+fastjet-*/**/libtool
+fastjet-*/**/stamp-h[0-9]*
+fastjet-*/**/*.lo
+fastjet-*/**/*.la
+fastjet-*/fastjet-config
+/fastjet-*/example/01-basic
+/fastjet-*/example/02-jetdef
+/fastjet-*/example/03-plugin
+/fastjet-*/example/04-constituents
+/fastjet-*/example/05-eplus_eminus
+/fastjet-*/example/06-area
+/fastjet-*/example/07-subtraction
+/fastjet-*/example/08-selector
+/fastjet-*/example/09-user_info
+/fastjet-*/example/10-subjets
+/fastjet-*/example/11-filter
+/fastjet-*/example/12-boosted_higgs
+/fastjet-*/example/13-boosted_top
+/fastjet-*/example/14-groomers
+/fastjet-*/example/fastjet_areas
+/fastjet-*/example/fastjet_example
+/fastjet-*/example/fastjet_timing_plugins
+/fastjet-*/plugins/SISCone/siscone/examples/sample
+/fastjet-*/plugins/SISCone/siscone/examples/siscone
+/fastjet-*/plugins/SISCone/siscone/examples/siscone_area
+/fastjet-*/plugins/SISCone/siscone/examples/spherical
+/fastjet-*/plugins/SISCone/siscone/examples/test
+/fastjet-*/plugins/SISCone/siscone/examples/times
+# Outputs of Datum runs
+projects/**/*.datum

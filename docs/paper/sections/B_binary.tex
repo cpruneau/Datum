@@ -2,4 +2,110 @@
 \section{The binary format}
 \label{app:binary}
 
-\todo{the layout of a Datum file record by record; the encoding of each streamable class; version rules.}
+This appendix gives the payloads of the records of Section~\ref{sec:binary}, in the order in which their fields are
+written. A field is one of the following:
+\begin{itemize}
+  \item \code{u8}, one byte; \code{u32}, four bytes;
+  \item \code{uint}, an unsigned integer of variable length (LEB128), and \code{int}, a signed one (zigzag, then LEB128);
+  \item \code{f32} and \code{f64}, IEEE~754 numbers of four and eight bytes;
+  \item \code{string}, its length (\code{uint}), then its bytes;
+  \item \code{doubles}, an array: its length (\code{uint}) and a \code{u8}; if it is 0, every value (\code{f64}); if
+  it is 1, the number of non-zero values (\code{uint}), then, for each, the number of zeros skipped since the previous one
+  (\code{uint}) and the value (\code{f64}).
+\end{itemize}
+Every multi-byte value is little-endian, and the payload of every record begins with the name of the object
+(\code{string}), not repeated below.
+
+\paragraph{Frame.}
+A record is the tag (four bytes), the version (\code{u8}), the length of the stored payload (\code{uint}), the stored
+payload, and its CRC-32 (\code{u32}). When the high bit of the version is set, the stored payload is the length of the
+payload (\code{uint}) followed by the payload compressed by zlib, and the version is given by the other seven bits.
+
+\paragraph{Blocks shared by several classes.}
+\begin{itemize}
+  \item Common systematic uncertainty: \code{u8}, 0 for none, 1 for a symmetric one followed by its value (\code{f64}),
+  2 for an asymmetric one followed by its upper and lower sides (\code{f64} each).
+  \item Parameter: value (\code{f64}), type (\code{uint}), minimum and maximum (\code{f64} each).
+  \item Fits: the version of the block (\code{u8}), the number of fits (\code{uint}) and, for each, its length
+  (\code{uint}) and its bytes, so that a fit that cannot be read is skipped. A fit holds the class, the number of
+  parameters, the rank, the name and the title of the function; the name of each parameter and the parameter; the label;
+  the result (flags, status, method, statistic, $\chi^2$, numbers of points and of degrees of freedom, $p$-value,
+  values, uncertainties, free parameters, covariance and correlation matrices, numbers of evaluations and of
+  iterations); and the lower and upper ends of its range (\code{doubles}). Optional extensions follow, each an
+  identifier (\code{uint}), a length (\code{uint}) and its bytes: the regions included and excluded (1), and the
+  payload of the record of the function (2). Unknown extensions are skipped.
+\end{itemize}
+
+\paragraph{Histograms.}
+Table~\ref{tab:histogramrecord} gives the payload of a histogram. The records of the classes derived from it begin
+with that payload. A \code{Profile} then writes the number of bins with entries (\code{uint}) and, for each, the gap in
+index (\code{uint}) and the number of entries (\code{int}), then, for these bins, the four arrays of the sums of $w$,
+$w^2$, $wv$ and $wv^2$ (\code{f64}). A \code{HistogramSyst} writes a \code{u8}, 0 without systematic uncertainties, 1 if
+they are all symmetric, 2 otherwise, and, unless it is 0, the number of bins that have one (\code{uint}) and, for each,
+the gap in index (\code{uint}), the upper side and, for 2 only, the lower side, in the precision of the histogram.
+
+\begin{table*}[t]
+  \centering
+  \caption{Payload of a \code{Histogram} record (\code{DTMH}, version 7), after the name.}
+  \label{tab:histogramrecord}
+  \small
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Field & Encoding & Since version \\
+    \midrule
+    title; type and rank of the partition & \code{string}; \code{uint}, \code{uint} & 1 \\
+    for each axis: number of bins; minimum, maximum; title & \code{uint}; \code{f32}, \code{f32}; \code{string} & 1 \\
+    flags: bit 0, double precision; bit 1, histogram of counts & \code{u8} & 2 (bit 1: 7) \\
+    number of non-empty bins & \code{uint} & 1 \\
+    for each: gap in global index since the previous one; entries & \code{uint}; \code{int} & 1 \\
+    \quad and, unless a histogram of counts: average; its uncertainty & \code{f32} or \code{f64} each & 1 \\
+    for each axis: number of labels; for each, the bin and its label & \code{uint}; \code{uint}, \code{string} & 3 \\
+    fits & block & 4 \\
+    common systematic uncertainty & block & 5 \\
+    number of axes of variable bins; for each, its index and its $n+1$ edges & \code{uint}; \code{uint}, \code{f64} each & 6 \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\paragraph{Data points and tables.}
+\begin{itemize}
+  \item \code{DataPoint2D}: a \code{u8} whose bits 0 to 5 tell which of $x$, its uncertainty, the value, its
+  statistical uncertainty, its upper systematic uncertainty and the covariance of $x$ and $y$ are not zero, and bit 6
+  whether the lower systematic uncertainty differs from the upper one; then the values so marked (\code{f32}).
+  \code{DataPoint3D} is written in the same way, with $x$, $y$ and their uncertainties, and no covariance.
+  \item \code{DataPointND}: the rank (\code{uint}), each coordinate and its uncertainty, the value, and its statistical,
+  upper and lower systematic uncertainties (\code{f32}).
+  \item \code{DataPointsVector}: the number of points (\code{uint}); unless it is 0, the rank (\code{uint}) and the
+  points, encoded as above without their names; the fits, the common systematic uncertainty, and the title.
+  \item \code{DataPointColumns}: the rank and the number of points (\code{uint}); a flag (\code{u8}) per column, 0 if
+  it is all zero, 1 if it is written, 2 for a lower systematic uncertainty equal to the upper one; the columns written
+  (\code{f32}): each coordinate and its uncertainty, the value, its statistical, upper and lower systematic
+  uncertainties, and the covariance of $x$ and $y$; the fits, the common systematic uncertainty, and the title.
+  \item \code{Table2D}: the numbers of rows and of columns (\code{uint}); a \code{u8}, 1 if the table is a grid,
+  followed by the origin and the step along $x$ and along $y$ (\code{f64}); for each column, a \code{u8}, 0 if it is
+  all zero, 1 in single and 2 in double precision, and its values; the number of column names (\code{uint}) and
+  the names.
+\end{itemize}
+
+\paragraph{Functions, fields and matrices.}
+\begin{itemize}
+  \item \code{ParameterizedFunction}: the registered name of its class (\code{string}), the number of its parameters and
+  its rank (\code{uint}), its title; the name of each parameter and the parameter; the length (\code{uint}) and
+  the bytes of the state of the class, empty for most; the fits.
+  \item \code{ScalarField}: the title, the rank (\code{uint}), the constant value (\code{f64}), the number of axes
+  (\code{uint}, 0 for a constant field) and, for each, its ends (\code{f64}) and number of points (\code{uint}); the
+  values (\code{doubles}), unless the field is constant; the fits.
+  \item \code{Matrix}: the numbers of rows and columns (\code{uint}) and the values (\code{doubles});
+  \code{VectorND}: its components (\code{doubles}).
+\end{itemize}
+
+\paragraph{Folders.}
+The payload of a folder is its number of entries (\code{uint}) and, for each entry, its name (\code{string}), the
+length of the record of its object (\code{uint}), and that complete record, a sub-folder being a folder record. The
+lengths let a reader find the entries of a folder without decoding its objects.
+
+\paragraph{Versions.}
+The current versions are 7 for \code{Histogram}; 5 for \code{Profile} and \code{DataPointsVector}; 4 for
+\code{DataPointColumns}; 3 for \code{HistogramSyst} and \code{Table2D}; 2 for the data points and \code{ScalarField};
+and 1 for the other classes. A program reads the records of its version and of the earlier ones, and refuses those of a
+later one. The files of CAP differ by their tags only, \code{CAP} in place of \code{DTM}.
