@@ -198,19 +198,25 @@ ROOT), of the analyses (Particles, ParticleFlow, Jets, Performance, SubSample, S
 An analysis is described by a workflow file (Section~\ref{sec:xml}), which \code{RunDatum.py} composes, checks and
 runs (Fig.~\ref{fig:rundatum}). The window separates what the analysis is, its workflow, from how it is run. From top
 to bottom: a toolbar, with a Run button per stage (\emph{Run Basic}, \emph{Run Derived}, \emph{Run BF}), \emph{Run all},
-and the buttons that save, load and clear the workflow and its log; the name of the workflow file, marked
+the buttons that save, load and clear the workflow and its log, and \emph{Kill}, which stops the running job; the name
+of the workflow file, marked
 \emph{edited} when the workflow has changed since it was loaded or saved; a panel of the files of the jobs and of the
-run options; the workflow editor; the filter editor; the task list; and the output of the jobs.
+run options; the workflow editor; the filter editor; the task list; the output of the jobs; and a status line.
 
 The workflow editor lists, on the left, the task classes of the current build, read from their XML templates (which are
-regenerated when the program or the libraries are newer than them), and on the right the tasks of the workflow, in
-three tabs, one per stage: \emph{Basic} (event processing), \emph{Derived} (derived histograms) and \emph{Balance
-functions}. Tasks are added, removed, ordered and nested, a nested task being a subtask of the task above it, such as a
-generator and the analyzers inside an event iterator. A task can be added several times, each copy with its own
+regenerated when the program or the libraries are newer than them) and narrowed by a filter on their names, and on
+the right the tasks of the workflow, in three tabs, one per stage, each tab giving the number of tasks of its stage: \emph{Basic} (event processing), \emph{Derived} (derived histograms) and \emph{Balance
+functions}. Tasks are added and removed with the arrows between the two lists, ordered with \emph{Up} and
+\emph{Down}, and nested with \emph{Nest} and \emph{Unnest}, a nested task being a subtask of the task above it, such
+as a generator and the analyzers inside an event iterator. A task can be added several times, each copy with its own
 parameters. The filter editor defines the event and particle filters, the
 efficiencies and the smearers of the workflow once, by their conditions or their parameters, and so are, for the jet
 analyses, the jet settings, the jet filters, the jet-pair filters and the jet groomers (Section~\ref{sec:jets}); they are created at the
 start of the job by a filter-creator task, and each task chooses those it uses by name (Section~\ref{sec:filters}).
+The editor lists each object with where it is defined and the tasks that use it. Objects can be shared between
+workflows through selection files, XML files of their own: \emph{Import} copies the objects of a selection file into
+the workflow, \emph{Link} uses them from the file, which is read each time the workflow is loaded and written back
+when it is saved, and \emph{Export} writes objects of the workflow to such a file.
 The task list shows, for each task of the stage shown in the order of execution, the filters it uses, its number of
 histogram folders, and the first problem found in its configuration. A double click opens the window of a task, with its general
 settings (name, report level, filters, efficiencies, particle databases, parameters) and its histograms: for each list
@@ -234,20 +240,24 @@ in the \code{RUNDATUM} element of the file (Section~\ref{sec:xml}), but it is no
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=0.9\textwidth]{RunDatum}
-  \caption{The window of \code{RunDatum.py}, with a workflow of Pythia events analysed by a single-particle and a pair
-  analyzer. Top: the Run buttons of the three stages and of all of them, and the buttons of the workflow and of the
-  log; below them, the name of the workflow file, then the files of the jobs (the output file of the basic stage, those
-  of the later stages named after it) and the run options: ten sub-samples run sixteen at a time on the computer,
-  combined by their average, or a job array on a Slurm cluster, and the edges of the $\hat{p}_T$ bins. Middle: the
-  task classes of the build (left) and the tasks of the workflow in three tabs, here the basic stage, an event
-  iterator holding the Pythia generator and the two analyzers; the Derived tab holds their two calculators, the Balance
-  functions tab the calculator of the balance functions of the pair analysis. Below: the filter editor, with the
-  objects of the workflow and the tasks using each, and the task list of the stage shown, with the filters each task
-  uses and the problems found in its configuration. Bottom: the output of the jobs.}
+  \includegraphics[width=0.9\textwidth]{RunDatum.png}
+  \caption{The window of \code{RunDatum.py} with the workflow \code{RunPythiaPions.xml}, a study of charged pions in
+  Pythia events, marked \emph{edited}. Top: the Run buttons of the three stages and of all of them (\emph{Run BF} is
+  disabled, the workflow having no balance-function task), the buttons of the workflow and of the log, and
+  \emph{Kill}. Below them, the files and run options: the output directory and the output file of the basic stage,
+  \code{PythiaPionStudy}, followed by the name of the file the derived stage writes from it; ten sub-samples run
+  sixteen at a time on the computer and combined by their average at the last stage; $\hat{p}_T$ bins with edges from
+  10 to 100~GeV/$c$, summed as a differential cross section in mb; and the buttons of the Slurm cluster, not used
+  here. Middle: the task classes of the build (left) and the tasks of the basic stage (right), an event iterator
+  holding the Pythia generator and a single-particle analyzer; the Derived tab holds the calculator that the analyzer
+  brought. Below: the filter editor, with the objects of the workflow, where they are defined and the tasks that use
+  them, here an event filter and three particle filters (all particles, $\pi^+$ and $\pi^-$), and, on the right, the
+  objects of the kind selected; then the task list of the basic stage, beginning with the filter creator, which runs
+  first. Bottom: the output, here the writing of the task templates and of the function catalogue, and two warnings
+  that the later stages followed the basic stage: the derived calculator added for the analyzer, and its input file
+  set to the output file of the basic stage; and the status line.}
   \label{fig:rundatum}
 \end{figure*}
-\todo{new screenshot of RunDatum.py (three tabs, Run buttons of the stages, files and run options under the toolbar).}
 
 \paragraph{Stages and jobs.}
 The three stages are the phases of Section~\ref{sec:phases}: event processing, derived histograms and balance
@@ -267,7 +277,8 @@ prints; \code{RunDatum.py -{}-check} checks a file against the templates.
 One file is named: the output file of the basic stage. The derived stage reads it and writes a file of the same name
 with the suffix \code{Derived}, and the balance functions read that file and write one with the suffix \code{BF}, e.g.\
 \code{SinglePair.datum}, \code{SinglePairDerived.datum} and \code{SinglePairBF.datum}; the names of the later stages
-follow when the output file is renamed, so that the stages never read a file of another production. All the jobs run in
+follow when the output file is renamed, so that the stages never read a file of another production; the name of the
+file of the next stage is shown next to the output file. All the jobs run in
 the output directory. An input directory is given only to read the histograms of a production made elsewhere: the stage
 whose tab is shown then reads the input file named, and the stages after it read its output.
 
@@ -275,7 +286,7 @@ whose tab is shown then reads the input file named, and the stages after it read
 The run options set how the stages are run: one job per stage, or the sub-samples (Section~\ref{sec:subsample}). They
 are chosen in three lines: where the sub-samples run, on the computer, with the number run at once, or on a Slurm
 cluster; the number of sub-samples, the estimate of the uncertainties (sub-sample average, jackknife on the results, or
-jackknife through the stages) and, for the generators that produce events in $\hat{p}_T$ bins (Pythia and Herwig), the edges of the bins
+jackknife through the stages), the stage whose output is combined (by default the last stage run) and, for the generators that produce events in $\hat{p}_T$ bins (Pythia and Herwig), the edges of the bins
 and the normalisation of their sum, the differential cross section in mb or per event of the range covered
 (Section~\ref{sec:pythia}); and the settings of the cluster (host, directories, partition, time, memory, and the
 commands that set up the environment of the jobs), with the buttons that submit the job array over \code{ssh}, show its
