@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Datum version="1">
+  <TASK name="SubSampleCombine" class="Datum::SubSampleStatCalculator" severity="INFO">
+    <GROUP name="HISTOGRAM">
+      <GROUP name="IMPORT">
+        <PARAMETER name="PATH" type="string">/Users/aa7526/Developer/Datum/Datum/projects/Pythia/pp_13.7TeV/SinglePair1M</PARAMETER>
+        <PARAMETER name="FILE_NAME" type="string">SinglePair1MBF.datum</PARAMETER>
+      </GROUP>
+      <GROUP name="EXPORT">
+        <PARAMETER name="PATH" type="string">/Users/aa7526/Developer/Datum/Datum/projects/Pythia/pp_13.7TeV/SinglePair1M</PARAMETER>
+        <PARAMETER name="FILE_NAME" type="string">SinglePair1MBF_SubSample.datum</PARAMETER>
+      </GROUP>
+    </GROUP>
+    <PARAMETER name="MODE" type="string">SUBSAMPLE</PARAMETER>
+    <GROUP name="SUBSAMPLE">
+      <PARAMETER name="PATTERN" type="string">sub_*</PARAMETER>
+    </GROUP>
+    <PARAMETER name="WEIGHTS" type="string">EVENTS</PARAMETER>
+    <GROUP name="JACKKNIFE">
+      <PARAMETER name="WORKFLOW" type="string">NONE</PARAMETER>
+      <PARAMETER name="STAGES" type="string">NONE</PARAMETER>
+    </GROUP>
+    <GROUP name="JOB">
+      <PARAMETER name="OUTPUT_FILE" type="string">NONE</PARAMETER>
+    </GROUP>
+  </TASK>
+</Datum>

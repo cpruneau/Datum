@@ -3,7 +3,10 @@ hide:
   - navigation
 ---
 
-# Datum
+# Datum { .visually-hidden }
+
+![Datum](images/datum-logo.svg#only-light){ .wordmark }
+![Datum](images/datum-logo-dark.svg#only-dark){ .wordmark }
 
 **Datum** is a C++17 framework for simulating and analysing **correlation and fluctuation observables** in
 proton&ndash;proton, proton&ndash;nucleus and nucleus&ndash;nucleus collisions, with its own data model, file format
@@ -17,6 +20,7 @@ one published.
 [Download Datum 1.0](download.md){ .md-button .md-button--primary }
 [Read the manual](manual/index.md){ .md-button }
 [API reference](api.md){ .md-button }
+<a class="md-button" href="video/Datum_1.0_intro.mp4">Introduction video (5 min)</a>
 
 ![DatumGui](images/DatumGuiFit.jpg){ .screenshot }
 

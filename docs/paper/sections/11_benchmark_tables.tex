@@ -1,0 +1,149 @@
+% Tables of the benchmarks: written by bench/MakeTables.py from bench/results (do not edit by hand).
+
+\providecommand{\BenchCPU}{}\renewcommand{\BenchCPU}{(not measured)}
+\providecommand{\BenchCores}{}\renewcommand{\BenchCores}{(not measured)}
+\providecommand{\BenchMemory}{}\renewcommand{\BenchMemory}{(not measured)}
+\providecommand{\BenchOS}{}\renewcommand{\BenchOS}{(not measured)}
+\providecommand{\BenchCompiler}{}\renewcommand{\BenchCompiler}{(not measured)}
+\providecommand{\BenchROOT}{}\renewcommand{\BenchROOT}{(not measured)}
+\providecommand{\BenchPYTHIA}{}\renewcommand{\BenchPYTHIA}{(not measured)}
+\providecommand{\BenchDate}{}\renewcommand{\BenchDate}{(not measured)}
+\providecommand{\BenchCommit}{}\renewcommand{\BenchCommit}{(not measured)}
+
+\begin{table*}[t]
+  \centering
+  \caption{Time to fill a histogram, in nanoseconds per entry (best of three runs of $10^7$ to $2\times10^7$ entries, coordinates drawn before the timing from Gaussian distributions spanning the range, the same for both packages). Unit weights: \Datum{} keeps the number of entries, the average and its uncertainty of every bin, in single (F) or double (D) precision; ROOT keeps the sum of weights (\code{TH*F}, \code{TH*D}), and the sum of squared weights only with \code{Sumw2()} (+w2), which weighted entries need. Rank 4: \code{THnF}/\code{THnD} (dense) and \code{THnSparseD} (sparse) in ROOT, \code{Histogram} of rank 4 in \Datum{}.}
+  \label{tab:bench-fill}
+  \small
+  \begin{tabular}{@{}lrrrrrrr@{}}
+    \toprule
+     & \multicolumn{5}{c}{Unit weights} & \multicolumn{2}{c}{Weights $w\in[0.5,1.5)$} \\
+    \midrule
+     & \multicolumn{2}{c}{\Datum{}} & \multicolumn{3}{c}{ROOT} & \Datum{} & ROOT \\
+    Bins & F & D & F & D & D+w2 & D & D+w2 \\
+    \midrule
+    1D, 100 & -- & -- & -- & -- & -- & -- & -- \\
+    1D, $10^4$ & -- & -- & -- & -- & -- & -- & -- \\
+    2D, $100^2$ & -- & -- & -- & -- & -- & -- & -- \\
+    3D, $50^3$ & -- & -- & -- & -- & -- & -- & -- \\
+    4D, 518\,400 & -- & -- & -- & -- & -- & -- & -- \\
+    4D, sparse & -- & -- & -- & -- & -- & -- & -- \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+  \centering
+  \caption{Memory taken by histograms, in bytes per bin: the growth of the resident memory of the process when the histograms are created (each case in a new process), divided by their number of bins (in range); in parentheses, the size of the bin arrays alone (for ROOT, \code{TH1} and \code{TH2} only). \Datum{} stores a 32-bit number of entries, an average and its uncertainty per bin (12 bytes in single precision, 20 in double); ROOT stores the sum of weights (4 or 8 bytes), plus the sum of squared weights with \code{Sumw2()}, and the underflow and overflow bins of each axis.}
+  \label{tab:bench-memory}
+  \small
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    Histograms & \Datum{} F & \Datum{} D & ROOT F & ROOT D & ROOT D+w2 \\
+    \midrule
+    2D, $100^2$ (400 histograms) & -- & -- & -- & -- & -- \\
+    4D, 518\,400 bins (8 histograms) & -- & -- & -- & -- & -- \\
+    \bottomrule
+  \end{tabular}
+  \par\smallskip\parbox{\linewidth}{\footnotesize \code{THnSparseD} with $2\times10^6$ entries: -- bytes per filled bin, --\% of the bins filled.}
+\end{table*}
+
+\begin{table*}[t]
+  \centering
+  \caption{Files of histograms: size in bytes per bin, and times (ms, best of three) to write the file, to read all its histograms, and to open it and list its objects. 2D: $100\times100$ bins, $10^5$ entries each; 4D: 518\,400 bins, $2\times10^6$ entries each. Counts: unit weights; scaled: divided by 3 after filling (as a normalization does). \Datum{} files: default settings (counts stored as counts, records of 4~kB or more compressed with zlib when that saves 10\%); ROOT files: default compression of the installed version, \code{TH2D} and \code{THnD} with \code{Sumw2()} for weighted and scaled histograms.}
+  \label{tab:bench-file}
+  \small
+  \begin{tabular}{@{}lrrrrrrrr@{}}
+    \toprule
+    Histograms & \multicolumn{2}{c}{Bytes/bin} & \multicolumn{2}{c}{Write} & \multicolumn{2}{c}{Read} & \multicolumn{2}{c}{List} \\
+    \midrule
+     & \Datum{} & ROOT & \Datum{} & ROOT & \Datum{} & ROOT & \Datum{} & ROOT \\
+    \midrule
+    100 2D, counts & -- & -- & -- & -- & -- & -- & -- & -- \\
+    100 2D, weighted & -- & -- & -- & -- & -- & -- & -- & -- \\
+    100 2D, scaled & -- & -- & -- & -- & -- & -- & -- & -- \\
+    4 4D, counts & -- & -- & -- & -- & -- & -- & -- & -- \\
+    4 4D, scaled & -- & -- & -- & -- & -- & -- & -- & -- \\
+    4 4D, counts, sparse & -- & -- & -- & -- & -- & -- & -- & -- \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+  \centering
+  \caption{Fits of a Gaussian peak on a linear background (5 parameters) to a histogram of 100 bins with Poisson fluctuations, from the same starting values: median time per fit (ms), three of the parameters (true values in parentheses) with their uncertainties, and $\chi^2$ per degree of freedom. L--M: Levenberg--Marquardt; DE: differential evolution; Bayesian: MCMC, 4 chains of 5000 samples, posterior means and standard deviations. ROOT: \code{TH1::Fit} with the minimizer named (Minos: option \code{E}; Poisson: option \code{L}); Minuit2 alone: Migrad through \code{ROOT::Math::Minimizer}, without \code{TH1::Fit}, on a $\chi^2$ written by hand. Both packages compare the function at the bin centres and leave empty bins out of the $\chi^2$; for the Poisson fits the last column is the likelihood ratio $-2\ln\lambda$ per degree of freedom (empty bins included) in \Datum{} and the value given by \code{TFitResult::Chi2()} in ROOT.}
+  \label{tab:bench-fit1d}
+  \small
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    Fit & ms & mean (0.3) & width (0.8) & $c_1$ (10) & $\chi^2/\nu$ \\
+    \midrule
+    \Datum{} $\chi^2$, L--M & -- & -- & -- & -- & -- \\
+    \Datum{} Poisson, L--M & -- & -- & -- & -- & -- \\
+    \Datum{} $\chi^2$, DE + L--M & -- & -- & -- & -- & -- \\
+    \Datum{} Bayesian, MCMC & -- & -- & -- & -- & -- \\
+    ROOT $\chi^2$, Minuit2 & -- & -- & -- & -- & -- \\
+    ROOT $\chi^2$, Minuit & -- & -- & -- & -- & -- \\
+    ROOT $\chi^2$, Fumili2 & -- & -- & -- & -- & -- \\
+    ROOT $\chi^2$, GSL L--M & -- & -- & -- & -- & -- \\
+    ROOT Poisson, Minuit2 & -- & -- & -- & -- & -- \\
+    ROOT $\chi^2$, Minuit2 + Minos & -- & -- & -- & -- & -- \\
+    Minuit2 alone, $\chi^2$ & -- & -- & -- & -- & -- \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+  \centering
+  \caption{Fits of a correlated two-dimensional Gaussian (6 parameters) to a histogram of $40\times40$ bins, as in Table~\ref{tab:bench-fit1d}.}
+  \label{tab:bench-fit2d}
+  \small
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    Fit & ms & $\bar x$ (0.3) & $\sigma_y$ (1.2) & $\rho$ (0.5) & $\chi^2/\nu$ \\
+    \midrule
+    \Datum{} $\chi^2$, L--M & -- & -- & -- & -- & -- \\
+    \Datum{} Poisson, L--M & -- & -- & -- & -- & -- \\
+    ROOT $\chi^2$, Minuit2 & -- & -- & -- & -- & -- \\
+    ROOT $\chi^2$, Minuit & -- & -- & -- & -- & -- \\
+    ROOT $\chi^2$, GSL L--M & -- & -- & -- & -- & -- \\
+    ROOT Poisson, Minuit2 & -- & -- & -- & -- & -- \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\begin{table}[t]
+  \centering
+  \caption{Time per event (ms) of PYTHIA~8 pp collisions at $\sqrt{s} = 13.7$~TeV (inelastic, QCD colour reconnection, settings of \code{projects/Pythia/pp\_13.7TeV/RunPythia.xml}) and of one single-particle analysis: six particle filters ($\pi^\pm$, K$^\pm$, p, $\bar{\rm p}$), and for each the $\pT$ spectrum, the $\pT$-weighted spectrum, the $(y,\varphi)$ density and $\pT$ sum ($480\times72$ bins) and the multiplicity and energy distributions. The time per event is the difference of the run times of two numbers of events divided by the difference of the numbers, which removes initialization and the writing of the output. Same settings and seed in all runs. Extra: time over PYTHIA alone. Generator: \code{PythiaEventGenerator} alone; analyzer: with \code{ParticleSingleAnalyzer}; ROOT: PYTHIA and the same analysis written by hand with ROOT histograms.}
+  \label{tab:bench-pythia}
+  \small
+  \begin{tabular}{@{}lrr@{}}
+    \toprule
+    Program & ms/event & extra \\
+    \midrule
+    PYTHIA alone & -- & -- \\
+    \Datum{}, generator & -- & -- \\
+    \Datum{}, generator + analyzer & -- & -- \\
+    ROOT, PYTHIA + analysis & -- & -- \\
+    \bottomrule
+  \end{tabular}
+  \par\smallskip\parbox{\linewidth}{\footnotesize Analysis alone, \Datum{}: -- ms per event; ROOT: -- ms. Mean numbers of $\pi^+$ and $\pi^-$ per event: --, --.}
+\end{table}
+
+\begin{table}[t]
+  \centering
+  \caption{Sizes of the objects (\code{sizeof}, bytes), memory taken by a histogram of 100 bins (object, name and arrays), and the libraries (not those of the system) the benchmark programs link to, with their total size.}
+  \label{tab:bench-objects}
+  \small
+  \begin{tabular}{@{}p{2.5cm}p{2.0cm}p{2.4cm}@{}}
+    \toprule
+     & \Datum{} & ROOT \\
+    \midrule
+    Base class of all objects & \code{Object}: -- & \code{TObject}: --, \code{TNamed}: -- \\
+    Histogram object (1D) & \code{Histogram}: -- & \code{TH1D}: -- \\
+    Histogram object (2D, 3D) & the same class & \code{TH2D}: --, \code{TH3D}: -- \\
+    100-bin histogram, in memory & -- & -- \\
+    Libraries linked & -- (-- MB) & -- (-- MB) \\
+    \bottomrule
+  \end{tabular}
+\end{table}

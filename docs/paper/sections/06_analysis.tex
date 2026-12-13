@@ -195,8 +195,11 @@ ParticlePair3DBFCalculator
                      ParticlePair3DBFHistos>
 \end{verbatim}}
 \noindent The analyses thus differ only by their histograms, not by how they are called. RunDatum.py (Section~\ref{sec:run}) shows
-the three phases as the stages of a workflow; it makes the derived-histogram stage from the analyzers of the first
-stage, with the same filters and settings, and runs the stages as successive jobs.
+the three phases as the stages of a workflow, in three tabs, and runs them as successive jobs. The stages are set up
+from the analyzers: each analyzer of the first stage brings its derived calculator and, for a pair analysis, its
+balance-function calculator with all the species of its particle filters, with the same filters and histogram
+settings; a calculator may be switched off, or use a subset of the filters of its analyzer, to compute only part of
+the derived histograms or balance functions.
 
 % ---------------------------------------------------------------------------------------------------------------
 \subsection{Histogram folders}
@@ -255,7 +258,9 @@ sub-samples $H_s$ are combined as above, by their average or by the jackknife, s
 include the fluctuations of all the bins. Since the bins are added within each sub-sample only, the sub-samples remain
 independent, and the event filters, particle filters and jets of each folder are treated in the same way.
 
-RunDatum.py (Section~\ref{sec:run}) runs a workflow as sub-samples and combines them. Each sub-sample has its own seeds:
+RunDatum.py (Section~\ref{sec:run}) runs a workflow as sub-samples and combines them, for all its stages or for one
+(the derived stage, for instance, run in every sub-sample from the output of its basic stage, then combined). Each
+sub-sample has its own seeds:
 in its workflow file, the seed parameters of the tasks (\code{Seed}, \code{SeedValue}) are increased by its number, and
 so is the seed of the job (\code{JOB:SEED}). The sub-samples run on the computer, several at once, or on a Slurm
 cluster, as a job array submitted over \code{ssh}, whose outputs are copied back and combined; jobs run in any other way

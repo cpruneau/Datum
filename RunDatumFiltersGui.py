@@ -34,6 +34,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
 import RunDatumFilters as F
+from DatumToolTip import ToolTip
 
 MAX_OBJECTS = {"EVENT_FILTER": 20, "PARTICLE_FILTER": 20}
 MAX_OTHERS = 10
@@ -166,14 +167,25 @@ class FiltersPanel(ttk.Frame):
                 menu.add_command(label=F.KIND_LABELS[kind][:-1], command=lambda k=kind: self.add_object(k))
         add.configure(menu=menu)
         add.pack(side=tk.LEFT)
+        ToolTip(add, "Add a new object to the workflow: a filter, jet settings or groomer, an event efficiency or "
+                     "smearer, events or a particle database (choose the kind in the menu)")
         self.duplicate_button = ttk.Button(bar, text="Duplicate", command=self.duplicate_selected)
         self.duplicate_button.pack(side=tk.LEFT, padx=(4, 0))
+        ToolTip(self.duplicate_button, "Copy the selected object under a new name, e.g. to make a filter that "
+                                       "differs from it by one condition")
         self.remove_button = ttk.Button(bar, text="Remove", command=self.remove_selected)
         self.remove_button.pack(side=tk.LEFT, padx=(4, 0))
+        ToolTip(self.remove_button, "Remove the selected object from the workflow (for a linked selection file: stop "
+                                    "linking it, its objects copied into the workflow)")
         ttk.Separator(bar, orient=tk.VERTICAL).pack(side=tk.LEFT, fill=tk.Y, padx=10)
-        ttk.Button(bar, text="Import…", command=self.import_file).pack(side=tk.LEFT)
-        ttk.Button(bar, text="Link…", command=self.link_file).pack(side=tk.LEFT, padx=(4, 0))
+        ToolTip(ttk.Button(bar, text="Import…", command=self.import_file),
+                "Copy the objects of a selection file (or of another workflow) into this workflow"
+                ).widget.pack(side=tk.LEFT)
+        ToolTip(ttk.Button(bar, text="Link…", command=self.link_file),
+                "Use the objects of a selection file from that file: read when the workflow is loaded, written back "
+                "to it when the workflow is saved (shared by several workflows)").widget.pack(side=tk.LEFT, padx=(4, 0))
         export = ttk.Menubutton(bar, text="Export ▾")
+        ToolTip(export, "Write objects to a selection file, to import or link them in other workflows")
         self.export_menu = tk.Menu(export, tearoff=False)
         self.export_menu.add_command(label="Selected object…", command=lambda: self.export_file("object"))
         self.export_menu.add_command(label="Objects of the selected kind…", command=lambda: self.export_file("kind"))
@@ -338,6 +350,7 @@ class FiltersPanel(ttk.Frame):
                   else "No %s." % F.KIND_LABELS[kind].lower()).pack(side=tk.LEFT)
         add = ttk.Button(line, text="+ Add", command=lambda: self.add_object(kind))
         add.pack(side=tk.LEFT, padx=10)
+        ToolTip(add, "Add a new object of this kind (at most %d)" % MAX_OBJECTS.get(kind, MAX_OTHERS))
         if len(objects) >= MAX_OBJECTS.get(kind, MAX_OTHERS):
             add.configure(state=tk.DISABLED)
         for o in objects:
@@ -374,9 +387,12 @@ class FiltersPanel(ttk.Frame):
             link.bind("<Button-1>", lambda e, k=o.kind, n=o.name: self.select_object(k, n))
         buttons = ttk.Frame(inner)
         buttons.pack(anchor="w", pady=(10, 0))
-        ttk.Button(buttons, text="Copy into the workflow", command=lambda: self.unlink(path, True)).pack(side=tk.LEFT)
-        ttk.Button(buttons, text="Unlink and remove its objects",
-                   command=lambda: self.unlink(path, False)).pack(side=tk.LEFT, padx=6)
+        ToolTip(ttk.Button(buttons, text="Copy into the workflow", command=lambda: self.unlink(path, True)),
+                "Stop linking the file and keep its objects in the workflow (saved in the workflow file from now on)"
+                ).widget.pack(side=tk.LEFT)
+        ToolTip(ttk.Button(buttons, text="Unlink and remove its objects", command=lambda: self.unlink(path, False)),
+                "Stop linking the file and remove its objects from the workflow (the file is not changed)"
+                ).widget.pack(side=tk.LEFT, padx=6)
 
     def _make_settings(self, parent, kind):
         """Settings of the list of objects of a kind in FilterCreator: creation or import of their histograms, export."""
@@ -392,7 +408,12 @@ class FiltersPanel(ttk.Frame):
             value = self.library.settings[kind].get(name, "")
             if ptype == "bool":
                 var = tk.BooleanVar(self, value=value == "true")
-                ttk.Checkbutton(line, text=label, variable=var).pack(side=tk.LEFT, padx=(0 if name == "CREATE" else 12, 0))
+                hint = {"CREATE": "Create these objects at the start of the job, from their definitions here",
+                        "IMPORT": "Read these objects from a file (directory and file name at the right)",
+                        "EXPORT": "Write these objects to a file at the end of the job (directory and file name at "
+                                  "the right)"}[name]
+                ToolTip(ttk.Checkbutton(line, text=label, variable=var), hint).widget.pack(
+                    side=tk.LEFT, padx=(0 if name == "CREATE" else 12, 0))
             else:
                 var = tk.StringVar(self, value=value)
                 ttk.Label(line, text=label if shown is None else {"IMPORT:PATH": "Import from",
@@ -598,8 +619,9 @@ class FiltersPanel(ttk.Frame):
             line.pack(fill=tk.X, pady=(2, 0))
             ttk.Label(line, text="From the selection file %s (saved there with the workflow)."
                       % os.path.basename(definition.source), foreground="gray40").pack(side=tk.LEFT)
-            ttk.Button(line, text="Copy into the workflow",
-                       command=lambda: self._copy_into_workflow(definition)).pack(side=tk.LEFT, padx=8)
+            ToolTip(ttk.Button(line, text="Copy into the workflow", command=lambda: self._copy_into_workflow(definition)),
+                    "Keep this object in the workflow itself, no longer in the selection file").widget.pack(
+                side=tk.LEFT, padx=8)
         frame = ttk.Frame(parent, padding=(0, 6))
         frame.pack(fill=tk.X)
         head = ttk.Frame(frame)
@@ -679,6 +701,7 @@ class FiltersPanel(ttk.Frame):
             remove = ttk.Button(row, text="✕", width=2,
                                 command=lambda c=condition: self._remove_condition(definition, c))
             remove.pack(side=tk.RIGHT)          # first, so that it keeps its place
+            ToolTip(remove, "Remove this condition")
             quantity = tk.StringVar(self, value=label_of.get(condition.subtype, condition.subtype
                                                              + ("  (earlier version: choose a quantity)"
                                                                 if condition.subtype in F.LEGACY_EVENT_SUBTYPES else "")))
@@ -707,6 +730,8 @@ class FiltersPanel(ttk.Frame):
                       foreground="gray40").pack(anchor="w")
         add = ttk.Button(frame, text="+ Condition", command=lambda: self._add_condition(definition))
         add.pack(anchor="w", pady=(4, 2))
+        ToolTip(add, "Add a condition (a range, two ranges, a value or a flag of one quantity); all the conditions "
+                     "of a filter must be satisfied (at most %d)" % MAX_CONDITIONS)
         if len(definition.conditions) >= MAX_CONDITIONS:
             add.configure(state=tk.DISABLED)
 
@@ -847,10 +872,15 @@ class MapsEditor:
         self.path = tk.StringVar(frame)
         ttk.Entry(line, textvariable=self.path, width=20, state="readonly").pack(side=tk.LEFT, padx=6, fill=tk.X,
                                                                                  expand=True)
-        ttk.Button(line, text="Choose…", command=self.choose).pack(side=tk.LEFT)
-        ttk.Button(line, text="Reload", command=lambda: self.reload()).pack(side=tk.LEFT, padx=4)
-        ttk.Button(line, text="Edit in DatumGui…", command=self.open_capgui).pack(side=tk.LEFT)
-        ttk.Button(line, text="Clear", command=lambda: self.set_file("")).pack(side=tk.LEFT, padx=(4, 0))
+        ToolTip(ttk.Button(line, text="Choose…", command=self.choose),
+                "Choose the maps file holding the particle efficiencies and smearers").widget.pack(side=tk.LEFT)
+        ToolTip(ttk.Button(line, text="Reload", command=lambda: self.reload()),
+                "Read the maps file again, e.g. after editing it in DatumGui").widget.pack(side=tk.LEFT, padx=4)
+        ToolTip(ttk.Button(line, text="Edit in DatumGui…", command=self.open_capgui),
+                "Open the maps file (or a new one) in the Detector Maps window of DatumGui").widget.pack(side=tk.LEFT)
+        ToolTip(ttk.Button(line, text="Clear", command=lambda: self.set_file("")),
+                "Use no maps file: no particle efficiency or smearer in the workflow").widget.pack(side=tk.LEFT,
+                                                                                                   padx=(4, 0))
         columns = ("kind", "name", "species", "maps", "used")
         self.table = ttk.Treeview(frame, columns=columns, show="headings", height=8)
         for c, label, width in (("kind", "Kind", 120), ("name", "Name", 140), ("species", "Species", 100),

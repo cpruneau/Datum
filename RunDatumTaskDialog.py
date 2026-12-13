@@ -29,6 +29,16 @@ from tkinter import ttk
 
 import RunDatumFilters as F
 from RunDatumFiltersGui import ScrollFrame
+from DatumToolTip import ToolTip
+
+#: hints of the event settings of a task and of the flags of its lists of histogram folders
+EVENT_FLAG_HINTS = {"USE": "The task analyzes the events (analyzers)",
+                    "CREATE": "The task makes the events (generators, readers)",
+                    "IMPORT": "Read the events from a file (directory and file name at the right)",
+                    "EXPORT": "Write the events to a file (directory and file name at the right)"}
+LIST_FLAG_HINTS = {"USE": "Use this list of histogram folders: one folder per combination of the filters chosen",
+                   "CREATE": "Create the folders and fill them in this run",
+                   "IMPORT": "Read the folders from the input file of the job (e.g. the output of a fill run)"}
 
 #: Label of the default binning in the list of folders.
 DEFAULT_ENTRY = "All folders (HISTOGRAM group)"
@@ -71,7 +81,8 @@ class TaskDialog(tk.Toplevel):
         # than its content (the notebook shrinks; the parameters scroll)
         bottom = ttk.Frame(self, padding=(8, 4, 8, 8))
         bottom.pack(side=tk.BOTTOM, fill=tk.X)
-        ttk.Button(bottom, text="Close", command=self.destroy).pack(side=tk.RIGHT)
+        ToolTip(ttk.Button(bottom, text="Close", command=self.destroy),
+                "Close this window; the changes are kept in the workflow").widget.pack(side=tk.RIGHT)
         self.problems = tk.StringVar(self)
         ttk.Label(bottom, textvariable=self.problems, foreground="firebrick", justify=tk.LEFT,
                   wraplength=860).pack(side=tk.LEFT, fill=tk.X, expand=True)
@@ -190,7 +201,9 @@ class TaskDialog(tk.Toplevel):
         box.bind("<<ComboboxSelected>>", lambda e: self._set_severity(severity.get()))
         ttk.Label(head, text="Class: " + task.cls + ("" if task.known else "   (not in the current build)"),
                   foreground="gray35" if task.known else "firebrick").pack(side=tk.LEFT)
-        ttk.Button(head, text="Defaults", command=self.reset).pack(side=tk.RIGHT)
+        ToolTip(ttk.Button(head, text="Defaults", command=self.reset),
+                "Set the parameters of the task to their default values (the filters and objects chosen are kept)"
+                ).widget.pack(side=tk.RIGHT)
         params = general_parameters(task, self.templates)
         ttk.Label(head, text="%d parameters" % len(params), foreground="gray40").pack(side=tk.RIGHT, padx=8)
         if self.kinds:
@@ -253,7 +266,8 @@ class TaskDialog(tk.Toplevel):
             line.grid(row=r, column=2, sticky="ew", padx=(10, 0))
             if not names and not chosen:
                 ttk.Label(line, text="none defined", foreground="gray40").pack(side=tk.LEFT, pady=3)
-                ttk.Button(line, text="Filters pane…", command=lambda k=kind: self.show_filters(F.library_kind(k))).pack(
+                ToolTip(ttk.Button(line, text="Filters pane…", command=lambda k=kind: self.show_filters(F.library_kind(k))),
+                        "Show the Filters pane, where the objects of this kind are defined").widget.pack(
                     side=tk.LEFT, padx=8)
             for k, name in enumerate(chosen):
                 ttk.Label(line, text="%d" % (k + 1)).grid(row=k // 4, column=2 * (k % 4), sticky="e", padx=(8, 3))
@@ -282,7 +296,9 @@ class TaskDialog(tk.Toplevel):
         if not names and not chosen:
             ttk.Label(line, text="none: choose the maps file (Detector maps)", foreground="gray40").pack(side=tk.LEFT,
                                                                                                        pady=3)
-            ttk.Button(line, text="Filters pane…", command=lambda k=kind: self.show_filters(k)).pack(side=tk.LEFT, padx=8)
+            ToolTip(ttk.Button(line, text="Filters pane…", command=lambda k=kind: self.show_filters(k)),
+                    "Show the Filters pane, where the maps file of the efficiencies and smearers is chosen"
+                    ).widget.pack(side=tk.LEFT, padx=8)
             return
         mode = F.maps_mode(self.task, kind)
         labels = [self._MODE_LABELS[m] for m in (F.NO_MAPS, F.ONE_FOR_ALL, F.PER_FILTERS)]
@@ -347,9 +363,9 @@ class TaskDialog(tk.Toplevel):
         if p is None:
             return
         var = tk.BooleanVar(self, value=p.value == "true")
-        ttk.Checkbutton(parent, text=label, variable=var,
-                        command=lambda: self._set_event(p, "true" if var.get() else "false")).pack(side=tk.LEFT,
-                                                                                                  padx=(0, 6))
+        ToolTip(ttk.Checkbutton(parent, text=label, variable=var,
+                                command=lambda: self._set_event(p, "true" if var.get() else "false")),
+                EVENT_FLAG_HINTS.get(name, "")).widget.pack(side=tk.LEFT, padx=(0, 6))
 
     def _set_event(self, p, value):
         if p.value != value:
@@ -397,8 +413,10 @@ class TaskDialog(tk.Toplevel):
         head = ttk.Frame(tab)
         head.pack(fill=tk.X, pady=(0, 6))
         same = tk.BooleanVar(self, value=options.same_binning)
-        ttk.Checkbutton(head, text="Same binning for all folders", variable=same,
-                        command=lambda: self._set_same(same.get())).pack(side=tk.LEFT)
+        ToolTip(ttk.Checkbutton(head, text="Same binning for all folders", variable=same,
+                                command=lambda: self._set_same(same.get())),
+                "One binning for all the folders of the task; uncheck it to bin some folders differently"
+                ).widget.pack(side=tk.LEFT)
         ttk.Label(head, text="%d folders (%d of histograms, %d of derived histograms)"
                   % (len(all_folders), len(base), len(all_folders) - len(base)),
                   foreground="gray40").pack(side=tk.RIGHT)
@@ -443,8 +461,12 @@ class TaskDialog(tk.Toplevel):
         var = tk.StringVar(self, value=mode)
         for value, text in ((F.FILL, "Fill the histograms (event loop, in an EventIterator)"),
                             (F.DERIVED, "Compute the derived histograms from those of a fill run (in a FileIterator)")):
-            ttk.Radiobutton(run, text=text, value=value, variable=var,
-                            command=lambda v=var: self._set_mode(v.get())).pack(side=tk.LEFT, padx=(0, 14))
+            hint = {F.FILL: "The task runs in the event loop and fills its histograms event by event",
+                    F.DERIVED: "The task computes the derived histograms from the output file of a fill run, "
+                               "without event loop"}[value]
+            ToolTip(ttk.Radiobutton(run, text=text, value=value, variable=var,
+                                    command=lambda v=var: self._set_mode(v.get())),
+                    hint).widget.pack(side=tk.LEFT, padx=(0, 14))
         if mode == F.CUSTOM:
             ttk.Label(run, text="(set by hand below)", foreground="gray40").pack(side=tk.LEFT)
         box = ttk.LabelFrame(tab, text="  Histograms, in the output file of the job: a folder %s/<event filter>_<particle "
@@ -484,9 +506,9 @@ class TaskDialog(tk.Toplevel):
         if p is None:
             return
         var = tk.BooleanVar(self, value=p.value == "true")
-        ttk.Checkbutton(parent, text=label, variable=var, state=tk.NORMAL if enabled else tk.DISABLED,
-                        command=lambda: self._set_list(p, "true" if var.get() else "false", name == "USE")).pack(
-            side=tk.LEFT, padx=(0, 6))
+        ToolTip(ttk.Checkbutton(parent, text=label, variable=var, state=tk.NORMAL if enabled else tk.DISABLED,
+                                command=lambda: self._set_list(p, "true" if var.get() else "false", name == "USE")),
+                LIST_FLAG_HINTS.get(name, "")).widget.pack(side=tk.LEFT, padx=(0, 6))
 
     def _set_list(self, p, value, remake):
         if p.value != value:
@@ -524,7 +546,9 @@ class TaskDialog(tk.Toplevel):
         head.grid(row=0, column=0, columnspan=3, sticky="ew", pady=(0, 4))
         ttk.Label(head, text="Binning of the folders of " + " × ".join(combination),
                   style="Section.TLabel").pack(side=tk.LEFT)
-        ttk.Button(head, text="Use the defaults", command=lambda: self._clear_folder(combination)).pack(side=tk.RIGHT)
+        ToolTip(ttk.Button(head, text="Use the defaults", command=lambda: self._clear_folder(combination)),
+                "Remove the binning set for this folder: it uses the binning of all the folders again"
+                ).widget.pack(side=tk.RIGHT)
         overrides = options.binning.get(combination, {})
         valid, partial = self.helpers["valid_value"], self.helpers["partial_value"]
         for r, key in enumerate(keys):

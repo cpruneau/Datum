@@ -74,8 +74,8 @@ class TestSettings(unittest.TestCase):
             self.assertEqual(vars(r.slurm), vars(s.slurm))
             # the workflow reads as before (bin/Datum and RunDatum ignore the element)
             loaded, lib2, jobs2, warnings = RunDatum.load_stages_with_filters(path, TEMPLATES)
-            self.assertEqual(warnings, [])
-            self.assertEqual(sorted(loaded), sorted([RunDatum.EVENTS, RunDatum.DERIVED]))
+            self.assertEqual([w for w in warnings if not w.startswith((RunDatum.SYNC_NOTE, RunDatum.CHAIN_NOTE))], [])     # (the later stages are set up)
+            self.assertEqual(RunDatum.runnable(loaded)[:2], [RunDatum.EVENTS, RunDatum.DERIVED])
             # a file without the element: the defaults
             plain = os.path.join(d, "p.xml")
             RunDatum.write_stages(plain, stages, lib, TEMPLATES, jobs)

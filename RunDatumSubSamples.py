@@ -194,7 +194,7 @@ def check_settings(settings, api, stages):
     if settings.mode == JACKKNIFE_STAGES:
         if present[0] != api.EVENTS:
             errors.append("The jackknife through stages starts from event processing: the workflow has none.")
-        elif combined_stage(settings, api, stages) == api.EVENTS:
+        elif combined_stage(settings, api, stages) == api.EVENTS and getattr(settings, "run", None) is None:
             errors.append("The jackknife through stages needs a later stage to combine (Derived Histos or Balance Fct).")
     errors += check_pthat(settings, api, stages, present)
     if settings.where == SLURM:
@@ -285,8 +285,12 @@ def check_pthat(settings, api, stages, present):
 
 
 def combined_stage(settings, api, stages):
-    """The stage whose output is combined: the stage chosen, or the last stage with tasks."""
+    """The stage whose output is combined: the last stage run (Run Basic, Run Derived, Run BF, see
+    write_production()), or the stage chosen, or the last stage with tasks."""
     present = [s for s in api.STAGES if stages.get(s)]
+    run = [s for s in getattr(settings, "run", None) or [] if s in present]
+    if run:
+        return run[-1]
     if settings.stage in present:
         return settings.stage
     return present[-1] if present else api.EVENTS
@@ -297,9 +301,12 @@ def subsample_stages(settings, api, stages):
     with tasks up to the stage combined."""
     present = [s for s in api.STAGES if stages.get(s)]
     last = combined_stage(settings, api, stages)
+    run = getattr(settings, "run", None)
     if settings.mode == JACKKNIFE_STAGES or settings.pthat():
-        return [present[0]]
-    return present[:present.index(last) + 1]
+        # the later stages are computed by the combination: run alone, they need no sub-sample job
+        return [present[0]] if run is None or present[0] in run else []
+    stages_run = present[:present.index(last) + 1]
+    return stages_run if run is None else [s for s in stages_run if s in run]
 
 
 def jackknife_stages(settings, api, stages):
@@ -414,11 +421,18 @@ class Production:
         self.outputs = []         # output files of the stages of a sub-sample
 
 
-def write_production(directory, settings, api, stages, library, templates, jobs, subsample_files=True):
+def write_production(directory, settings, api, stages, library, templates, jobs, subsample_files=True, run=None):
     """Write the workflow files of the sub-samples (<directory>/<prefix>k.xml), the workflow (RunDatum_workflow.xml),
     the configuration of the combination (RunDatum_combine.xml) and, for Slurm, the sbatch script (without
-    subsample_files: only the workflow and the combination, to combine sub-samples run earlier). Returns a Production.
-    Raises ValueError for invalid settings and OSError if a file cannot be written."""
+    subsample_files: only the workflow and the combination, to combine sub-samples run earlier). run: the stages run
+    (Run Basic, Run Derived, Run BF: one stage; default: all the stages with tasks): the sub-samples run those (each
+    reads the output of the stage before it, in its directory) and the output of the last one is combined; with the
+    jackknife through stages or pT-hat bins, the sub-samples run the basic stage only and the combination computes the
+    later stages up to the last one run. Returns a Production. Raises ValueError for invalid settings and OSError if a
+    file cannot be written."""
+    if run is not None:
+        settings = copy.copy(settings)
+        settings.run = list(run)
     errors = check_settings(settings, api, stages)
     if errors:
         raise ValueError("\n".join(errors))
@@ -431,7 +445,7 @@ def write_production(directory, settings, api, stages, library, templates, jobs,
     production.names = api.write_stages(production.base, {s: stages[s] for s in api.STAGES if stages.get(s)}, library,
                                         templates, jobs, [settings.to_element()])
     production.outputs = [output_file(api, stages, library, templates, jobs, s) for s in production.stages]
-    for k in range(settings.njobs() if subsample_files else 0):     # k: job (sub-sample, pT-hat bin)
+    for k in range(settings.njobs() if subsample_files and production.stages else 0):   # k: job (sub-sample, pT-hat bin)
         seeded, changed = {}, []
         for s in production.stages:
             seeded[s], more = seeded_tasks(run[s], k)
@@ -448,6 +462,7 @@ def write_production(directory, settings, api, stages, library, templates, jobs,
         path = os.path.join(production.directory, directory_name(settings, k) + ".xml")
         production.names = api.write_stages(path, seeded, library, templates, seeded_jobs)
         production.files.append(path)
+    production.combines = combines(production, settings, api)
     production.combine = os.path.join(production.directory, COMBINE_FILE)
     production.result = write_combination(production.combine, production.directory, settings, api, stages, library,
                                           templates, jobs, production.base)
@@ -461,7 +476,8 @@ def write_production(directory, settings, api, stages, library, templates, jobs,
 def write_combination(path, directory, settings, api, stages, library, templates, jobs, workflow):
     """Write the configuration of the Datum job combining the sub-samples. Returns the name of its output file."""
     last = combined_stage(settings, api, stages)
-    first = subsample_stages(settings, api, stages)[-1]       # stage whose outputs are read
+    run = subsample_stages(settings, api, stages)
+    first = run[-1] if run else next(s for s in api.STAGES if stages.get(s))   # stage whose outputs are read
     imported = output_file(api, stages, library, templates, jobs, first)
     stem = datum_stem(output_file(api, stages, library, templates, jobs, last))
     result = "%s_%s%s" % (stem, "SubSample" if settings.mode == SUBSAMPLE else "Jackknife", DATUM_EXTENSION)
@@ -502,6 +518,13 @@ def subsample_commands(production, settings, api, k):
     return [("%s %s" % (directory_name(settings, k), api.STAGE_TITLES[s]),
              api.run_command(production.files[k], production.names[s], directory), directory)
             for s in production.stages]
+
+
+def combines(production, settings, api):
+    """Whether a production is combined once its sub-samples ran: not the basic stage run alone with the jackknife
+    through stages, whose combination computes the later stages (Run Derived or Run BF combines)."""
+    run = getattr(settings, "run", None)
+    return not (settings.mode == JACKKNIFE_STAGES and run is not None and list(run) == [api.EVENTS])
 
 
 def combine_command(production, api):
@@ -849,6 +872,7 @@ def SlurmDialog(parent, settings, changed):
     """Window of the Slurm settings."""
     import tkinter as tk
     from tkinter import ttk
+    from DatumToolTip import ToolTip
     window = tk.Toplevel(parent)
     window.title("Sub-samples on Slurm")
     window.transient(parent.winfo_toplevel())
@@ -884,6 +908,8 @@ def SlurmDialog(parent, settings, changed):
         window.destroy()
     buttons = ttk.Frame(frame)
     buttons.grid(row=len(rows) + 1, column=0, columnspan=3, sticky="e", pady=(8, 0))
-    ttk.Button(buttons, text="Cancel", command=window.destroy).pack(side=tk.RIGHT)
-    ttk.Button(buttons, text="OK", command=ok).pack(side=tk.RIGHT, padx=4)
+    ToolTip(ttk.Button(buttons, text="Cancel", command=window.destroy),
+            "Close without changing the settings").widget.pack(side=tk.RIGHT)
+    ToolTip(ttk.Button(buttons, text="OK", command=ok),
+            "Keep these settings (saved with the workflow)").widget.pack(side=tk.RIGHT, padx=4)
     return window

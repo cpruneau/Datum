@@ -190,14 +190,16 @@ checked against them; a parameter that is not in the template of its class is re
 A workflow file has a \code{Datum} root element with one top-level \code{TASK} element per stage of the analysis (event
 processing, derived histograms, balance functions), marked by a \code{stage} attribute, each with the job settings
 (output and input files) and its tree of tasks. A \code{RUNDATUM} element at the end holds what the editor needs to rebuild
-its own view: the definitions of the event and particle filters, the generators and particle databases used, and the
-histogram settings shared between tasks. An excerpt:
+its own view: the definitions of the event and particle filters, the generators and particle databases used, the
+histogram settings shared between tasks, and the tasks of the later stages switched off in the editor
+(Section~\ref{sec:run}), which \code{Datum} does not run: it reads only the \code{TASK} elements of the root. An
+excerpt:
 \begin{widetext}
 \begin{verbatim}[language=XML]
 <Datum version="1">
   <TASK name="Workflow" class="Datum::Task" severity="INFO" stage="EventProcessing">
     <GROUP name="JOB">
-      <PARAMETER name="OUTPUT_FILE" type="string">RunAna.datum</PARAMETER>
+      <PARAMETER name="OUTPUT_FILE" type="string">SinglePair.datum</PARAMETER>
     </GROUP>
     <TASK name="RunAnalysis" class="Datum::EventIterator" severity="INFO">
       <TASK name="PythiaEventGenerator" class="Datum::PythiaEventGenerator"> ... </TASK>
@@ -205,11 +207,15 @@ histogram settings shared between tasks. An excerpt:
     </TASK>
   </TASK>
   <TASK name="DerivedHistos" class="Datum::Task" stage="DerivedHistos"> ... </TASK>
-  <RUNDATUM version="1">
-    <OBJECT kind="PARTICLE_FILTER" name="PiP" title="#pi^{+}">
-      <CONDITION subtype="PDG" form="value" minimum="211" maximum="211" />
-    </OBJECT>
+  <TASK name="BalanceFct" class="Datum::Task" stage="BalanceFct"> ... </TASK>
+  <RUNDATUM version="2">
+    <ParticleFilter name="PiP" title="#pi^{+}">
+      <Condition quantity="PDG" form="value" value="211" />
+    </ParticleFilter>
     ...
+    <SKIPPED stage="DerivedHistos">
+      <TASK name="ParticleSingleAnalyzerDerived" class="Datum::ParticleSingleDerivedCalculator"> ... </TASK>
+    </SKIPPED>
   </RUNDATUM>
 </Datum>
 \end{verbatim}
