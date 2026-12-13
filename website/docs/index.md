@@ -20,6 +20,7 @@ one published.
 [Download Datum 1.0](download.md){ .md-button .md-button--primary }
 [Read the manual](manual/index.md){ .md-button }
 [API reference](api.md){ .md-button }
+<a class="md-button" href="video/Datum_1.0_intro.mp4">Introduction video (5 min)</a>
 
 ![DatumGui](images/DatumGuiFit.jpg){ .screenshot }
 

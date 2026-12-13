@@ -2,11 +2,215 @@
 \section{Performance and validation}
 \label{sec:validation}
 
-\subsection{Timing}
+This section compares \Datum{} with ROOT~\cite{Brun:1997pa}, on which the earlier versions of the package were built:
+first their object models, then measurements of the operations that dominate the cost of an analysis (filling
+histograms, keeping them in memory, writing and reading them, fitting them, and running an event generator with an
+analysis task), and finally the validation of the package.
+
+% ---------------------------------------------------------------------------------------------------------------
+\subsection{Object models}
+\label{sec:objectmodels}
+
+\begin{table*}[t]
+  \centering
+  \caption{The object models of ROOT and \Datum{}, for the classes an analysis uses most: histograms, sets of
+  points, functions and files.}
+  \label{tab:objectmodel}
+  \small
+  \begin{tabular}{@{}p{2.4cm}p{6.6cm}p{6.6cm}@{}}
+    \toprule
+    & ROOT & \Datum{} \\
+    \midrule
+    Base class &
+    \code{TObject} (unique identifier, status bits), \code{TNamed} (name, title) &
+    \code{Object}: name, title, class name, version, report level of its messages \\
+    Histograms &
+    one class per rank and type of content: \code{TH1C}, \code{TH1S}, \code{TH1I}, \code{TH1F}, \code{TH1D}, and the
+    same for \code{TH2} and \code{TH3}, each deriving from \code{TH1} (or \code{TH2}, \code{TH3}) and from an array
+    class (\code{TArrayD}, \ldots); higher ranks in a separate hierarchy (\code{THnBase}: \code{THn}, \code{THnSparse})
+    with another interface; profiles in their own classes &
+    one class, \code{Histogram}, for any rank, with regular or variable bins (\code{Partition}) and single or double
+    precision chosen at run time; \code{Profile} and \code{HistogramSyst} (systematic uncertainties) derive from it \\
+    Content of a bin &
+    sum of weights; sum of squared weights only after \code{Sumw2()}; number of entries of the whole histogram &
+    number of entries, average and its uncertainty, for every bin \\
+    Graphics &
+    drawing attributes inherited by the data classes (\code{TH1} derives from \code{TAttLine}, \code{TAttFill},
+    \code{TAttMarker}) &
+    none in the data classes: styles are held by the plots (Section~\ref{sec:graphics}) \\
+    Sets of points &
+    \code{TGraph}, \code{TGraphErrors}, \code{TGraphAsymmErrors}, \ldots, a hierarchy apart from the histograms &
+    \code{DataPoints}, the base of histograms and of the other sets of points: the fitter, the graphics and the
+    statistical tests work on all of them \\
+    Ownership and global state &
+    histograms attached to the current directory (\code{gDirectory}) by default and deleted with it; global lists and
+    pointers (\code{gROOT}, \code{gDirectory}, \code{gPad}, \code{gStyle}) &
+    an object belongs to the folder that holds it, or to the program; no current directory, pad or style \\
+    Input and output &
+    streamers generated from dictionaries (\code{rootcling}, \code{ClassDef}), schema evolution through
+    \code{TStreamerInfo}; the C++ interpreter Cling (LLVM) in the core &
+    each class encodes and decodes its own versioned binary record (Section~\ref{sec:binary}); no generated code,
+    no interpreter \\
+    Creating objects by name &
+    dictionaries and the interpreter &
+    a registry of classes written in C++17 (Section~\ref{sec:objects}) \\
+    Dependencies of the core &
+    the ROOT core libraries, Cling and LLVM &
+    the C++17 standard library; zlib (optional) \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+Table~\ref{tab:objectmodel} contrasts the two object models. ROOT grew over three decades around an interpreter, a
+dictionary of classes and a global state: a histogram is a named object registered in the current directory, it
+carries its drawing attributes, its class depends on its rank and on the type of its content, and it is written and
+read through code generated from its dictionary. This model is powerful (any class with a dictionary can be stored,
+inspected and called from the interpreter), but it couples the data to the graphics, to the files and to the
+interpreter, and it makes the code of an analysis depend on where objects were created and in which order files were
+opened. Each new kind of content or rank multiplies the classes: ROOT has more than a dozen histogram classes for
+ranks one to three, and \code{THn} and \code{THnSparse}, which do not derive from \code{TH1}, for higher ranks.
+
+\Datum{} keeps the data classes free of everything that is not data. One \code{Histogram} class serves every rank,
+binning and precision; histograms and graphs share one base class, \code{DataPoints}, so that a function written for
+one works for the other; styles belong to the plots; and each class writes its own binary record, so that reading a
+file needs no generated code and no interpreter. The core of \Datum{} (Base and Math,
+Table~\ref{tab:libraries}) depends only on the C++17 standard library. The price is that \Datum{} stores only the
+classes it knows; a class of a user is stored by giving it an encoding of its own (Section~\ref{sec:binary}).
+Table~\ref{tab:bench-objects} gives the sizes of the objects and the libraries the benchmark programs of the next
+section link to.
+
+\todo{one or two sentences on Table~\ref{tab:bench-objects}, once measured: size of a histogram of 100 bins in each
+package, number and size of the libraries linked.}
+
+% ---------------------------------------------------------------------------------------------------------------
+\subsection{Benchmarks}
 \label{sec:timing}
 
-\todo{events per second for typical analyses.}
+% the tables (floats) and the macros of the machine (\BenchCPU, ...), written by bench/MakeTables.py
+\input{sections/11_benchmark_tables}
 
+The measurements were made with the programs of the folder \code{bench} (\code{bench/RunBenchmarks.py} builds and runs
+them and writes the tables of this section), on \BenchCPU{} (\BenchCores{} cores, \BenchMemory{}), \BenchOS{}, with
+\BenchCompiler{}, ROOT~\BenchROOT{} and PYTHIA~\BenchPYTHIA{}, and \Datum{} built in the Release configuration of CMake
+(commit \BenchCommit{}). The programs of both packages are compiled with the same compiler and optimization
+(\code{-O3}), draw their data from the same random number generator before any timing starts, fill and fit identical
+histograms, and run one task at a time on one core. Times are the best of three runs for the operations that take a
+fraction of a second, and the median of many repetitions for the fits; histograms are not attached to a directory in
+ROOT (\code{TH1::AddDirectory(false)}), as in programs that create many of them.
+
+\paragraph{Filling histograms.}
+Table~\ref{tab:bench-fill} gives the time to add one entry to histograms of ranks one to four. The two packages do not
+store the same content: ROOT adds the weight to the sum of the bin (and its square to the sum of squared weights once
+\code{Sumw2()} has been called, which weighted entries and any later scaling require), while \Datum{} keeps the number
+of entries of each bin together with the average value per entry and its uncertainty, which lets it store histograms
+of counts as counts (Section~\ref{sec:binary}) and propagate uncertainties without a separate array.
+\todo{comment on the measured times: ratio of \Datum{} to ROOT for unit and weighted entries, and the effect of the
+rank and of the number of bins (memory access).}
+
+\paragraph{Memory.}
+Table~\ref{tab:bench-memory} gives the memory taken per bin. A \Datum{} histogram takes 12 bytes per bin in single
+precision and 20 in double precision, whatever its use; a ROOT histogram takes 4 or 8 bytes per bin for unit weights,
+and 12 or 16 once \code{Sumw2()} is called, as for every histogram that is weighted, scaled or divided. Pair
+histograms of rank four, which dominate the memory of the correlation analyses (Section~\ref{sec:pairs}), are dense
+in \Datum{}; their bins are all filled in the analyses for which they are made.
+\todo{comment on the measured values and on \code{THnSparseD}.}
+
+\paragraph{Files.}
+Table~\ref{tab:bench-file} compares the files written by both packages. A \Datum{} file stores a histogram of unit
+weights as its numbers of entries only, written as the gaps between non-empty bins and the counts, one or two bytes
+each (Section~\ref{sec:binary}); other histograms are stored in full, in the precision of the histogram, and records
+of 4~kB or more are compressed. ROOT compresses every record with its default algorithm.
+\todo{comment on sizes and on the times to write, read and list.}
+
+% ---------------------------------------------------------------------------------------------------------------
+\subsection{Fitting}
+\label{sec:bench-fitting}
+
+\begin{table*}[t]
+  \centering
+  \caption{Fitting in ROOT (\code{TH1::Fit} and the \code{ROOT::Fit} classes, with the minimizers available through
+  \code{ROOT::Math::Minimizer}), Minuit2~\cite{James:1975dr,Hatlo:2005} used directly, and \Datum{}
+  (Section~\ref{sec:fitting}).}
+  \label{tab:fitfeatures}
+  \small
+  \begin{tabular}{@{}p{2.2cm}p{4.7cm}p{3.1cm}p{5.2cm}@{}}
+    \toprule
+    & ROOT (\code{TH1::Fit}) & Minuit2 & \Datum{} (\code{Fitter}, \code{BayesianFitter}) \\
+    \midrule
+    Statistics &
+    $\chi^2$ (default), Pearson $\chi^2$ (\code{P}), binned Poisson likelihood (\code{L}), weighted likelihood
+    (\code{WL}); unbinned and extended likelihoods with \code{ROOT::Fit::UnBinData} &
+    any function of the parameters written by the user (\code{FCNBase}) &
+    $\chi^2$ with optional systematic and coordinate uncertainties; binned Poisson likelihood; unbinned and extended
+    likelihoods; any \code{Likelihood} \\
+    Minimizers &
+    plug-ins: Minuit (\code{TMinuit}), Minuit2 (Migrad, Simplex, Combined, Scan, Fumili2), Fumili, GSL
+    (Levenberg--Marquardt, conjugate gradients, BFGS), simulated annealing, genetic algorithm &
+    Migrad (variable metric), Simplex, Combined, Scan, Fumili2 &
+    Levenberg--Marquardt (damped Newton for likelihoods without residuals); global searches (differential evolution,
+    simulated annealing, genetic, scans, \ldots) refined by Levenberg--Marquardt \\
+    Uncertainties &
+    from the Hessian; asymmetric (Minos, \code{E}); improved search for the minimum (\code{M}) &
+    Hesse; Minos; contours (\code{MnContours}); strategies 0--2 &
+    from $(J^TJ)^{-1}$ or the curvature of $-2\ln L$; scaled by $\chi^2/\nu$ on request; Bayesian: posterior means,
+    medians, 68\% and 95\% credible intervals (asymmetric), correlations, effective sample sizes, $\hat R$ \\
+    Parameters &
+    fixed, bounded &
+    fixed, bounded &
+    fixed, bounded below, above or both; priors (Bayesian) \\
+    Points fitted &
+    range (\code{R}, \code{SetRange}); points excluded by the function (\code{TF1::RejectPoint}) &
+    as written in the function &
+    box, regions included and excluded (\code{FitSelection}), any rank \\
+    Bins &
+    bin centres, or integral of the function over the bin (\code{I}) &
+    -- &
+    bin centres, or average of the function over the bin (analytical, adaptive Simpson, or Gauss--Legendre) \\
+    Starting values &
+    given by the user; built-in functions (\code{gaus}, \code{expo}, \code{polN}) estimate theirs &
+    given by the user &
+    estimated from the data for the functions of \Datum{} (\code{Fitter::estimate}) \\
+    Result &
+    \code{TFitResult}; the function is attached to the histogram &
+    \code{FunctionMinimum} &
+    \code{FitResult}; \code{FitRecord} (a copy of the function, the result and the range) kept with the data and
+    stored with it in files \\
+    Interface &
+    options given as a string of letters &
+    C++ classes &
+    C++ classes and \code{Fitter::Options}; the Fit window of DatumGui (Section~\ref{sec:guifits}) \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+Table~\ref{tab:fitfeatures} compares the fitting tools of ROOT, Minuit2 and \Datum{}. ROOT reaches every minimizer
+through one interface, chosen with \code{ROOT::Math::MinimizerOptions}, and offers Minos for asymmetric uncertainties
+and the contours of the confidence regions; \Datum{} offers no Minos analysis or contours, but its Bayesian fits give
+asymmetric credible intervals and the correlations of the parameters, and its fits are kept with the data and saved
+with them. For the least-squares problems that make up most fits of histograms, \Datum{} uses the
+Levenberg--Marquardt method, which works on the residuals rather than on the $\chi^2$ alone, as does the GSL
+minimizer of ROOT; Migrad, the default of Minuit, is a variable-metric method for any function.
+
+Tables~\ref{tab:bench-fit1d} and~\ref{tab:bench-fit2d} give the time of a fit of a Gaussian peak on a linear background
+and of a correlated two-dimensional Gaussian, from the same starting values, with each method, and the parameters
+found. \todo{comment: agreement of the parameters and uncertainties between the packages and with the true values;
+speed of Levenberg--Marquardt against Migrad, Fumili2 and GSL; the cost of the TH1::Fit layer (Minuit2 directly);
+the cost of the global search and of the Bayesian fit.}
+
+% ---------------------------------------------------------------------------------------------------------------
+\subsection{An event generator and an analysis}
+\label{sec:bench-pythia}
+
+Table~\ref{tab:bench-pythia} gives the time per event of a workflow of \Datum{} that generates pp collisions with
+PYTHIA~8~\cite{Bierlich:2022pfr} and analyses them with one \code{ParticleSingleAnalyzer}, with the settings of the
+example of Section~\ref{sec:example-pythia}. The same events are generated by PYTHIA alone, and by a program that
+performs the same analysis by hand with ROOT histograms: the same six particle filters and the same histograms,
+filled with the same coordinates. The difference between the times of \Datum{} with and without the analyzer is the
+cost of the analysis; the difference between \Datum{} without the analyzer and PYTHIA alone is that of the framework
+(copying the particles of each event into the event of \Datum{} and running the task).
+\todo{comment: generation dominates; cost of the framework and of the analysis per event in \Datum{} and in ROOT.}
+
+% ---------------------------------------------------------------------------------------------------------------
 \subsection{Validation}
 \label{sec:checks}
 

@@ -269,6 +269,7 @@ def partial(field, text):
 
 def run_gui(path=None, hook=None):
     import tkinter as tk
+    from DatumToolTip import ToolTip        # hints of the widgets (dark text on pale yellow, any theme)
     from tkinter import ttk, filedialog, messagebox
 
     MOD = "Command" if sys.platform == "darwin" else "Control"
@@ -348,16 +349,20 @@ def run_gui(path=None, hook=None):
             for k in KINDS:
                 var = tk.BooleanVar(value=True)
                 self.kind_vars[k] = var
-                ttk.Checkbutton(bar, text=KIND_LABELS[k], variable=var, command=self.refresh).pack(side=tk.LEFT)
+                ToolTip(ttk.Checkbutton(bar, text=KIND_LABELS[k], variable=var, command=self.refresh),
+                        "Show the particles of this kind (%s)" % KIND_LABELS[k].lower()).widget.pack(side=tk.LEFT)
             ttk.Separator(bar, orient=tk.VERTICAL).pack(side=tk.LEFT, fill=tk.Y, padx=10)
             self.charge_filter = tk.StringVar(value="all")
             for value, text in (("all", "All"), ("charged", "Charged"), ("neutral", "Neutral")):
-                ttk.Radiobutton(bar, text=text, value=value, variable=self.charge_filter,
-                                command=self.refresh).pack(side=tk.LEFT)
+                hint = {"all": "Show the particles of any charge", "charged": "Show the charged particles only",
+                        "neutral": "Show the neutral particles only"}[value]
+                ToolTip(ttk.Radiobutton(bar, text=text, value=value, variable=self.charge_filter, command=self.refresh),
+                        hint).widget.pack(side=tk.LEFT)
             ttk.Separator(bar, orient=tk.VERTICAL).pack(side=tk.LEFT, fill=tk.Y, padx=10)
-            ttk.Button(bar, text="All kinds", command=lambda: self._set_kinds(True)).pack(side=tk.LEFT)
-            ttk.Button(bar, text="Hadrons", command=lambda: self._set_kinds(False, ("baryon", "meson"))).pack(
-                side=tk.LEFT, padx=4)
+            ToolTip(ttk.Button(bar, text="All kinds", command=lambda: self._set_kinds(True)),
+                    "Check every kind: show all the particles").widget.pack(side=tk.LEFT)
+            ToolTip(ttk.Button(bar, text="Hadrons", command=lambda: self._set_kinds(False, ("baryon", "meson"))),
+                    "Show the hadrons only (baryons and mesons)").widget.pack(side=tk.LEFT, padx=4)
             self.name_filter.trace_add("write", lambda *a: self.refresh())
 
         def _set_kinds(self, value, only=()):

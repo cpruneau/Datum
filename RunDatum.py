@@ -127,6 +127,9 @@ EVENTS, DERIVED, BF = "EventProcessing", "DerivedHistos", "BalanceFct"
 STAGES = (EVENTS, DERIVED, BF)
 #: Titles of the stages (the buttons of RunDatum.py).
 STAGE_TITLES = {EVENTS: "Event Processing", DERIVED: "Derived Histos", BF: "Balance Fct"}
+#: names of the stages on the Run buttons and on the tabs of the workflow editor
+STAGE_SHORT = {EVENTS: "Basic", DERIVED: "Derived", BF: "BF"}
+STAGE_TAB_TITLES = {EVENTS: "Basic", DERIVED: "Derived", BF: "Balance functions"}
 #: Name of the task Datum runs for a stage of several tasks (the stage of event processing keeps the name of the earlier
 #: single-stage files, Workflow).
 STAGE_ROOTS = {EVENTS: WRAPPER_NAME, DERIVED: DERIVED, BF: BF}
@@ -174,7 +177,7 @@ class TaskConfig:
         # True for the generators that produce events in pT-hat bins weighted by their cross sections (attribute
         # ptHatBinning of the template, see Datum::Task::hasWeightedPtHatBinning()): the sub-samples offer pT-hat bins
         self.pthat_binning = pthat_binning
-
+        self.enabled = True      # a task of a later stage switched off: kept in the workflow, not run
     def clone(self):
         c = copy.deepcopy(self)
         c.children = []
@@ -447,6 +450,267 @@ def new_job():
     return {name: "" for name in filters.JOB_SETTINGS}
 
 
+#: start of the note listing the calculators of the later stages brought in line with event processing on loading
+SYNC_NOTE = "The calculators of the later stages now follow the analyzers of Event Processing"
+
+
+#: quantum numbers of a particle filter that change sign for the antiparticle
+CONJUGATED = ("PDG", "CHARGE", "BARYON", "STRANGE", "CHARM")
+
+
+def _conjugate_signature(definition, conjugate):
+    """What a particle filter selects (its conditions), with the quantum numbers of the antiparticle if conjugate."""
+    out = []
+    for c in definition.conditions:
+        subtype, selection, form, values = c.significant()
+        if conjugate and subtype in CONJUGATED and form == filters.VALUE:
+            values = tuple(-v for v in values)
+        out.append(repr((subtype, selection, form, values)))
+    return sorted(out)
+
+
+def _particle_first(definition):
+    """Whether a filter selects the particle (rather than the antiparticle): its first quantum number is positive."""
+    for name in CONJUGATED:
+        for c in definition.conditions:
+            if c.subtype == name and c.form == filters.VALUE and c.minimum != 0:
+                return c.minimum > 0
+    return True
+
+
+def bf_species(names, library):
+    """Species of balance functions among particle filters (names, in order): the pairs of a particle filter and the
+    filter of its antiparticle (same conditions, quantum numbers of opposite signs: PDG code, charge, baryon number,
+    strangeness, charm), particle first, e.g. "PiP/PiM, KP/KM, PP/PM". Self-conjugate filters (all particles,
+    neutral pions) are no species. The balance functions are computed for every ordered pair of species."""
+    definitions = {n: library.get("PARTICLE_FILTER", n) for n in names}
+    species, used = [], set()
+    for i, a in enumerate(names):
+        da = definitions[a]
+        if a in used or da is None or _conjugate_signature(da, True) == _conjugate_signature(da, False):
+            continue
+        for b in names[i + 1:]:
+            db = definitions[b]
+            if b in used or db is None:
+                continue
+            if _conjugate_signature(da, True) == _conjugate_signature(db, False):
+                species.append((a, b) if _particle_first(da) else (b, a))
+                used.update((a, b))
+                break
+    return ", ".join("%s/%s" % p for p in species)
+
+
+def bf_calculator_class(cls):
+    """Class of the task computing the balance functions of an analyzer (Datum::XAnalyzer -> Datum::XBFCalculator)."""
+    return cls[:-len("Analyzer")] + "BFCalculator" if cls.endswith("Analyzer") else None
+
+
+def _is_binning_key(key):
+    """Parameters of the histograms of a task copied from its analyzer (not the use/creation/import of the lists)."""
+    return key.startswith("HISTOGRAM") and key.split(":")[-1] not in filters.FOLDER_LIST_SETTINGS
+
+
+def _state(task):
+    """What a calculator takes from its analyzer: filters, histogram options, binning parameters, species."""
+    options = getattr(task, "histograms", None)
+    binning = None if options is None else (options.same_binning, sorted((k, sorted(v.items()))
+                                                                       for k, v in options.binning.items()))
+    species = task.param("SPECIES")
+    return (sorted((k, list(v)) for k, v in filters.choices(task).items()), binning,
+            sorted((p.key, p.value) for p in task.params if _is_binning_key(p.key)),
+            species.value if species is not None else None)
+
+
+#: the filters a calculator may use a subset of (the others are those of its analyzer)
+SUBSET_KINDS = ("EVENT_FILTER", "PARTICLE_FILTER")
+
+
+def _follow_analyzer(task, analyzer, templates, library):
+    """Give a calculator (derived histograms, balance functions) the histogram options and binning of its analyzer
+    (it reads and completes the folders the analyzer writes) and its filters: all of them while the calculator uses
+    all of them (as when it was made, or at the last sync), otherwise the subset it uses, of those still used by the
+    analyzer. The species of a balance-function calculator follow the particle filters too, unless they were set by
+    hand. Returns whether the calculator changed."""
+    before = _state(task)
+    kinds = filters.task_kinds(task, templates)
+    mine, theirs = filters.choices(task), filters.choices(analyzer)
+    snapshot = getattr(task, "_analyzer_filters", None)
+    following = ({k: list(mine.get(k, [])) for k in SUBSET_KINDS} == (snapshot if snapshot is not None else
+                 {k: list(theirs.get(k, [])) for k in SUBSET_KINDS}))
+    chosen = {}
+    for k, names in theirs.items():
+        if k not in kinds:
+            continue
+        if k in SUBSET_KINDS and not following:
+            subset = [n for n in names if n in mine.get(k, [])]
+            chosen[k] = subset or list(names)
+        else:
+            chosen[k] = list(names)
+    task.filters = chosen
+    task._analyzer_filters = {k: list(theirs.get(k, [])) for k in SUBSET_KINDS}
+    if getattr(analyzer, "histograms", None) is not None:
+        task.histograms = copy.deepcopy(analyzer.histograms)
+    values = {p.key: p.value for p in analyzer.params if _is_binning_key(p.key)}
+    for p in task.params:
+        if p.key in values:
+            p.value = values[p.key]
+    species = task.param("SPECIES")
+    if species is not None and library is not None:
+        automatic = bf_species(chosen.get("PARTICLE_FILTER", []), library)
+        previous = getattr(task, "_automatic_species", None)
+        if species.value in ("", "NONE", previous) or previous is None and not species.value:
+            species.value = automatic
+        task._automatic_species = automatic
+    return _state(task) != before
+
+
+def bf_calculator(analyzer, templates, library):
+    """Task computing the balance functions of a pair analyzer: its BF calculator class, named <analyzer>BF, reading
+    the folders of the analyzer (SOURCE_TASK), with its filters, histogram options and binning, and all the species of
+    its particle filters (bf_species()); None if the class has no BF calculator or the filters hold no species."""
+    template = templates.get(bf_calculator_class(analyzer.cls) or "")
+    if template is None or library is None:
+        return None
+    task = template.clone()
+    task.name = analyzer.name + "BF"
+    source = task.param("SOURCE_TASK")
+    if source is not None:
+        source.value = analyzer.name
+    filters.set_histogram_mode(task, templates, filters.DERIVED)
+    if task.param("EVENT:USE") is not None:
+        task.param("EVENT:USE").value = "false"
+    _follow_analyzer(task, analyzer, templates, library)
+    species = task.param("SPECIES")
+    if species is None or not species.value:
+        return None
+    return task
+
+
+def source_of(task):
+    """The analyzer whose folders a calculator reads (SOURCE_TASK), or None."""
+    p = task.param("SOURCE_TASK")
+    return p.value if p is not None and p.value not in ("", "NONE") else None
+
+
+def runnable(stages):
+    """The stages that run (that have tasks switched on), in order."""
+    return [s for s in STAGES if any(is_enabled(t) for t in stages.get(s) or [])]
+
+
+def enabled_stages(stages):
+    """{stage: top-level tasks switched on}: what Datum runs."""
+    return {s: [t for t in stages.get(s) or [] if is_enabled(t)] for s in STAGES}
+
+
+def is_enabled(task):
+    """Whether a task of a later stage is run (a task switched off stays in the workflow, and is not run)."""
+    return getattr(task, "enabled", True)
+
+
+def sync_stages(stages, templates, library=None):
+    """Set up and keep the later stages ({stage: top-level tasks}, changed in place) from the analyzers of event
+    processing: every analyzer gets its calculator of derived histograms and, for a pair analysis whose particle
+    filters hold particle/antiparticle pairs, its calculator of balance functions (all the species); the calculators
+    whose analyzer is no longer in event processing are removed. A calculator switched off (is_enabled()) is kept as
+    it is, and not made again. The calculators take the histogram options and binning of their analyzer, and its
+    filters, or the subset of them they use (_follow_analyzer()). The other tasks of the later stages are kept.
+    Returns the changes made, as texts."""
+    events = stages.get(EVENTS) or []
+    changes = []
+    analyzers = {t.name: t for t in all_tasks(events)}
+    for stage in (DERIVED, BF):
+        stages.setdefault(stage, [])
+    if not events:
+        return changes          # later stages run alone (histograms of a production made elsewhere): kept as they are
+    # the calculators of analyzers no longer in event processing
+    for stage in (DERIVED, BF):
+        kept = []
+        for t in stages[stage]:
+            source = source_of(t)
+            auto = (t.cls.endswith("DerivedCalculator") if stage == DERIVED else is_bf_task(t))
+            if source is not None and source not in analyzers and auto and filters.is_calculator(t, templates):
+                changes.append("%s: removed %s (%s is no longer in %s)" % (STAGE_TITLES[stage], t.name, source,
+                                                                            STAGE_TITLES[EVENTS]))
+                continue
+            kept.append(t)
+        stages[stage][:] = kept
+    # the calculators of the analyzers that have none
+    wanted = {}
+    for c in filters.derived_workflow(events, templates, TaskConfig):
+        source = c.param("SOURCE_TASK")
+        if source is not None and filters.is_calculator(c, templates):
+            wanted[source.value] = c
+    present = {source_of(t) for t in all_tasks(stages[DERIVED])}
+    for source, calculator in wanted.items():
+        if source not in present:
+            stages[DERIVED].append(calculator)
+            calculator._analyzer_filters = None
+            changes.append("%s: added %s" % (STAGE_TITLES[DERIVED], calculator.name))
+    present = {source_of(t) for t in all_tasks(stages[BF])}
+    for name, analyzer in analyzers.items():
+        if name in present or bf_calculator_class(analyzer.cls) not in templates:
+            continue
+        task = bf_calculator(analyzer, templates, library)
+        if task is not None:
+            stages[BF].append(task)
+            changes.append("%s: added %s (species %s)" % (STAGE_TITLES[BF], task.name, task.param("SPECIES").value))
+    # the calculators follow their analyzer
+    for stage in (DERIVED, BF):
+        for t in all_tasks(stages[stage]):
+            source = source_of(t)
+            if source in analyzers and analyzers[source] is not t and \
+                    _follow_analyzer(t, analyzers[source], templates, library):
+                changes.append("%s: %s follows %s" % (STAGE_TITLES[stage], t.name, source))
+    return changes
+
+
+#: the output file of a later stage: <stem of the output file of the first stage><suffix>.datum
+STAGE_OUTPUT_SUFFIXES = {DERIVED: "Derived", BF: "BF"}
+#: start of the note listing the files of the jobs aligned when a workflow is loaded
+CHAIN_NOTE = "The files of the later stages now follow the output file of the first stage"
+
+
+def chain_jobs(stages, jobs, first_output=""):
+    """Align the files of the jobs of the stages ({stage: top-level tasks}, {stage: job}), so that the user names one
+    file only: the output file of the first stage that has tasks (event processing). Each later stage with tasks reads
+    the output file of the stage before it (INPUT_FILE) and writes <stem><suffix>.datum (OUTPUT_FILE, suffixes
+    STAGE_OUTPUT_SUFFIXES); e.g. SinglePair.datum -> SinglePairDerived.datum -> SinglePairBF.datum. A stage with an
+    input directory (INPUT_PATH: histograms of a production made elsewhere) keeps the files it names, and the stages
+    after it read its output file. first_output: the output file of the first stage when it names none (the file Datum
+    writes by default). Returns the changes made, as texts (empty: the files were aligned already)."""
+    present = runnable(stages)
+    changes = []
+    if not present:
+        return changes
+    head = jobs.setdefault(present[0], new_job())
+    previous = (head.get("OUTPUT_FILE") or "").strip() or first_output
+    if not previous:
+        return changes
+    stem = subsamples.datum_stem(previous)
+    extension = subsamples.datum_file_name(previous)[len(stem):]
+    for stage in present[1:]:
+        job = jobs.setdefault(stage, new_job())
+        if (job.get("INPUT_PATH") or "").strip():           # a production made elsewhere: its own files
+            previous = (job.get("OUTPUT_FILE") or "").strip() or previous
+            continue
+        wanted = {"INPUT_FILE": previous, "OUTPUT_FILE": stem + STAGE_OUTPUT_SUFFIXES[stage] + extension}
+        for name, value in wanted.items():
+            if (job.get(name) or "") != value:
+                changes.append("%s %s: %s \u2192 %s" % (STAGE_TITLES[stage], name.replace("_", " ").lower(),
+                                                       job.get(name) or "(none)", value))
+                job[name] = value
+        previous = wanted["OUTPUT_FILE"]
+    return changes
+
+
+def default_output(stages, library, templates):
+    """The output file Datum writes for the first stage with tasks when it names none (<task it runs>.datum)."""
+    first = next((s for s in STAGES if stages.get(s)), None)
+    if first is None:
+        return ""
+    return run_root_name(stages[first], library, templates, first) + subsamples.DATUM_EXTENSION
+
+
 def load_stages_with_filters(path, templates):
     """Top-level tasks of each stage of a workflow file with their filters (RunDatumFilters): the library of filters,
     efficiencies and smearers shared by the stages (from the RUNDATUM element of the file, if any, and the objects
@@ -464,9 +728,17 @@ def load_stages_with_filters(path, templates):
         if len(tops) == 1:
             jobs[stage].update({p.key[len("JOB:"):]: p.value for p in read_parameters(tops[0])
                                 if filters.JOB_KEY.match(p.key)})
+    element = filters.find_rundatum_element(root)
+    off = {}                 # stage -> names of the tasks switched off (RUNDATUM/SKIPPED)
+    for holder in (element.findall("SKIPPED") if element is not None else []):
+        stage = holder.get("stage", "")
+        if stage not in STAGES:
+            continue
+        tasks = [task_from_element(e, templates, warnings) for e in holder.findall("TASK")]
+        stages.setdefault(stage, []).extend(tasks)
+        off.setdefault(stage, set()).update(t.name for t in tasks)
     everything = [t for s in STAGES for t in stages.get(s, [])]
     library = None
-    element = filters.find_rundatum_element(root)
     if element is not None:
         library, more = filters.read_rundatum_element(element, everything, os.path.dirname(os.path.abspath(path)))
         warnings += more
@@ -495,7 +767,17 @@ def load_stages_with_filters(path, templates):
         warnings = [w for w in warnings
                     if not filters.is_numbered_list_warning(w) and not filters.is_old_jet_key_warning(w)
                     and not filters.is_fluctuation_class_warning(w)]
+    for stage, names in off.items():
+        for t in stages.get(stage, []):
+            if t.name in names:
+                t.enabled = False
     library.job = jobs[next(s for s in STAGES if s in stages)]
+    synced = sync_stages(stages, templates, library)
+    if synced:
+        more.append(SYNC_NOTE + ": " + "; ".join(synced) + " (save the workflow to keep them).")
+    chained = chain_jobs(stages, jobs, default_output(stages, library, templates))
+    if chained:
+        more.append(CHAIN_NOTE + ": " + "; ".join(chained) + " (save the workflow to keep them).")
     return stages, library, jobs, warnings + more + lists
 
 
@@ -523,8 +805,16 @@ def write_stages(path, stages, library=None, templates=None, jobs=None, extra=No
     document = ET.Element("Datum", {"version": "1"})
     names = {}
     everything = []
+    skipped = {}            # stage -> tasks switched off: kept in the RUNDATUM element, not run by Datum
     for stage in STAGES:
         tasks = stages.get(stage) or []
+        off = [t for t in tasks if not is_enabled(t)]
+        if off:
+            written = filters.prepared_for_writing(off, library, templates or {}, Param, TaskConfig) \
+                if library is not None else off
+            skipped[stage] = [t for t in written if t.cls != filters.CREATOR_CLASS]
+            everything += skipped[stage]
+        tasks = [t for t in tasks if is_enabled(t)]
         if not tasks:
             continue
         written = filters.prepared_for_writing(tasks, library, templates or {}, Param, TaskConfig) \
@@ -544,9 +834,14 @@ def write_stages(path, stages, library=None, templates=None, jobs=None, extra=No
     if library is not None:
         saved, library.job = library.job, {}           # the files of the jobs are in the TASK elements
         try:
-            document.append(filters.rundatum_element(library, everything, os.path.dirname(os.path.abspath(path))))
+            element = filters.rundatum_element(library, everything, os.path.dirname(os.path.abspath(path)))
         finally:
             library.job = saved
+        for stage, tasks in skipped.items():
+            holder = ET.SubElement(element, "SKIPPED", {"stage": stage})
+            for t in tasks:
+                holder.append(task_to_element(t))
+        document.append(element)
     for element in extra or []:
         document.append(element)
     _indent(document)
@@ -739,36 +1034,7 @@ def run_gui(initial_file=None, hook=None):
 
     MONO = ("Menlo", 11) if sys.platform == "darwin" else ("DejaVu Sans Mono", 10)
 
-    class ToolTip:
-        """Text shown when the pointer rests on a widget."""
-
-        def __init__(self, widget, text):
-            self.widget, self.text, self.window, self.job = widget, text, None, None
-            widget.bind("<Enter>", self._schedule, add="+")
-            widget.bind("<Leave>", self._hide, add="+")
-            widget.bind("<ButtonPress>", self._hide, add="+")
-
-        def _schedule(self, _event=None):
-            self.job = self.widget.after(600, self._show)
-
-        def _show(self):
-            if self.window or not self.text:
-                return
-            x = self.widget.winfo_rootx() + 12
-            y = self.widget.winfo_rooty() + self.widget.winfo_height() + 4
-            self.window = tw = tk.Toplevel(self.widget)
-            tw.wm_overrideredirect(True)
-            tw.wm_geometry("+%d+%d" % (x, y))
-            tk.Label(tw, text=self.text, justify=tk.LEFT, background="#ffffe0", relief=tk.SOLID, borderwidth=1,
-                     wraplength=420, padx=4, pady=2).pack()
-
-        def _hide(self, _event=None):
-            if self.job:
-                self.widget.after_cancel(self.job)
-                self.job = None
-            if self.window:
-                self.window.destroy()
-                self.window = None
+    from DatumToolTip import ToolTip       # hints of the widgets (dark text on pale yellow, any theme)
 
     class ArrowButton(tk.Canvas):
         """Arrow-shaped button (direction 'right' or 'left') that can be enabled or disabled."""
@@ -866,6 +1132,8 @@ def run_gui(initial_file=None, hook=None):
             style.configure("Section.TLabel", font=("TkDefaultFont", 11, "bold"))
             self.background = style.lookup("TFrame", "background") or root.cget("background")
             self._make_toolbar()
+            self.run_panel = ttk.Frame(root, padding=(6, 0, 6, 4))      # files and run options (filled below)
+            self.run_panel.pack(fill=tk.X)
             self.status = tk.StringVar(value="Ready")
             ttk.Label(root, textvariable=self.status, anchor="w", relief=tk.SUNKEN).pack(fill=tk.X, side=tk.BOTTOM)
             panes = ttk.PanedWindow(root, orient=tk.VERTICAL)
@@ -879,6 +1147,7 @@ def run_gui(initial_file=None, hook=None):
             panes.add(output, weight=2)
             self._make_selection(selection)
             self._make_filters(filter_pane)
+            self._make_run_panel(self.run_panel)
             self._make_parameters(parameters)
             self._make_output(output)
             self._update_arrows()
@@ -891,14 +1160,13 @@ def run_gui(initial_file=None, hook=None):
             root.after(200, self._place_sashes)
 
         def _place_sashes(self):
-            # initial heights: workflow 20%, filters 32%, tasks (with the files and the 3 lines of the sub-samples)
-            # 36%, output 12%
+            # initial heights: workflow (tabs) 34%, filters 32%, task list 17%, output 17%
             self.root.update_idletasks()
             h = self.panes.winfo_height()
             if h > 100:
-                self.panes.sashpos(0, int(h * 0.20))
-                self.panes.sashpos(1, int(h * 0.52))
-                self.panes.sashpos(2, int(h * 0.88))
+                self.panes.sashpos(0, int(h * 0.34))
+                self.panes.sashpos(1, int(h * 0.66))
+                self.panes.sashpos(2, int(h * 0.83))
 
         def _dialog(self, kind, **options):
             """File dialog of filedialog.<kind>. On macOS the file types are left out: Tk's native panel can abort
@@ -927,29 +1195,53 @@ def run_gui(initial_file=None, hook=None):
         def _make_toolbar(self):
             bar = ttk.Frame(self.root, padding=(6, 6, 6, 4))
             bar.pack(fill=tk.X)
-            self.run_button = ttk.Button(bar, text="\u25B6 Run " + STAGE_TITLES[EVENTS], style="Run.TButton",
-                                         command=self.run)
-            self.run_button.pack(side=tk.LEFT)
-            ToolTip(self.run_button, "Run the stage shown in the workflow editor (one Datum job)")
-            self.run_all_button = ttk.Button(bar, text="\u25B6\u25B6 Run all stages", command=self.run_all)
+            self.run_buttons = {}
+            tips = {EVENTS: "Run the basic stage: generators and analyzers filling their histograms event by event "
+                            "(with sub-samples: in every sub-sample, then their combination)",
+                    DERIVED: "Run the derived stage: the calculators of the derived histograms, from the output file "
+                             "of the basic stage (with sub-samples: in every sub-sample, then their combination)",
+                    BF: "Run the balance functions, from the output file of the derived stage (with sub-samples: in "
+                        "every sub-sample, then their combination)"}
+            for stage in STAGES:
+                b = ttk.Button(bar, text="\u25B6 Run " + STAGE_SHORT[stage], style="Run.TButton",
+                               command=lambda s=stage: self.run_stage(s))
+                b.pack(side=tk.LEFT, padx=(0 if stage == EVENTS else 4, 0))
+                ToolTip(b, tips[stage])
+                self.run_buttons[stage] = b
+            self.run_all_button = ttk.Button(bar, text="\u25B6\u25B6 Run all", style="Run.TButton", command=self.run_all)
             self.run_all_button.pack(side=tk.LEFT, padx=(4, 0))
-            ToolTip(self.run_all_button, "Run the stages of the workflow that have tasks, one Datum job after the other: "
-                                         "event processing, derived histograms, balance functions")
-            buttons = [("Save workflow\u2026", self.save_workflow, "Save the workflow and its parameters to an XML file"),
-                       ("Load workflow\u2026", self.load_workflow, "Load a workflow XML file saved earlier"),
-                       ("Clear workflow", self.clear_workflow, "Start a new, empty workflow: no tasks, the default "
-                                                               "filters pane (one event, one particle database)"),
-                       ("Save log\u2026", self.save_log, "Save the output below to a log file"),
-                       ("Clear log", self.clear_log, "Clear the output below")]
+            ToolTip(self.run_all_button, "Run the stages that have tasks, one after the other: basic, derived, balance "
+                                         "functions (with sub-samples: all of them in every sub-sample, then the "
+                                         "combination; on Slurm: submitted as a job array)")
+            ttk.Separator(bar, orient=tk.VERTICAL).pack(side=tk.LEFT, fill=tk.Y, padx=10)
+            buttons = [("Save\u2026", self.save_workflow, "Save the workflow (the three stages, the filters and the run "
+                                                          "options) to an XML file"),
+                       ("Load\u2026", self.load_workflow, "Load a workflow XML file saved earlier"),
+                       ("Clear", self.clear_workflow, "Start a new, empty workflow: no tasks, the default filters pane "
+                                                      "(one event, one particle database)")]
             for text, command, tip in buttons:
+                b = ttk.Button(bar, text=text, command=command)
+                b.pack(side=tk.LEFT, padx=(4, 0))
+                ToolTip(b, tip)
+            ttk.Separator(bar, orient=tk.VERTICAL).pack(side=tk.LEFT, fill=tk.Y, padx=10)
+            for text, command, tip in [("Save log\u2026", self.save_log, "Save the output below to a log file"),
+                                       ("Clear log", self.clear_log, "Clear the output below")]:
                 b = ttk.Button(bar, text=text, command=command)
                 b.pack(side=tk.LEFT, padx=(4, 0))
                 ToolTip(b, tip)
             self.kill_button = ttk.Button(bar, text="\u25A0 Kill", command=self.kill, state=tk.DISABLED)
             self.kill_button.pack(side=tk.LEFT, padx=(12, 0))
             ToolTip(self.kill_button, "Stop the running job")
-            ttk.Button(bar, text="Exit", command=self.exit).pack(side=tk.LEFT, padx=(12, 0))
-            ttk.Label(bar, text="Datum: " + DATUM_DIR, foreground="gray40").pack(side=tk.RIGHT)
+            ToolTip(ttk.Button(bar, text="Exit", command=self.exit), "Close RunDatum (asks to kill a running job, or to "
+                    "save a changed workflow)").widget.pack(side=tk.LEFT, padx=(12, 0))
+
+        def _set_run_buttons(self, state):
+            """Run buttons off while a job runs; on again (those of the stages that can run) when it ends."""
+            self._running = state == tk.DISABLED
+            for b in list(self.run_buttons.values()) + [self.run_all_button]:
+                b.configure(state=state)
+            if state == tk.NORMAL:
+                self._update_stages()
 
         # ---------------------------------------------------------------------------------------------- tasks
         def _make_selection(self, parent):
@@ -991,16 +1283,34 @@ def run_gui(initial_file=None, hook=None):
             ToolTip(self.right_arrow, "Add the selected tasks to the workflow")
             ToolTip(self.left_arrow, "Remove the selected tasks from the workflow")
 
-            self.workflow_label = ttk.Label(parent, text="", style="Section.TLabel")
-            self.workflow_label.grid(row=0, column=2, sticky="w", pady=(4, 2))
+            head = ttk.Frame(parent)
+            head.grid(row=0, column=2, sticky="ew", pady=(4, 2))
+            ttk.Label(head, text="Workflow", style="Section.TLabel").pack(side=tk.LEFT)
+            self.workflow_hint = ttk.Label(head, text="", foreground="gray40")
+            self.workflow_hint.pack(side=tk.LEFT, padx=10)
+            # three tabs, one per stage, sharing the tree of the tasks (shown in the page of the tab selected)
+            self.stage_tabs = ttk.Notebook(parent)
+            self.stage_tabs.grid(row=1, column=2, sticky="nsew")
+            self.stage_pages = {}
+            for stage in STAGES:
+                page = ttk.Frame(self.stage_tabs)
+                self.stage_tabs.add(page, text=STAGE_TAB_TITLES[stage])
+                self.stage_pages[stage] = page
+            self.stage_tabs.bind("<<NotebookTabChanged>>", self._on_tab_changed)
             box = ttk.Frame(parent)
-            box.grid(row=1, column=2, sticky="nsew")
-            self.tree = ttk.Treeview(box, columns=("class",), selectmode="extended")
+            box.pack(in_=self.stage_pages[EVENTS], fill=tk.BOTH, expand=True)
+            box.lift()
+            self.tree_box = box
+            self.tree = ttk.Treeview(box, columns=("class", "run"), selectmode="extended")
             self.tree.heading("#0", text="Task")
             self.tree.heading("class", text="Class")
+            self.tree.heading("run", text="Run")
             self.tree.column("#0", width=230, stretch=True)
             self.tree.column("class", width=230, stretch=True)
+            self.tree.column("run", width=50, stretch=False, anchor="center")
             self.tree.tag_configure("unknown", foreground="firebrick")
+            self.tree.tag_configure("off", foreground="gray55")
+            self.tree.bind("<Button-1>", self._on_tree_click, add="+")
             sb = ttk.Scrollbar(box, orient=tk.VERTICAL, command=self.tree.yview)
             self.tree.configure(yscrollcommand=sb.set)
             self.tree.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
@@ -1073,8 +1383,9 @@ def run_gui(initial_file=None, hook=None):
             return {self.items[i].name for i in self._workflow_items()}
 
         def _insert_task(self, parent, task, index=tk.END):
-            item = self.tree.insert(parent, index, text=task.name, values=(task.cls,), open=True,
-                                    tags=() if task.known else ("unknown",))
+            tags = (() if task.known else ("unknown",)) + (() if is_enabled(task) else ("off",))
+            run = "" if self.stage == EVENTS or parent else ("\u2611" if is_enabled(task) else "\u2610")
+            item = self.tree.insert(parent, index, text=task.name, values=(task.cls, run), open=True, tags=tags)
             self.items[item] = task
             for child in task.children:
                 self._insert_task(item, child)
@@ -1102,6 +1413,20 @@ def run_gui(initial_file=None, hook=None):
             selected = [i for i in self.tree.selection() if self.tree.exists(i)]
             if not selected:
                 return
+            if self.stage != EVENTS:
+                # the calculators of the analyzers of the basic stage are made again by the set-up of the stages:
+                # removing one switches it off (it stays, not run)
+                analyzers = {t.name for t in all_tasks(self.stage_tasks(EVENTS))}
+                auto = [i for i in selected if not self.tree.parent(i) and source_of(self.items[i]) in analyzers]
+                if auto:
+                    for i in auto:
+                        self._set_enabled(i, False)
+                    selected = [i for i in selected if i not in auto]
+                    self._changed("Switched off %s: the calculators of the analyzers of the basic stage stay in the "
+                                  "workflow, not run (tick Run to run them again)."
+                                  % ", ".join(self.items[i].name for i in auto))
+                    if not selected:
+                        return
             names = []
             for item in selected:
                 if not self.tree.exists(item):
@@ -1180,65 +1505,73 @@ def run_gui(initial_file=None, hook=None):
             self._update_summary()
 
         # ---------------------------------------------------------------------------------------------- parameters
-        def _make_parameters(self, parent):
-            line = ttk.Frame(parent)
-            line.pack(fill=tk.X, pady=(6, 4))
-            self.stage_var = tk.StringVar(self.root, value=self.stage)
-            self.stage_buttons = {}
-            tips = {EVENTS: "Show the tasks of event processing: generators, analyzers filling their histograms event "
-                            "by event",
-                    DERIVED: "Show the tasks computing the derived histograms from the histograms of event processing "
-                             "(made from its analyzers the first time, when there are none)",
-                    BF: "Show the tasks computing the balance functions (for workflows with such tasks)"}
-            for stage in STAGES:
-                b = ttk.Radiobutton(line, text=STAGE_TITLES[stage], value=stage, variable=self.stage_var,
-                                    style="Toolbutton", command=lambda s=stage: self.show_stage(s))
-                b.pack(side=tk.LEFT, padx=(0 if stage == EVENTS else 4, 0), ipadx=6)
-                ToolTip(b, tips[stage])
-                self.stage_buttons[stage] = b
-            ttk.Label(line, text="Double-click a task to configure it.", foreground="gray40").pack(side=tk.LEFT,
-                                                                                                padx=10)
-            # files of the job, below the stage buttons: a line for the input (directory, file), a line for the
-            # output (directory, folder of the sub-samples, file)
+        def _make_run_panel(self, parent):
+            """Under the toolbar: the files of the jobs and how the workflow is run (one job per stage, or
+            sub-samples, here or on a Slurm cluster, in pT-hat bins)."""
             self.job_vars = {}
+            self.job_entries = {}
 
-            def entry(line, name, text, tip, width, first=False):
+            def entry(line, name, text, tip, width):
                 label = ttk.Label(line, text=text)
-                label.pack(side=tk.LEFT, padx=(0 if first else 12, 4))
+                label.pack(side=tk.LEFT, padx=(12, 4))
                 ToolTip(label, tip)
                 var = tk.StringVar(self.root, value=self.library.job.get(name, ""))
-                ttk.Entry(line, textvariable=var, width=width).pack(side=tk.LEFT)
+                widget = ttk.Entry(line, textvariable=var, width=width)
+                widget.pack(side=tk.LEFT)
                 var.trace_add("write", lambda *a, n=name, v=var: self._set_job(n, v.get().strip()))
                 self.job_vars[name] = var
+                self.job_entries[name] = widget
 
             def directory(line, var, text, tip, browse):
                 label = ttk.Label(line, text=text, width=16)
                 label.pack(side=tk.LEFT, padx=(0, 4))
                 ToolTip(label, tip)
                 ttk.Entry(line, textvariable=var, width=46).pack(side=tk.LEFT)
-                ttk.Button(line, text="Browse\u2026", width=8, command=browse).pack(side=tk.LEFT, padx=(4, 0))
+                ToolTip(ttk.Button(line, text="Browse\u2026", width=8, command=browse),
+                        "Choose the directory in a dialog").widget.pack(side=tk.LEFT, padx=(4, 0))
 
-            grid = ttk.Frame(parent)
-            grid.pack(fill=tk.X, pady=(0, 4))
-            line = ttk.Frame(grid)
+            head = ttk.Frame(parent)
+            head.pack(fill=tk.X, pady=(0, 2))
+            self.name_label = ttk.Label(head, text="", style="Section.TLabel")
+            self.name_label.pack(side=tk.LEFT)
+            self.name_tip = ToolTip(self.name_label, "")
+            ttk.Label(head, text="Datum: " + DATUM_DIR, foreground="gray40").pack(side=tk.RIGHT)
+            frame = ttk.LabelFrame(parent, text=" Files and run options ", padding=(8, 2, 8, 4))
+            frame.pack(fill=tk.X)
+            line = ttk.Frame(frame)
+            line.pack(fill=tk.X, pady=(0, 2))
+            self.output_dir = tk.StringVar(value=self.settings["output_dir"])
+            directory(line, self.output_dir, "Output directory:", "Directory of the files of the jobs (last argument "
+                      "of bin/Datum); the jobs run in this directory. Sub-samples and pT-hat bins go to <output "
+                      "directory>/<output file without extension>", self._browse_output)
+            entry(line, "OUTPUT_FILE", "Output file:", "File where the basic stage writes the histograms of all its "
+                  "tasks (a folder per task, holding a folder per combination of filters); the derived stage and the "
+                  "balance functions write <name>Derived.datum and <name>BF.datum", 26)
+            self.files_label = ttk.Label(line, text="", foreground="gray40")
+            self.files_label.pack(side=tk.LEFT, padx=10)
+            self.files_tip = ToolTip(self.files_label, "")
+            line = ttk.Frame(frame)
             line.pack(fill=tk.X, pady=(0, 2))
             self.input_dir = tk.StringVar(self.root, value=self.library.job.get("INPUT_PATH", ""))
             self.input_dir.trace_add("write", lambda *a: self._set_job("INPUT_PATH", self.input_dir.get().strip()))
             self.job_vars["INPUT_PATH"] = self.input_dir
-            directory(line, self.input_dir, "Input directory:", "Directory of the input file (empty: the output "
-                      "directory; an absolute input file name ignores it)", self._browse_input)
-            entry(line, "INPUT_FILE", "Input file:", "File the histograms imported are read from (a derived run reads "
-                  "the output file of its fill run)", 30)
-            line = ttk.Frame(grid)
-            line.pack(fill=tk.X)
-            self.output_dir = tk.StringVar(value=self.settings["output_dir"])
-            directory(line, self.output_dir, "Output directory:", "Directory of the files of the job (last argument "
-                      "of bin/Datum); the job runs in this directory. Sub-samples and pT-hat bins go to <output directory>/<output "
-                      "file without extension>", self._browse_output)
-            entry(line, "OUTPUT_FILE", "Output file:", "File where the job writes the histograms of all its tasks: a "
-                  "folder per task, holding a folder per combination of filters (default: Workflow.datum)", 30)
-            self.subsample_bar = subsamples.make_bar(parent, self, self.subsamples, sys.modules[__name__], ToolTip)
-            self.subsample_bar.pack(fill=tk.X, pady=(0, 4))
+            directory(line, self.input_dir, "Input directory:", "Only to read the histograms of a production made "
+                      "elsewhere: the directory of the input file of the stage of the tab shown (empty: the output "
+                      "directory)", self._browse_input)
+            entry(line, "INPUT_FILE", "Input file:", "File the stage of the tab shown reads its histograms from: the "
+                  "output file of the stage before it (set automatically, unless an input directory is given)", 26)
+            self.input_note = ttk.Label(line, text="", foreground="gray40")
+            self.input_note.pack(side=tk.LEFT, padx=10)
+            self.subsample_bar = subsamples.make_bar(frame, self, self.subsamples, sys.modules[__name__], ToolTip)
+            self.subsample_bar.pack(fill=tk.X, pady=(2, 0))
+
+        def _make_parameters(self, parent):
+            """The task list: one line per task of the stage shown, with its choices, folders and problems."""
+            head = ttk.Frame(parent)
+            head.pack(fill=tk.X, pady=(6, 2))
+            ttk.Label(head, text="Tasks", style="Section.TLabel").pack(side=tk.LEFT)
+            ttk.Label(head, text="of the stage shown, in run order. Double-click a task to configure it.",
+                      foreground="gray40").pack(side=tk.LEFT, padx=10)
             box = ttk.Frame(parent)
             box.pack(fill=tk.BOTH, expand=True)
             columns = ("class", "events", "particles", "others", "folders", "problems")
@@ -1268,6 +1601,50 @@ def run_gui(initial_file=None, hook=None):
             for name, var in self.job_vars.items():
                 if var.get() != self.library.job.get(name, ""):
                     var.set(self.library.job.get(name, ""))
+            self._update_job_entries()
+
+        def _files_follow(self, stage=None):
+            """The files of the job of a stage follow the output file of the first stage (chain_jobs()): a later stage
+            with tasks and without input directory."""
+            stage = stage or self.stage
+            present = [s for s in STAGES if self.stage_tasks(s)]
+            return (stage in present and stage != present[0]
+                    and not (self.jobs.get(stage, {}).get("INPUT_PATH") or "").strip())
+
+        def _update_job_entries(self):
+            """The input and output files of a stage that follows the first one are set from its output file: shown,
+            not edited."""
+            entries = getattr(self, "job_entries", {})
+            state = "readonly" if self._files_follow() else "normal"
+            for name in ("INPUT_FILE", "OUTPUT_FILE"):
+                if name in entries and str(entries[name].cget("state")) != state:
+                    entries[name].configure(state=state)
+
+        def _sync_stages(self, include_shown=False):
+            """Keep the calculators of the later stages in line with the analyzers of event processing
+            (sync_stages()). The stage shown, when it is a later stage, is being edited: it is synced only when asked
+            (include_shown: before saving or running), or when another stage is shown. Returns the changes made."""
+            if not include_shown and self.stage != EVENTS:
+                return []
+            stages = {EVENTS: self.stage_tasks(EVENTS), DERIVED: list(self.stage_tasks(DERIVED)),
+                      BF: list(self.stage_tasks(BF))}
+            changes = sync_stages(stages, self.templates, self.library)
+            if changes:
+                self.stages[DERIVED], self.stages[BF] = stages[DERIVED], stages[BF]
+                if self.stage in (DERIVED, BF):
+                    self.set_workflow(stages[self.stage])
+            return changes
+
+        def _chain_jobs(self):
+            """Align the files of the later stages with the output file of the first stage (chain_jobs()); the fields
+            of the stage shown are updated. Returns the changes made."""
+            stages = self.all_stages()
+            changes = chain_jobs(stages, self.jobs, default_output(stages, self.library, self.templates))
+            if changes and hasattr(self, "job_vars"):
+                self._show_job()
+            else:
+                self._update_job_entries()
+            return changes
 
         def _browse_input(self):
             path = self._dialog("askdirectory", initialdir=self.input_dir.get() or self.output_dir.get() or DATUM_DIR)
@@ -1326,61 +1703,92 @@ def run_gui(initial_file=None, hook=None):
         def _has_tasks(self):
             return any(self.stage_tasks(s) for s in STAGES)
 
-        def _bf_enabled(self):
-            """The stage of balance functions is offered for workflows with tasks computing them."""
-            return any(is_bf_task(t) for t in self._all_stage_tasks())
+        def _on_tab_changed(self, _event=None):
+            stage = STAGES[self.stage_tabs.index(self.stage_tabs.select())]
+            if stage != self.stage:
+                self.show_stage(stage)
+
+        def _on_tree_click(self, event):
+            """A click in the Run column of a task of a later stage switches it on or off."""
+            if self.stage == EVENTS or self.tree.identify_column(event.x) != "#2":
+                return None
+            item = self.tree.identify_row(event.y)
+            if not item or self.tree.parent(item):
+                return None
+            self._set_enabled(item, not is_enabled(self.items[item]))
+            self._changed("%s %s." % (self.items[item].name, "switched on" if is_enabled(self.items[item])
+                                      else "switched off: it stays in the workflow, not run"))
+            return "break"
+
+        def _set_enabled(self, item, enabled):
+            task = self.items[item]
+            task.enabled = enabled
+            tags = [t for t in self.tree.item(item, "tags") if t != "off"] + ([] if enabled else ["off"])
+            self.tree.item(item, tags=tags, values=(task.cls, "\u2611" if enabled else "\u2610"))
 
         def _update_stages(self):
-            """The stage buttons (the one shown is pressed; Balance Fct is muted for workflows without tasks of
-            balance functions), the title of the workflow editor and the Run button."""
-            self.stage_var.set(self.stage)
-            for stage, button in self.stage_buttons.items():
-                enabled = stage != BF or self._bf_enabled() or self.stage == BF
-                button.configure(state=tk.NORMAL if enabled else tk.DISABLED)
-            counts = ["%s %d" % (STAGE_TITLES[s], len(list(all_tasks(self.stage_tasks(s))))) for s in STAGES
-                      if s != self.stage and self.stage_tasks(s)]
-            self.workflow_label.configure(text="Workflow \u2014 %s (run order)%s" % (
-                STAGE_TITLES[self.stage], ("   [other stages: %s task(s)]" % ", ".join(counts)) if counts else ""))
-            self.run_button.configure(text="\u25B6 Run " + STAGE_TITLES[self.stage])
+            """The tabs of the stages (with their numbers of tasks), the tab shown, the hint above the workflow,
+            the files of the stages and the Run buttons (a stage without tasks switched on cannot run)."""
+            for stage in STAGES:
+                tasks = list(all_tasks(self.stage_tasks(stage)))
+                on = [t for t in self.stage_tasks(stage) if is_enabled(t)]
+                off = len(self.stage_tasks(stage)) - len(on)
+                count = "%d" % len(tasks) + (", %d off" % off if off else "")
+                self.stage_tabs.tab(self.stage_pages[stage], text="%s (%s)" % (STAGE_TAB_TITLES[stage], count))
+            current = STAGES[self.stage_tabs.index(self.stage_tabs.select())]
+            if current != self.stage:
+                self.stage_tabs.select(self.stage_pages[self.stage])
+            self.tree_box.pack_forget()
+            self.tree_box.pack(in_=self.stage_pages[self.stage], fill=tk.BOTH, expand=True)
+            self.tree_box.lift()
+            self.workflow_hint.configure(text={
+                EVENTS: "Basic stage, in run order: generators and analyzers (an analyzer brings its derived and "
+                        "balance-function tasks)",
+                DERIVED: "Derived histograms, from the output of the basic stage (untick Run to leave a task out)",
+                BF: "Balance functions of the pair analyses, every pair of species (untick Run to leave a task out)"
+            }[self.stage])
+            present = runnable(self.all_stages())
+            busy = getattr(self, "_running", False)
+            for stage, b in self.run_buttons.items():
+                b.configure(state=tk.NORMAL if stage in present and not busy else tk.DISABLED)
+            self.run_all_button.configure(state=tk.NORMAL if present and not busy else tk.DISABLED)
+            self._update_files_label()
             if getattr(self, "subsample_bar", None) is not None:
                 self.subsample_bar.update_stages()
 
+        def _update_files_label(self):
+            if getattr(self, "files_label", None) is None:
+                return
+            present = runnable(self.all_stages())
+            names = [self.jobs[s].get("OUTPUT_FILE") or "(default)" for s in present[1:]]
+            self.files_label.configure(text="".join("\u2192 %s  " % n for n in names))
+            self.files_tip.set_text("Output files of the later stages, named after that of the basic stage: "
+                                    + ", ".join("%s: %s" % (STAGE_TAB_TITLES[s], self.jobs[s].get("OUTPUT_FILE") or
+                                                            "(default)") for s in present[1:]))
+            follows = self._files_follow()
+            self.input_note.configure(text="(the output file of the stage before)" if follows else "")
+
         def show_stage(self, stage):
-            """Show the tasks of a stage in the workflow editor. The first time the stage of derived histograms is
-            shown without tasks, it gets the calculators of the analyzers of event processing (their histograms are
-            read from the output file of event processing); the tasks of event processing stay."""
+            """Show the tasks of a stage in its tab. The later stages are set up from the analyzers of the basic stage
+            (sync_stages()) when they are shown."""
             if stage == self.stage:
                 self._update_stages()
                 return
             self.stages[self.stage] = self.workflow()
-            made = None
-            if stage == DERIVED and not self.stages[DERIVED]:
-                made = filters.derived_workflow(self.stages[EVENTS], self.templates, TaskConfig)
-                if made:
-                    self.stages[DERIVED] = made
-                    output = self.jobs[EVENTS].get("OUTPUT_FILE") or WRAPPER_NAME + subsamples.DATUM_EXTENSION
-                    stem = subsamples.datum_stem(output)                       # (Datum runs the wrapper)
-                    extension = subsamples.datum_file_name(output)[len(stem):]
-                    if not self.jobs[DERIVED].get("INPUT_FILE"):
-                        self.jobs[DERIVED]["INPUT_FILE"] = output
-                    if not self.jobs[DERIVED].get("OUTPUT_FILE"):
-                        self.jobs[DERIVED]["OUTPUT_FILE"] = stem + "Derived" + extension
+            synced = sync_stages(self.stages, self.templates, self.library)   # all the stages are stored here
             self.stage = stage
+            self._chain_jobs()                       # the files of the stage follow those of the stage before it
+            if synced:
+                self.append("%s\n" % "; ".join(synced))
+                self.dirty = True
             self.set_workflow(self.stages[stage])           # (the tree takes the subtasks)
             self.library.job = self.jobs[stage]
             self._show_job()
-            if made:
-                analyzers = [t.name for t in all_tasks(made) if filters.histogram_layout(t, self.templates)]
-                self._changed("Derived histograms of %s: computed by a second Datum job, from the output file of event "
-                              "processing (run event processing first)." % ", ".join(analyzers))
-            else:
-                self._update_title()
-                self._update_summary()
-                self.count_label.configure(text="%d task(s)" % len(self._workflow_items()))
-                self._update_stages()
-                hint = {EVENTS: "", DERIVED: " (no analyzer of event processing has derived histograms)"
-                        if not self._workflow_items() else "", BF: ""}[stage]
-                self.status.set("%s: %d task(s)%s." % (STAGE_TITLES[stage], len(self._workflow_items()), hint))
+            self._update_title()
+            self._update_summary()
+            self.count_label.configure(text="%d task(s)" % len(self._workflow_items()))
+            self._update_stages()
+            self.status.set("%s: %d task(s)." % (STAGE_TAB_TITLES[stage], len(self._workflow_items())))
 
         def configure_task(self, item):
             """Open (or raise) the window of a task."""
@@ -1428,7 +1836,8 @@ def run_gui(initial_file=None, hook=None):
             header.pack(fill=tk.X, pady=(4, 0))
             ttk.Label(header, text="Output", style="Section.TLabel").pack(side=tk.LEFT)
             self.autoscroll = tk.BooleanVar(value=True)
-            ttk.Checkbutton(header, text="Follow output", variable=self.autoscroll).pack(side=tk.RIGHT)
+            ToolTip(ttk.Checkbutton(header, text="Follow output", variable=self.autoscroll),
+                    "Keep the last line of the output in view while a job writes it").widget.pack(side=tk.RIGHT)
             self.output = ScrolledText(parent, wrap=tk.NONE, font=MONO, height=10, background="#1e1e1e",
                                        foreground="#d4d4d4", insertbackground="#d4d4d4")
             self.output.pack(fill=tk.BOTH, expand=True)
@@ -1484,6 +1893,10 @@ def run_gui(initial_file=None, hook=None):
         # ---------------------------------------------------------------------------------------------- files
         def _changed(self, message=None):
             self.dirty = True
+            synced = self._sync_stages()             # analyzers added, removed or changed in event processing
+            chained = self._chain_jobs()             # stages added or removed, output file renamed
+            if (synced or chained) and not message:
+                message = "; ".join(synced + chained)
             filters.update_iterator_events(self.workflow(), self.templates)    # the iterators reset the events
             self._update_title()
             self._update_summary()
@@ -1502,12 +1915,24 @@ def run_gui(initial_file=None, hook=None):
         def _update_title(self):
             name = os.path.basename(self.saved_path) if self.saved_path else "untitled"
             self.root.title("Datum Workflow \u2014 %s%s" % (name, " *" if self.dirty else ""))
+            if getattr(self, "name_label", None) is not None:
+                edited = self.dirty and (self.saved_path or self._has_tasks())
+                self.name_label.configure(text="Workflow: %s%s" % (name if self.saved_path else "not saved",
+                                                                   "  (edited)" if edited else ""),
+                                          foreground="firebrick" if edited else "")
+                self.name_tip.set_text((self.saved_path if self.saved_path else "The workflow has not been saved")
+                                       + ("\nEdited since it was %s." % ("loaded or saved" if self.saved_path
+                                                                         else "started") if edited else ""))
 
         def _check(self, title, run=False, stages=None):
             """Problems that prevent saving (the stages of the workflow, the library) or running stages (also the
             choices of the tasks and the files of their jobs)."""
             self.root.focus_set()           # commit a task name being edited
             self.root.update_idletasks()
+            synced = self._sync_stages(include_shown=True)
+            self._chain_jobs()
+            if synced:
+                self.append("Before running or saving: %s\n" % "; ".join(synced), "warning")
             stages = stages or [s for s in STAGES if self.stage_tasks(s)] or [self.stage]
             errors = []
             for stage in stages:
@@ -1616,8 +2041,9 @@ def run_gui(initial_file=None, hook=None):
             self.saved_path = filename
             self.settings["last_workflow"] = filename
             self.settings["workflow_dir"] = os.path.dirname(filename)
-            self.dirty = False
+            self.dirty = any(w.startswith((CHAIN_NOTE, SYNC_NOTE)) for w in warnings)   # changed: differ from the file
             self._update_title()
+            self._update_job_entries()
             self.count_label.configure(text="%d task(s)" % len(self._workflow_items()))
             self._update_stages()
             loaded = ["%s (%d)" % (STAGE_TITLES[s], len(list(all_tasks(self.stages[s])))) for s in STAGES
@@ -1697,24 +2123,37 @@ def run_gui(initial_file=None, hook=None):
         def _busy(self):
             return self.worker is not None and self.worker.is_alive()
 
-        def run(self):
-            """Run the stage shown (one Datum job)."""
-            self._run_stages([self.stage])
-
-        def run_all(self):
-            """Run the stages that have tasks, in order (one Datum job each; a job starts when the previous succeeded);
-            with sub-samples, run them (here, or on the Slurm cluster) and combine them."""
+        def run_stage(self, stage):
+            """Run one stage: one Datum job or, with sub-samples, the stage in every sub-sample (here, or on the Slurm
+            cluster) and their combination."""
             if self.subsamples.enabled:
                 if self.subsamples.where == subsamples.SLURM:
-                    self.slurm_action("submit")
+                    self.slurm_action("submit", [stage])
                 else:
-                    self.run_subsamples()
+                    self.run_subsamples([stage])
                 return
-            self._run_stages([s for s in STAGES if self.stage_tasks(s)])
+            self._run_stages([stage])
+
+        def run(self):
+            """Run the stage shown."""
+            self.run_stage(self.stage)
+
+        def run_all(self):
+            """Run the stages that have tasks switched on, in order (one Datum job each; a job starts when the
+            previous succeeded); with sub-samples, all of them in every sub-sample (here, or on the Slurm cluster), then
+            their combination."""
+            present = runnable(self.all_stages())
+            if self.subsamples.enabled:
+                if self.subsamples.where == subsamples.SLURM:
+                    self.slurm_action("submit", present)
+                else:
+                    self.run_subsamples(present)
+                return
+            self._run_stages(present)
 
         # ------------------------------------------------------------------------------------------- sub-samples
         def present_stages(self):
-            return [s for s in STAGES if self.stage_tasks(s)]
+            return runnable(self.all_stages())
 
         def pthat_models(self):
             """The generators of event processing that produce events in pT-hat bins (the bins are offered only then)."""
@@ -1722,21 +2161,21 @@ def run_gui(initial_file=None, hook=None):
 
         def subsamples_changed(self, dirty=True):
             self.subsample_bar.update_stages()
-            self.run_all_button.configure(text="\u25B6\u25B6 Run sub-samples" if self.subsamples.enabled
-                                          else "\u25B6\u25B6 Run all stages")
             if dirty:
                 self._changed()
 
-        def _production(self, title, write=True):
+        def _production(self, title, write=True, run=None):
             """Write the files of the sub-samples in <output directory>/<output file stem> (production_directory(),
-            RunDatumSubSamples.write_production()).
+            RunDatumSubSamples.write_production()), for the stages run (default: all those switched on).
             Returns the production, or None (error shown)."""
             if self._busy():
                 return None
-            stages = [s for s in STAGES if self.stage_tasks(s)]
+            stages = runnable(self.all_stages())
             if not stages:
                 messagebox.showerror(title, "The workflow has no task.")
                 return None
+            self._sync_stages(include_shown=True)
+            self._chain_jobs()
             if write and not self._check("Cannot run the sub-samples", run=True, stages=stages):
                 return None
             output_dir = self.output_dir.get().strip()
@@ -1744,9 +2183,10 @@ def run_gui(initial_file=None, hook=None):
                 messagebox.showerror(title, "Enter the output directory.")
                 return None
             try:
-                production = subsamples.write_production(production_directory(output_dir, self.jobs), self.subsamples, sys.modules[__name__],
-                                                         self.all_stages(), self.library, self.templates, self.jobs,
-                                                         subsample_files=write)
+                production = subsamples.write_production(production_directory(output_dir, self.jobs), self.subsamples,
+                                                         sys.modules[__name__], enabled_stages(self.all_stages()),
+                                                         self.library, self.templates, self.jobs,
+                                                         subsample_files=write, run=run)
             except (ValueError, OSError) as e:
                 messagebox.showerror(title, str(e))
                 return None
@@ -1763,21 +2203,26 @@ def run_gui(initial_file=None, hook=None):
                 ("seeds: " + ", ".join(production.seeds)) if production.seeds else
                 "no Seed parameter in the tasks (only gRandom differs)", production.directory))
 
-        def run_subsamples(self):
-            """Run the sub-samples here (several at once), then combine them."""
+        def run_subsamples(self, run=None):
+            """Run the stages run (default: all those switched on) in the sub-samples here (several at once), then
+            combine them."""
             if not os.path.exists(DATUM_EXE):
                 messagebox.showerror("Run", "%s does not exist: build and install Datum first (BuildDatum.py)." % DATUM_EXE)
                 return
-            production = self._production("Run sub-samples")
+            production = self._production("Run sub-samples", run=run)
             if production is None:
                 return
             self._announce("Sub-samples", production)
             api = sys.modules[__name__]
             sequences = [(subsamples.directory_name(self.subsamples, k),
                           subsamples.subsample_commands(production, self.subsamples, api, k))
-                         for k in range(self.subsamples.njobs())]
+                         for k in range(self.subsamples.njobs())] if production.stages else []
+            final = [subsamples.combine_command(production, api)] if production.combines else []
+            if not production.combines:
+                self.append("Jackknife through stages: the sub-samples run the basic stage; Run Derived or Run BF "
+                            "then computes the later stages on every replica and combines them.\n")
             runner = subsamples.ParallelRunner(sequences, self.subsamples.parallel, job_environment(), self.queue.put,
-                                               [subsamples.combine_command(production, api)])
+                                               final)
             self._start_runner(runner)
 
         def combine_subsamples(self):
@@ -1793,13 +2238,18 @@ def run_gui(initial_file=None, hook=None):
                                                [subsamples.combine_command(production, sys.modules[__name__])])
             self._start_runner(runner)
 
-        def slurm_action(self, kind):
-            """Submit the sub-samples to the Slurm cluster, show their status, or fetch their outputs."""
+        def slurm_action(self, kind, run=None):
+            """Submit the sub-samples to the Slurm cluster (the stages run, default: all those switched on), show their
+            status, or fetch their outputs."""
             if kind != "submit" and not self.subsamples.slurm.host.strip():
                 messagebox.showerror("Slurm", "Enter the login host of the cluster (Slurm\u2026).")
                 return
-            production = self._production("Slurm", write=(kind == "submit"))
+            production = self._production("Slurm", write=(kind == "submit"), run=run)
             if production is None:
+                return
+            if kind == "submit" and not production.stages:
+                self.append("The sub-samples run the basic stage only (%s): the later stages are computed when they "
+                            "are combined. Fetch the outputs, then Combine.\n" % subsamples.MODE_TITLES[self.subsamples.mode])
                 return
             if kind == "submit":
                 self._announce("Sub-samples on %s" % self.subsamples.slurm.host, production)
@@ -1817,8 +2267,7 @@ def run_gui(initial_file=None, hook=None):
             self.kill_requested = False
             self.dropped_lines = 0
             self.start_time = time.time()
-            self.run_button.configure(state=tk.DISABLED)
-            self.run_all_button.configure(state=tk.DISABLED)
+            self._set_run_buttons(tk.DISABLED)
             self.kill_button.configure(state=tk.NORMAL)
             self.runner = runner
 
@@ -1835,8 +2284,9 @@ def run_gui(initial_file=None, hook=None):
             if not os.path.exists(DATUM_EXE):
                 messagebox.showerror("Run", "%s does not exist: build and install Datum first (BuildDatum.py)." % DATUM_EXE)
                 return
-            if not stages or not self.stage_tasks(stages[0]):
-                messagebox.showerror("Run", "The stage %s has no task." % STAGE_TITLES[self.stage])
+            if not stages or stages[0] not in runnable(self.all_stages()):
+                messagebox.showerror("Run", "The stage %s has no task to run." % STAGE_TAB_TITLES[stages[0] if stages
+                                                                                                else self.stage])
                 return
             if not self._check("Cannot run " + ", ".join(STAGE_TITLES[s] for s in stages), run=True, stages=stages):
                 return
@@ -1890,8 +2340,7 @@ def run_gui(initial_file=None, hook=None):
             self.kill_requested = False
             self.dropped_lines = 0
             self.start_time = time.time()
-            self.run_button.configure(state=tk.DISABLED)
-            self.run_all_button.configure(state=tk.DISABLED)
+            self._set_run_buttons(tk.DISABLED)
             self.kill_button.configure(state=tk.NORMAL)
             env = job_environment()
             self.worker = threading.Thread(target=self._run_commands, args=(commands, env, kind), daemon=True)
@@ -2034,9 +2483,8 @@ def run_gui(initial_file=None, hook=None):
             text = "%s (%dm%02ds)" % (message[0].upper() + message[1:], elapsed // 60, elapsed % 60)
             self.append("=== %s ===\n" % text, "success" if ok else "failure")
             self.status.set(text)
-            self.run_button.configure(state=tk.NORMAL)
-            self.run_all_button.configure(state=tk.NORMAL)
             self.kill_button.configure(state=tk.DISABLED)
+            self._set_run_buttons(tk.NORMAL)
             if kind == "templates":
                 if ok:
                     try:

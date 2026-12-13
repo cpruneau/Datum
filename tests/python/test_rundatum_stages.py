@@ -69,14 +69,20 @@ class TestStageFiles(unittest.TestCase):
                                                     "Datum::ParticlePairDerivedCalculator"])
         jobs = {RunDatum.EVENTS: {"OUTPUT_FILE": "fill.cap", "INPUT_FILE": ""},
                 RunDatum.DERIVED: {"OUTPUT_FILE": "fillDerived.cap", "INPUT_FILE": "fill.cap"}}
+        stages = {RunDatum.EVENTS: events, RunDatum.DERIVED: derived, RunDatum.BF: []}
+        RunDatum.sync_stages(stages, TEMPLATES, lib)          # the balance functions of the pair analysis (PiP/PiM)
+        RunDatum.chain_jobs(stages, jobs)
+        self.assertEqual([t.name for t in stages[RunDatum.BF]], ["PairBF"])
+        self.assertEqual(stages[RunDatum.BF][0].param("SPECIES").value, "PiP/PiM")
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "w.xml")
-            names = RunDatum.write_stages(path, {RunDatum.EVENTS: events, RunDatum.DERIVED: derived, RunDatum.BF: []},
-                                        lib, TEMPLATES, jobs)
-            self.assertEqual(names, {RunDatum.EVENTS: "Workflow", RunDatum.DERIVED: "DerivedHistos"})
+            names = RunDatum.write_stages(path, stages, lib, TEMPLATES, jobs)
+            self.assertEqual(names, {RunDatum.EVENTS: "Workflow", RunDatum.DERIVED: "DerivedHistos",
+                                     RunDatum.BF: "BalanceFct"})
             tops = ET.parse(path).getroot().findall("TASK")
             self.assertEqual([(t.get("name"), t.get("stage")) for t in tops],
-                             [("Workflow", "EventProcessing"), ("DerivedHistos", "DerivedHistos")])
+                             [("Workflow", "EventProcessing"), ("DerivedHistos", "DerivedHistos"),
+                              ("BalanceFct", "BalanceFct")])
             for top, job in zip(tops, (jobs[RunDatum.EVENTS], jobs[RunDatum.DERIVED])):
                 keys = {p.get("name"): p.text for g in top.findall("GROUP") if g.get("name") == "JOB"
                         for p in g.findall("PARAMETER")}
@@ -84,7 +90,7 @@ class TestStageFiles(unittest.TestCase):
                 self.assertEqual(top.find("TASK").get("class"), F.CREATOR_CLASS)      # FilterCreator first
             stages, lib2, jobs2, warnings = RunDatum.load_stages_with_filters(path, TEMPLATES)
             self.assertEqual(warnings, [])
-            self.assertEqual(sorted(stages), sorted([RunDatum.EVENTS, RunDatum.DERIVED]))
+            self.assertEqual(RunDatum.runnable(stages), list(RunDatum.STAGES))
             self.assertEqual([t.name for t in RunDatum.all_tasks(stages[RunDatum.EVENTS])], ["Run", "Gen", "Single", "Pair"])
             self.assertEqual([t.name for t in stages[RunDatum.DERIVED]], ["SingleDerived", "PairDerived"])
             self.assertEqual(jobs2[RunDatum.EVENTS], dict(RunDatum.new_job(), **jobs[RunDatum.EVENTS]))
@@ -113,7 +119,7 @@ class TestStageFiles(unittest.TestCase):
             lib.job.update({"OUTPUT_FILE": "fill.cap"})
             RunDatum.write_workflow(path, events, lib, TEMPLATES)
             stages, _, jobs, _ = RunDatum.load_stages_with_filters(path, TEMPLATES)
-            self.assertEqual(list(stages), [RunDatum.EVENTS])
+            self.assertEqual(RunDatum.runnable(stages), list(RunDatum.STAGES))    # the later stages are set up
             self.assertEqual(jobs[RunDatum.EVENTS]["OUTPUT_FILE"], "fill.cap")
             # a derived run written by the earlier RunDatum.py: one TASK element named Workflow, no stage attribute
             derived = F.derived_workflow(events, TEMPLATES, RunDatum.TaskConfig)
@@ -125,7 +131,7 @@ class TestStageFiles(unittest.TestCase):
                 del t.attrib["stage"]
             tree.write(path)
             stages, _, jobs, warnings = RunDatum.load_stages_with_filters(path, TEMPLATES)
-            self.assertEqual(list(stages), [RunDatum.DERIVED])
+            self.assertEqual(RunDatum.runnable(stages), [RunDatum.DERIVED])
             self.assertEqual([t.name for t in stages[RunDatum.DERIVED]], ["SingleDerived", "PairDerived"])
             self.assertEqual((jobs[RunDatum.DERIVED]["INPUT_FILE"], jobs[RunDatum.DERIVED]["OUTPUT_FILE"]),
                              ("fill.cap", "derived.cap"))
@@ -151,7 +157,7 @@ except ImportError:
 
 @unittest.skipUnless(_display, "tkinter or a display is not available")
 class TestStageButtons(unittest.TestCase):
-    """The buttons of the stages of RunDatum.py, on the application itself."""
+    """The tabs and Run buttons of the stages of RunDatum.py, on the application itself."""
 
     def run_app(self, steps):
         """Run the application and the function steps(app) once it is up; the window is then closed."""
@@ -190,47 +196,198 @@ class TestStageButtons(unittest.TestCase):
                 app.filters_panel.library = app.library
                 app.set_workflow(events_stage(app.library))
                 app._changed()
-                buttons = app.stage_buttons
-                self.assertEqual([buttons[s].cget("text") for s in RunDatum.STAGES],
-                                 ["Event Processing", "Derived Histos", "Balance Fct"])
-                self.assertIn("disabled", buttons[RunDatum.BF].state())          # no task of balance functions
-                self.assertEqual(app.run_button.cget("text"), "▶ Run Event Processing")
-                # Derived Histos: the calculators of the analyzers; event processing is kept
-                app.show_stage(RunDatum.DERIVED)
+                # the analyzers bring the tasks of the later stages, shown in three tabs
+                tabs = [app.stage_tabs.tab(app.stage_pages[s], "text") for s in RunDatum.STAGES]
+                self.assertEqual(tabs, ["Basic (4)", "Derived (2)", "Balance functions (1)"])
+                self.assertEqual([app.run_buttons[s].cget("text") for s in RunDatum.STAGES],
+                                 ["\u25B6 Run Basic", "\u25B6 Run Derived", "\u25B6 Run BF"])
+                for s in RunDatum.STAGES:
+                    self.assertNotIn("disabled", app.run_buttons[s].state())
+                self.assertIn("(edited)", app.name_label.cget("text"))
+                # the derived tab: the calculators, the files of the stage follow those of the basic stage
+                app.stage_tabs.select(app.stage_pages[RunDatum.DERIVED])
+                app.root.update()
                 self.assertEqual(app.stage, RunDatum.DERIVED)
                 self.assertEqual([t.name for t in app.workflow()], ["SingleDerived", "PairDerived"])
-                self.assertEqual(app.library.job, {"INPUT_FILE": "fill.cap", "OUTPUT_FILE": "fillDerived.cap", "INPUT_PATH": ""})
                 self.assertEqual(app.job_vars["INPUT_FILE"].get(), "fill.cap")
-                self.assertEqual([t.name for t in RunDatum.all_tasks(app.stage_tasks(RunDatum.EVENTS))],
-                                 ["Run", "Gen", "Single", "Pair"])
-                self.assertEqual(app.run_button.cget("text"), "▶ Run Derived Histos")
-                # back to event processing: its tasks and files
+                self.assertEqual(app.job_vars["OUTPUT_FILE"].get(), "fillDerived.cap")
+                self.assertEqual(str(app.job_entries["OUTPUT_FILE"].cget("state")), "readonly")
+                # a calculator removed is switched off (it would be made again): it stays, not run
+                pair = app.tree.get_children("")[1]
+                app.tree.selection_set(pair)
+                app.remove_tasks()
+                self.assertEqual([(t.name, RunDatum.is_enabled(t)) for t in app.workflow()],
+                                 [("SingleDerived", True), ("PairDerived", False)])
+                self.assertEqual(app.tree.set(pair, "run"), "\u2610")
+                self.assertEqual(app.stage_tabs.tab(app.stage_pages[RunDatum.DERIVED], "text"), "Derived (2, 1 off)")
+                # renamed, back to the basic stage and again: the same tasks
+                app.items[app.tree.get_children("")[0]].name = "Renamed"
                 app.show_stage(RunDatum.EVENTS)
                 self.assertEqual([t.name for t in app.workflow()], ["Run"])
                 self.assertEqual(app.job_vars["OUTPUT_FILE"].get(), "fill.cap")
-                self.assertEqual(app.job_vars["INPUT_FILE"].get(), "")
-                # shown again: the calculators are those made before (not made again)
-                app.show_stage(RunDatum.DERIVED)
-                app.items[app.tree.get_children("")[0]].name = "Renamed"
-                app.show_stage(RunDatum.EVENTS)
                 app.show_stage(RunDatum.DERIVED)
                 self.assertEqual([t.name for t in app.workflow()], ["Renamed", "PairDerived"])
-                # saved and loaded: both stages
+                # the balance functions: every species of the pair analysis
+                app.show_stage(RunDatum.BF)
+                self.assertEqual([t.name for t in app.workflow()], ["PairBF"])
+                self.assertEqual(app.workflow()[0].param("SPECIES").value, "PiP/PiM")
+                # saved and loaded: the three stages, the task switched off, the name of the workflow
                 RunDatum.write_stages(path, app.all_stages(), app.library, app.templates, app.jobs)
                 app.dirty = False
                 app.load_workflow(path)
                 self.assertEqual(app.stage, RunDatum.EVENTS)
-                self.assertEqual([t.name for t in app.stage_tasks(RunDatum.DERIVED)], ["Renamed", "PairDerived"])
-                self.assertIn("disabled", app.stage_buttons[RunDatum.BF].state())
-                # a task of balance functions (a class of a later build) makes the stage Balance Fct live
-                app.stages[RunDatum.BF] = [RunDatum.TaskConfig("BF", "Datum::ParticlePairBfCalculator", known=False)]
-                app._update_stages()
-                self.assertNotIn("disabled", app.stage_buttons[RunDatum.BF].state())
-                app.show_stage(RunDatum.BF)
-                self.assertEqual([t.name for t in app.workflow()], ["BF"])
-                self.assertEqual(app.stage_var.get(), RunDatum.BF)
+                self.assertEqual([(t.name, RunDatum.is_enabled(t)) for t in app.stage_tasks(RunDatum.DERIVED)],
+                                 [("Renamed", True), ("PairDerived", False)])
+                self.assertEqual([t.name for t in app.stage_tasks(RunDatum.BF)], ["PairBF"])
+                self.assertEqual(app.name_label.cget("text"), "Workflow: w.xml")
+                app._changed()
+                self.assertEqual(app.name_label.cget("text"), "Workflow: w.xml  (edited)")
 
             self.run_app(steps)
+
+
+class TestStageFileChain(unittest.TestCase):
+    """The files of the jobs of the later stages follow the output file of the first stage (RunDatum.chain_jobs())."""
+
+    def jobs(self, output="SinglePair.datum"):
+        j = {s: RunDatum.new_job() for s in RunDatum.STAGES}
+        j[RunDatum.EVENTS]["OUTPUT_FILE"] = output
+        return j
+
+    def files(self, jobs, stage):
+        return jobs[stage]["INPUT_FILE"], jobs[stage]["OUTPUT_FILE"]
+
+    def test_three_stages(self):
+        stages = {RunDatum.EVENTS: [1], RunDatum.DERIVED: [1], RunDatum.BF: [1]}
+        jobs = self.jobs()
+        self.assertTrue(RunDatum.chain_jobs(stages, jobs))
+        self.assertEqual(self.files(jobs, RunDatum.DERIVED), ("SinglePair.datum", "SinglePairDerived.datum"))
+        self.assertEqual(self.files(jobs, RunDatum.BF), ("SinglePairDerived.datum", "SinglePairBF.datum"))
+        self.assertEqual(RunDatum.chain_jobs(stages, jobs), [])           # aligned already
+
+    def test_stale_names_replaced(self):
+        """The output file renamed after the derived stage was made (RunAna.datum -> SinglePair.datum)."""
+        stages = {RunDatum.EVENTS: [1], RunDatum.DERIVED: [1]}
+        jobs = self.jobs()
+        jobs[RunDatum.DERIVED].update(INPUT_FILE="RunAna.datum", OUTPUT_FILE="RunAnaDerived.datum")
+        RunDatum.chain_jobs(stages, jobs)
+        self.assertEqual(self.files(jobs, RunDatum.DERIVED), ("SinglePair.datum", "SinglePairDerived.datum"))
+
+    def test_no_derived_stage(self):
+        stages = {RunDatum.EVENTS: [1], RunDatum.DERIVED: [], RunDatum.BF: [1]}
+        jobs = self.jobs()
+        RunDatum.chain_jobs(stages, jobs)
+        self.assertEqual(self.files(jobs, RunDatum.BF), ("SinglePair.datum", "SinglePairBF.datum"))
+        self.assertEqual(self.files(jobs, RunDatum.DERIVED), ("", ""))
+
+    def test_default_output(self):
+        stages = {RunDatum.EVENTS: [1], RunDatum.DERIVED: [1]}
+        jobs = self.jobs("")
+        RunDatum.chain_jobs(stages, jobs, "Workflow.datum")
+        self.assertEqual(self.files(jobs, RunDatum.DERIVED), ("Workflow.datum", "WorkflowDerived.datum"))
+
+    def test_input_directory_keeps_files(self):
+        """A stage reading a production made elsewhere keeps its files; the stages after it read its output."""
+        stages = {RunDatum.EVENTS: [1], RunDatum.DERIVED: [1], RunDatum.BF: [1]}
+        jobs = self.jobs()
+        jobs[RunDatum.DERIVED].update(INPUT_PATH="/elsewhere", INPUT_FILE="Other.datum", OUTPUT_FILE="OtherD.datum")
+        RunDatum.chain_jobs(stages, jobs)
+        self.assertEqual(self.files(jobs, RunDatum.DERIVED), ("Other.datum", "OtherD.datum"))
+        self.assertEqual(self.files(jobs, RunDatum.BF), ("OtherD.datum", "SinglePairBF.datum"))
+
+    def test_loaded_workflow_aligned(self):
+        """A workflow file whose derived stage names an old file is aligned when it is loaded."""
+        tasks = [task("ParticleSingleAnalyzer")]
+        stages = {RunDatum.EVENTS: tasks, RunDatum.DERIVED: F.derived_workflow(tasks, TEMPLATES, RunDatum.TaskConfig)}
+        jobs = self.jobs()
+        jobs[RunDatum.DERIVED].update(INPUT_FILE="RunAna.datum", OUTPUT_FILE="RunAnaDerived.datum")
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "w.xml")
+            RunDatum.write_stages(path, stages, F.FilterLibrary(), TEMPLATES, jobs)
+            stages, library, jobs, warnings = RunDatum.load_stages_with_filters(path, TEMPLATES)
+        self.assertEqual(self.files(jobs, RunDatum.DERIVED), ("SinglePair.datum", "SinglePairDerived.datum"))
+        self.assertTrue(any(w.startswith(RunDatum.CHAIN_NOTE) for w in warnings))
+
+
+class TestStageSync(unittest.TestCase):
+    """The calculators of the later stages follow the analyzers of event processing (RunDatum.sync_stages())."""
+
+    def stages(self):
+        single, pair = task("ParticleSingleAnalyzer"), task("ParticlePairAnalyzer")
+        for t in (single, pair):
+            t.filters = {"EVENT_FILTER": ["ALL"], "PARTICLE_FILTER": ["PiP", "PiM"]}
+        events = [single, pair]
+        derived = F.derived_workflow([single], TEMPLATES, RunDatum.TaskConfig)   # made before the pair analyzer
+        return {RunDatum.EVENTS: events, RunDatum.DERIVED: derived, RunDatum.BF: []}
+
+    def names(self, stages, stage):
+        return [t.name for t in stages[stage]]
+
+    def test_calculator_added(self):
+        stages = self.stages()
+        changes = RunDatum.sync_stages(stages, TEMPLATES)
+        self.assertIn("ParticlePairAnalyzerDerived", self.names(stages, RunDatum.DERIVED))
+        self.assertTrue(changes)
+        self.assertEqual(RunDatum.sync_stages(stages, TEMPLATES), [])       # in line already
+
+    def test_calculator_removed(self):
+        stages = self.stages()
+        RunDatum.sync_stages(stages, TEMPLATES)
+        stages[RunDatum.EVENTS] = stages[RunDatum.EVENTS][:1]                # pair analyzer removed
+        RunDatum.sync_stages(stages, TEMPLATES)
+        self.assertEqual(self.names(stages, RunDatum.DERIVED), ["ParticleSingleAnalyzerDerived"])
+
+    def test_filters_follow(self):
+        stages = self.stages()
+        RunDatum.sync_stages(stages, TEMPLATES)
+        stages[RunDatum.EVENTS][1].filters["PARTICLE_FILTER"] = ["PiP", "PiM", "KP"]
+        RunDatum.sync_stages(stages, TEMPLATES)
+        calculator = [t for t in stages[RunDatum.DERIVED] if t.name == "ParticlePairAnalyzerDerived"][0]
+        self.assertEqual(F.choices(calculator)["PARTICLE_FILTER"], ["PiP", "PiM", "KP"])
+
+    def test_later_stages_set_up(self):
+        """A basic analyzer brings its derived calculator and, for a pair analysis, its balance functions."""
+        stages = self.stages()
+        stages[RunDatum.DERIVED] = []
+        RunDatum.sync_stages(stages, TEMPLATES, library())
+        self.assertEqual(self.names(stages, RunDatum.DERIVED), ["ParticleSingleAnalyzerDerived",
+                                                                 "ParticlePairAnalyzerDerived"])
+        self.assertEqual(self.names(stages, RunDatum.BF), ["ParticlePairAnalyzerBF"])
+        self.assertEqual(stages[RunDatum.BF][0].param("SPECIES").value, "PiP/PiM")
+
+    def test_switched_off_kept(self):
+        """A calculator switched off stays, switched off, and is not made again; it is not run, and is read back."""
+        lib = library()
+        stages = self.stages()
+        RunDatum.sync_stages(stages, TEMPLATES, lib)
+        stages[RunDatum.BF][0].enabled = False
+        self.assertEqual(RunDatum.sync_stages(stages, TEMPLATES, lib), [])
+        self.assertEqual(RunDatum.runnable(stages), [RunDatum.EVENTS, RunDatum.DERIVED])
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "w.xml")
+            names = RunDatum.write_stages(path, stages, lib, TEMPLATES, {s: RunDatum.new_job() for s in RunDatum.STAGES})
+            self.assertNotIn(RunDatum.BF, names)
+            loaded, _, _, _ = RunDatum.load_stages_with_filters(path, TEMPLATES)
+        self.assertEqual([(t.name, t.enabled) for t in loaded[RunDatum.BF]], [("ParticlePairAnalyzerBF", False)])
+
+    def test_filter_subset_kept(self):
+        """A calculator may use a subset of the filters of its analyzer; it loses those the analyzer drops."""
+        lib = library()
+        stages = self.stages()
+        RunDatum.sync_stages(stages, TEMPLATES, lib)
+        pair = [t for t in stages[RunDatum.DERIVED] if t.name == "ParticlePairAnalyzerDerived"][0]
+        pair.filters["PARTICLE_FILTER"] = ["PiP"]
+        RunDatum.sync_stages(stages, TEMPLATES, lib)
+        self.assertEqual(F.choices(pair)["PARTICLE_FILTER"], ["PiP"])
+        stages[RunDatum.EVENTS][1].filters["PARTICLE_FILTER"] = ["PiM"]          # the analyzer drops PiP
+        RunDatum.sync_stages(stages, TEMPLATES, lib)
+        self.assertEqual(F.choices(pair)["PARTICLE_FILTER"], ["PiM"])
+
+    def test_species(self):
+        lib = library()
+        self.assertEqual(RunDatum.bf_species(["PiP", "PiM"], lib), "PiP/PiM")
+        self.assertEqual(RunDatum.bf_species(["PiM", "PiP"], lib), "PiP/PiM")      # particle first
+        self.assertEqual(RunDatum.bf_species(["PiP"], lib), "")
 
 
 if __name__ == "__main__":

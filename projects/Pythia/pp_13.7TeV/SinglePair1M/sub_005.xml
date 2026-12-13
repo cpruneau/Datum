@@ -1,0 +1,2705 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Datum workflow written by RunDatum.py on 2026-12-07 21:34:53 -->
+<Datum version="1">
+  <TASK name="Workflow" class="Datum::Task" severity="INFO" stage="EventProcessing">
+    <GROUP name="JOB">
+      <PARAMETER name="OUTPUT_FILE" type="string">SinglePair1M.datum</PARAMETER>
+      <PARAMETER name="SEED" type="string">112138</PARAMETER>
+    </GROUP>
+    <TASK name="FilterCreator" class="Datum::FilterCreator" severity="INFO">
+      <TASK name="EventFilters" class="Datum::EventFilterCreator" severity="INFO">
+        <GROUP name="EVENT_FILTER">
+          <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+          <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+          <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+          <GROUP name="IMPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          </GROUP>
+          <GROUP name="EXPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+          </GROUP>
+          <PARAMETER name="N" type="int">1</PARAMETER>
+          <PARAMETER name="USE" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="EVENT_FILTER_0">
+          <PARAMETER name="NAME" type="string">ALL</PARAMETER>
+          <PARAMETER name="TITLE" type="string">ALL</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+          <GROUP name="CONDITION">
+            <PARAMETER name="N" type="int">0</PARAMETER>
+          </GROUP>
+        </GROUP>
+      </TASK>
+      <TASK name="ParticleFilters" class="Datum::ParticleFilterCreator" severity="INFO">
+        <GROUP name="PARTICLE_FILTER">
+          <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+          <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+          <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+          <GROUP name="IMPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          </GROUP>
+          <GROUP name="EXPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+          </GROUP>
+          <PARAMETER name="N" type="int">7</PARAMETER>
+          <PARAMETER name="USE" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="PARTICLE_FILTER_0">
+          <PARAMETER name="NAME" type="string">PiP</PARAMETER>
+          <PARAMETER name="TITLE" type="string">#pi^{+}</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+          <GROUP name="CONDITION">
+            <PARAMETER name="N" type="int">1</PARAMETER>
+          </GROUP>
+          <GROUP name="CONDITION_0">
+            <PARAMETER name="TYPE" type="string">INTEGER</PARAMETER>
+            <PARAMETER name="SUBTYPE" type="string">PDG</PARAMETER>
+            <PARAMETER name="MINIMUM" type="double">211</PARAMETER>
+            <PARAMETER name="MAXIMUM" type="double">211</PARAMETER>
+          </GROUP>
+        </GROUP>
+        <GROUP name="PARTICLE_FILTER_1">
+          <PARAMETER name="NAME" type="string">PiM</PARAMETER>
+          <PARAMETER name="TITLE" type="string">#pi^{-}</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+          <GROUP name="CONDITION">
+            <PARAMETER name="N" type="int">1</PARAMETER>
+          </GROUP>
+          <GROUP name="CONDITION_0">
+            <PARAMETER name="TYPE" type="string">INTEGER</PARAMETER>
+            <PARAMETER name="SUBTYPE" type="string">PDG</PARAMETER>
+            <PARAMETER name="MINIMUM" type="double">-211</PARAMETER>
+            <PARAMETER name="MAXIMUM" type="double">-211</PARAMETER>
+          </GROUP>
+        </GROUP>
+        <GROUP name="PARTICLE_FILTER_2">
+          <PARAMETER name="NAME" type="string">KP</PARAMETER>
+          <PARAMETER name="TITLE" type="string">K^{+}</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+          <GROUP name="CONDITION">
+            <PARAMETER name="N" type="int">1</PARAMETER>
+          </GROUP>
+          <GROUP name="CONDITION_0">
+            <PARAMETER name="TYPE" type="string">INTEGER</PARAMETER>
+            <PARAMETER name="SUBTYPE" type="string">PDG</PARAMETER>
+            <PARAMETER name="MINIMUM" type="double">321</PARAMETER>
+            <PARAMETER name="MAXIMUM" type="double">321</PARAMETER>
+          </GROUP>
+        </GROUP>
+        <GROUP name="PARTICLE_FILTER_3">
+          <PARAMETER name="NAME" type="string">KM</PARAMETER>
+          <PARAMETER name="TITLE" type="string">K^{-}</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+          <GROUP name="CONDITION">
+            <PARAMETER name="N" type="int">1</PARAMETER>
+          </GROUP>
+          <GROUP name="CONDITION_0">
+            <PARAMETER name="TYPE" type="string">INTEGER</PARAMETER>
+            <PARAMETER name="SUBTYPE" type="string">PDG</PARAMETER>
+            <PARAMETER name="MINIMUM" type="double">-321</PARAMETER>
+            <PARAMETER name="MAXIMUM" type="double">-321</PARAMETER>
+          </GROUP>
+        </GROUP>
+        <GROUP name="PARTICLE_FILTER_4">
+          <PARAMETER name="NAME" type="string">PP</PARAMETER>
+          <PARAMETER name="TITLE" type="string">p</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+          <GROUP name="CONDITION">
+            <PARAMETER name="N" type="int">1</PARAMETER>
+          </GROUP>
+          <GROUP name="CONDITION_0">
+            <PARAMETER name="TYPE" type="string">INTEGER</PARAMETER>
+            <PARAMETER name="SUBTYPE" type="string">PDG</PARAMETER>
+            <PARAMETER name="MINIMUM" type="double">2212</PARAMETER>
+            <PARAMETER name="MAXIMUM" type="double">2212</PARAMETER>
+          </GROUP>
+        </GROUP>
+        <GROUP name="PARTICLE_FILTER_5">
+          <PARAMETER name="NAME" type="string">PM</PARAMETER>
+          <PARAMETER name="TITLE" type="string">#bar{p}</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+          <GROUP name="CONDITION">
+            <PARAMETER name="N" type="int">1</PARAMETER>
+          </GROUP>
+          <GROUP name="CONDITION_0">
+            <PARAMETER name="TYPE" type="string">INTEGER</PARAMETER>
+            <PARAMETER name="SUBTYPE" type="string">PDG</PARAMETER>
+            <PARAMETER name="MINIMUM" type="double">-2212</PARAMETER>
+            <PARAMETER name="MAXIMUM" type="double">-2212</PARAMETER>
+          </GROUP>
+        </GROUP>
+        <GROUP name="PARTICLE_FILTER_6">
+          <PARAMETER name="NAME" type="string">ALL</PARAMETER>
+          <PARAMETER name="TITLE" type="string">ALL</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+          <GROUP name="CONDITION">
+            <PARAMETER name="N" type="int">0</PARAMETER>
+          </GROUP>
+        </GROUP>
+      </TASK>
+      <TASK name="EventEfficiencies" class="Datum::EventEfficiencyCreator" severity="INFO">
+        <GROUP name="EVENT_EFFICIENCY">
+          <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+          <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+          <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+          <GROUP name="IMPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          </GROUP>
+          <GROUP name="EXPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+          </GROUP>
+          <PARAMETER name="N" type="int">0</PARAMETER>
+          <PARAMETER name="USE" type="bool">false</PARAMETER>
+        </GROUP>
+      </TASK>
+      <TASK name="ParticleEfficiencies" class="Datum::ParticleEfficiencyCreator" severity="INFO">
+        <GROUP name="PARTICLE_EFFICIENCY">
+          <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+          <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+          <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+          <GROUP name="IMPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          </GROUP>
+          <GROUP name="EXPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+          </GROUP>
+          <PARAMETER name="N" type="int">0</PARAMETER>
+          <PARAMETER name="USE" type="bool">false</PARAMETER>
+        </GROUP>
+      </TASK>
+      <TASK name="EventSmearers" class="Datum::EventSmearerCreator" severity="INFO">
+        <GROUP name="EVENT_SMEARER">
+          <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+          <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+          <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+          <GROUP name="IMPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          </GROUP>
+          <GROUP name="EXPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+          </GROUP>
+          <PARAMETER name="N" type="int">0</PARAMETER>
+          <PARAMETER name="USE" type="bool">false</PARAMETER>
+        </GROUP>
+      </TASK>
+      <TASK name="ParticleSmearers" class="Datum::ParticleSmearerCreator" severity="INFO">
+        <GROUP name="PARTICLE_SMEARER">
+          <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+          <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+          <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+          <GROUP name="IMPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          </GROUP>
+          <GROUP name="EXPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+          </GROUP>
+          <PARAMETER name="N" type="int">0</PARAMETER>
+          <PARAMETER name="USE" type="bool">false</PARAMETER>
+        </GROUP>
+      </TASK>
+      <TASK name="Events" class="Datum::EventCreator" severity="INFO">
+        <GROUP name="EVENT">
+          <PARAMETER name="USE" type="bool">true</PARAMETER>
+          <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+          <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+          <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+          <GROUP name="IMPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          </GROUP>
+          <GROUP name="EXPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+          </GROUP>
+          <PARAMETER name="N" type="int">1</PARAMETER>
+        </GROUP>
+        <GROUP name="EVENT_0">
+          <PARAMETER name="NAME" type="string">Pythia</PARAMETER>
+          <PARAMETER name="TITLE" type="string" />
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+        </GROUP>
+      </TASK>
+      <TASK name="ParticleDbs" class="Datum::ParticleDbCreator" severity="INFO">
+        <GROUP name="PARTICLE_DB">
+          <PARAMETER name="IMPORT" type="bool">true</PARAMETER>
+          <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+          <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+          <GROUP name="IMPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">ParticleData</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">ParticleDb.xml</PARAMETER>
+          </GROUP>
+          <GROUP name="EXPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+          </GROUP>
+          <PARAMETER name="N" type="int">1</PARAMETER>
+          <PARAMETER name="USE" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="PARTICLE_DB_0">
+          <PARAMETER name="NAME" type="string">DefaultDb</PARAMETER>
+          <PARAMETER name="TITLE" type="string">DefaultDb</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+          <PARAMETER name="_dbDisableWeakDecays" type="bool">false</PARAMETER>
+        </GROUP>
+      </TASK>
+    </TASK>
+    <TASK name="RunAnalysis" class="Datum::EventIterator" severity="INFO">
+      <GROUP name="EVENT">
+        <PARAMETER name="USE" type="bool">true</PARAMETER>
+        <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+        <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+        <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+        <GROUP name="IMPORT">
+          <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+          <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+          <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+        </GROUP>
+        <GROUP name="EXPORT">
+          <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+          <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+          <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="REQUESTED">
+          <PARAMETER name="N" type="long">1000000</PARAMETER>
+        </GROUP>
+        <GROUP name="REPORT">
+          <PARAMETER name="N" type="long">10000</PARAMETER>
+        </GROUP>
+        <PARAMETER name="N" type="int">1</PARAMETER>
+      </GROUP>
+      <GROUP name="EVENT_FILTER">
+        <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+        <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+        <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+        <GROUP name="IMPORT">
+          <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+          <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+          <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+        </GROUP>
+        <GROUP name="EXPORT">
+          <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+          <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+          <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+        </GROUP>
+        <PARAMETER name="N" type="int">1</PARAMETER>
+        <PARAMETER name="USE" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="EVENT_EFFICIENCY">
+        <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+        <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+        <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+        <GROUP name="IMPORT">
+          <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+          <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+          <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+        </GROUP>
+        <GROUP name="EXPORT">
+          <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+          <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+          <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+        </GROUP>
+        <PARAMETER name="N" type="int">0</PARAMETER>
+        <PARAMETER name="USE" type="bool">false</PARAMETER>
+      </GROUP>
+      <GROUP name="EVENT_SMEARER">
+        <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+        <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+        <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+        <GROUP name="IMPORT">
+          <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+          <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+          <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+        </GROUP>
+        <GROUP name="EXPORT">
+          <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+          <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+          <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+        </GROUP>
+        <PARAMETER name="N" type="int">0</PARAMETER>
+        <PARAMETER name="USE" type="bool">false</PARAMETER>
+      </GROUP>
+      <GROUP name="PARTICLE_DB">
+        <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+        <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+        <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+        <GROUP name="IMPORT">
+          <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+          <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+          <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+        </GROUP>
+        <GROUP name="EXPORT">
+          <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+          <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+          <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+        </GROUP>
+        <PARAMETER name="N" type="int">1</PARAMETER>
+        <PARAMETER name="USE" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="PARTICLE_FILTER">
+        <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+        <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+        <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+        <GROUP name="IMPORT">
+          <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+          <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+          <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+        </GROUP>
+        <GROUP name="EXPORT">
+          <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+          <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+          <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+        </GROUP>
+        <PARAMETER name="N" type="int">1</PARAMETER>
+        <PARAMETER name="USE" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="PARTICLE_EFFICIENCY">
+        <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+        <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+        <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+        <GROUP name="IMPORT">
+          <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+          <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+          <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+        </GROUP>
+        <GROUP name="EXPORT">
+          <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+          <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+          <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+        </GROUP>
+        <PARAMETER name="N" type="int">0</PARAMETER>
+        <PARAMETER name="USE" type="bool">false</PARAMETER>
+      </GROUP>
+      <GROUP name="PARTICLE_SMEARER">
+        <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+        <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+        <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+        <GROUP name="IMPORT">
+          <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+          <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+          <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+        </GROUP>
+        <GROUP name="EXPORT">
+          <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+          <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+          <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+        </GROUP>
+        <PARAMETER name="N" type="int">0</PARAMETER>
+        <PARAMETER name="USE" type="bool">false</PARAMETER>
+      </GROUP>
+      <GROUP name="EVENT_FILTER_0">
+        <PARAMETER name="NAME" type="string">ALL</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ALL</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">false</PARAMETER>
+      </GROUP>
+      <GROUP name="PARTICLE_FILTER_0">
+        <PARAMETER name="NAME" type="string">ALL</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ALL</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">false</PARAMETER>
+      </GROUP>
+      <GROUP name="EVENT_0">
+        <PARAMETER name="NAME" type="string">Pythia</PARAMETER>
+        <PARAMETER name="TITLE" type="string" />
+        <PARAMETER name="OWNER" type="bool">false</PARAMETER>
+      </GROUP>
+      <GROUP name="PARTICLE_DB_0">
+        <PARAMETER name="NAME" type="string">DefaultDb</PARAMETER>
+        <PARAMETER name="TITLE" type="string">DefaultDb</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">false</PARAMETER>
+      </GROUP>
+      <TASK name="PythiaEventGenerator" class="Datum::PythiaEventGenerator" severity="INFO">
+        <GROUP name="EVENT">
+          <PARAMETER name="USE" type="bool">false</PARAMETER>
+          <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+          <PARAMETER name="CREATE" type="bool">true</PARAMETER>
+          <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+          <GROUP name="IMPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          </GROUP>
+          <GROUP name="EXPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+          </GROUP>
+          <PARAMETER name="N" type="int">1</PARAMETER>
+        </GROUP>
+        <GROUP name="EVENT_FILTER">
+          <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+          <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+          <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+          <GROUP name="IMPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          </GROUP>
+          <GROUP name="EXPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+          </GROUP>
+          <PARAMETER name="N" type="int">1</PARAMETER>
+          <PARAMETER name="USE" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="EVENT_EFFICIENCY">
+          <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+          <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+          <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+          <GROUP name="IMPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          </GROUP>
+          <GROUP name="EXPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+          </GROUP>
+          <PARAMETER name="N" type="int">0</PARAMETER>
+          <PARAMETER name="USE" type="bool">false</PARAMETER>
+        </GROUP>
+        <GROUP name="EVENT_SMEARER">
+          <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+          <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+          <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+          <GROUP name="IMPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          </GROUP>
+          <GROUP name="EXPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+          </GROUP>
+          <PARAMETER name="N" type="int">0</PARAMETER>
+          <PARAMETER name="USE" type="bool">false</PARAMETER>
+        </GROUP>
+        <GROUP name="PARTICLE_DB">
+          <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+          <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+          <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+          <GROUP name="IMPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          </GROUP>
+          <GROUP name="EXPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+          </GROUP>
+          <PARAMETER name="N" type="int">1</PARAMETER>
+          <PARAMETER name="USE" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="PARTICLE_FILTER">
+          <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+          <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+          <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+          <GROUP name="IMPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          </GROUP>
+          <GROUP name="EXPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+          </GROUP>
+          <PARAMETER name="N" type="int">1</PARAMETER>
+          <PARAMETER name="USE" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="PARTICLE_EFFICIENCY">
+          <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+          <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+          <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+          <GROUP name="IMPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          </GROUP>
+          <GROUP name="EXPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+          </GROUP>
+          <PARAMETER name="N" type="int">0</PARAMETER>
+          <PARAMETER name="USE" type="bool">false</PARAMETER>
+        </GROUP>
+        <GROUP name="PARTICLE_SMEARER">
+          <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+          <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+          <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+          <GROUP name="IMPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          </GROUP>
+          <GROUP name="EXPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+          </GROUP>
+          <PARAMETER name="N" type="int">0</PARAMETER>
+          <PARAMETER name="USE" type="bool">false</PARAMETER>
+        </GROUP>
+        <GROUP name="Print">
+          <PARAMETER name="Banner" type="bool">false</PARAMETER>
+          <PARAMETER name="Statistics" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="Beams">
+          <PARAMETER name="idA" type="int">2212</PARAMETER>
+          <PARAMETER name="idB" type="int">2212</PARAMETER>
+          <PARAMETER name="frameType" type="int">1</PARAMETER>
+          <PARAMETER name="eCM" type="double">13700</PARAMETER>
+          <PARAMETER name="eA" type="double">1.35e+03</PARAMETER>
+          <PARAMETER name="eB" type="double">1.35e+03</PARAMETER>
+        </GROUP>
+        <PARAMETER name="SetSeed" type="bool">true</PARAMETER>
+        <PARAMETER name="SeedValue" type="int">1212126</PARAMETER>
+        <PARAMETER name="UseQCDCR" type="bool">true</PARAMETER>
+        <PARAMETER name="UseRopes" type="bool">false</PARAMETER>
+        <PARAMETER name="UseShoving" type="bool">false</PARAMETER>
+        <PARAMETER name="xmlInputPath" type="string" />
+        <PARAMETER name="SaveFinalOnly" type="bool">true</PARAMETER>
+        <PARAMETER name="SavePhotons" type="bool">false</PARAMETER>
+        <PARAMETER name="SaveNeutrinos" type="bool">false</PARAMETER>
+        <PARAMETER name="SaveQuarks" type="bool">false</PARAMETER>
+        <PARAMETER name="SaveGaugeBosons" type="bool">false</PARAMETER>
+        <PARAMETER name="PTHAT_MIN" type="double">-1</PARAMETER>
+        <PARAMETER name="PTHAT_MAX" type="double">-1</PARAMETER>
+        <PARAMETER name="Option0" type="string">Init:showProcesses=off</PARAMETER>
+        <PARAMETER name="Option1" type="string">Init:showMultipartonInteractions=off</PARAMETER>
+        <PARAMETER name="Option2" type="string">Init:showChangedSettings=off</PARAMETER>
+        <PARAMETER name="Option3" type="string">Init:showChangedParticleData=off</PARAMETER>
+        <PARAMETER name="Option4" type="string">Next:numberCount=10000</PARAMETER>
+        <PARAMETER name="Option5" type="string">Next:numberShowInfo=0</PARAMETER>
+        <PARAMETER name="Option6" type="string">Next:numberShowProcess=0</PARAMETER>
+        <PARAMETER name="Option7" type="string">Next:numberShowEvent=0</PARAMETER>
+        <PARAMETER name="Option8" type="string">SoftQCD:inelastic=off</PARAMETER>
+        <PARAMETER name="Option9" type="string">ColourReconnection:reconnect=on</PARAMETER>
+        <PARAMETER name="Option10" type="string">130:mayDecay=no</PARAMETER>
+        <PARAMETER name="Option11" type="string">310:mayDecay=no</PARAMETER>
+        <PARAMETER name="Option12" type="string">311:mayDecay=no</PARAMETER>
+        <PARAMETER name="Option13" type="string">3112:mayDecay=no</PARAMETER>
+        <PARAMETER name="Option14" type="string">3122:mayDecay=no</PARAMETER>
+        <PARAMETER name="Option15" type="string">3222:mayDecay=no</PARAMETER>
+        <PARAMETER name="Option16" type="string">3212:mayDecay=no</PARAMETER>
+        <PARAMETER name="Option17" type="string">3322:mayDecay=no</PARAMETER>
+        <PARAMETER name="Option18" type="string">3312:mayDecay=no</PARAMETER>
+        <PARAMETER name="Option19" type="string">3334:mayDecay=no</PARAMETER>
+        <PARAMETER name="Option20" type="string">ParticleDecays:limitTau0=on</PARAMETER>
+        <PARAMETER name="Option21" type="string">ParticleDecays:tau0Max=1</PARAMETER>
+        <PARAMETER name="Option22" type="string">HardQCD:all=on</PARAMETER>
+        <PARAMETER name="Option23" type="string">none</PARAMETER>
+        <PARAMETER name="Option24" type="string">none</PARAMETER>
+        <PARAMETER name="Option25" type="string">none</PARAMETER>
+        <PARAMETER name="Option26" type="string">none</PARAMETER>
+        <PARAMETER name="Option27" type="string">none</PARAMETER>
+        <PARAMETER name="Option28" type="string">none</PARAMETER>
+        <PARAMETER name="Option29" type="string">none</PARAMETER>
+        <GROUP name="EVENT_FILTER_0">
+          <PARAMETER name="NAME" type="string">ALL</PARAMETER>
+          <PARAMETER name="TITLE" type="string">ALL</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">false</PARAMETER>
+        </GROUP>
+        <GROUP name="PARTICLE_FILTER_0">
+          <PARAMETER name="NAME" type="string">ALL</PARAMETER>
+          <PARAMETER name="TITLE" type="string">ALL</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">false</PARAMETER>
+        </GROUP>
+        <GROUP name="EVENT_0">
+          <PARAMETER name="NAME" type="string">Pythia</PARAMETER>
+          <PARAMETER name="TITLE" type="string" />
+          <PARAMETER name="OWNER" type="bool">false</PARAMETER>
+        </GROUP>
+        <GROUP name="PARTICLE_DB_0">
+          <PARAMETER name="NAME" type="string">DefaultDb</PARAMETER>
+          <PARAMETER name="TITLE" type="string">DefaultDb</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">false</PARAMETER>
+        </GROUP>
+      </TASK>
+      <TASK name="ParticleSingleAnalyzer" class="Datum::ParticleSingleAnalyzer" severity="INFO">
+        <GROUP name="EVENT">
+          <PARAMETER name="USE" type="bool">true</PARAMETER>
+          <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+          <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+          <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+          <GROUP name="IMPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          </GROUP>
+          <GROUP name="EXPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+          </GROUP>
+          <PARAMETER name="N" type="int">1</PARAMETER>
+        </GROUP>
+        <GROUP name="EVENT_FILTER">
+          <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+          <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+          <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+          <GROUP name="IMPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          </GROUP>
+          <GROUP name="EXPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+          </GROUP>
+          <PARAMETER name="N" type="int">1</PARAMETER>
+          <PARAMETER name="USE" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="EVENT_EFFICIENCY">
+          <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+          <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+          <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+          <GROUP name="IMPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          </GROUP>
+          <GROUP name="EXPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+          </GROUP>
+          <PARAMETER name="N" type="int">0</PARAMETER>
+          <PARAMETER name="USE" type="bool">false</PARAMETER>
+        </GROUP>
+        <GROUP name="EVENT_SMEARER">
+          <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+          <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+          <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+          <GROUP name="IMPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          </GROUP>
+          <GROUP name="EXPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+          </GROUP>
+          <PARAMETER name="N" type="int">0</PARAMETER>
+          <PARAMETER name="USE" type="bool">false</PARAMETER>
+        </GROUP>
+        <GROUP name="PARTICLE_DB">
+          <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+          <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+          <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+          <GROUP name="IMPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          </GROUP>
+          <GROUP name="EXPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+          </GROUP>
+          <PARAMETER name="N" type="int">1</PARAMETER>
+          <PARAMETER name="USE" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="PARTICLE_FILTER">
+          <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+          <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+          <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+          <GROUP name="IMPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          </GROUP>
+          <GROUP name="EXPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+          </GROUP>
+          <PARAMETER name="N" type="int">6</PARAMETER>
+          <PARAMETER name="USE" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="PARTICLE_EFFICIENCY">
+          <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+          <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+          <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+          <GROUP name="IMPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          </GROUP>
+          <GROUP name="EXPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+          </GROUP>
+          <PARAMETER name="N" type="int">0</PARAMETER>
+          <PARAMETER name="USE" type="bool">false</PARAMETER>
+        </GROUP>
+        <GROUP name="PARTICLE_SMEARER">
+          <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+          <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+          <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+          <GROUP name="IMPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          </GROUP>
+          <GROUP name="EXPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+          </GROUP>
+          <PARAMETER name="N" type="int">0</PARAMETER>
+          <PARAMETER name="USE" type="bool">false</PARAMETER>
+        </GROUP>
+        <GROUP name="HISTOGRAM">
+          <PARAMETER name="USE" type="bool">true</PARAMETER>
+          <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+          <PARAMETER name="CREATE" type="bool">true</PARAMETER>
+          <PARAMETER name="FOLDER_RANK" type="int">1</PARAMETER>
+          <PARAMETER name="n1_nbins" type="int">500</PARAMETER>
+          <PARAMETER name="n1_min" type="double">0.0</PARAMETER>
+          <PARAMETER name="n1_max" type="double">500.0</PARAMETER>
+          <PARAMETER name="etot_nbins" type="int">100</PARAMETER>
+          <PARAMETER name="etot_min" type="double">0.0</PARAMETER>
+          <PARAMETER name="etot_max" type="double">100.0</PARAMETER>
+          <PARAMETER name="pt_nbins" type="int">800</PARAMETER>
+          <PARAMETER name="pt_min" type="double">0.0</PARAMETER>
+          <PARAMETER name="pt_max" type="double">8.0</PARAMETER>
+          <PARAMETER name="eta_nbins" type="int">200</PARAMETER>
+          <PARAMETER name="eta_min" type="double">-10.0</PARAMETER>
+          <PARAMETER name="eta_max" type="double">10.0</PARAMETER>
+          <PARAMETER name="rapidity_nbins" type="int">480</PARAMETER>
+          <PARAMETER name="rapidity_min" type="double">-12.0</PARAMETER>
+          <PARAMETER name="rapidity_max" type="double">12.0</PARAMETER>
+          <PARAMETER name="phi_nbins" type="int">72</PARAMETER>
+          <PARAMETER name="phi_min" type="double">0</PARAMETER>
+          <PARAMETER name="phi_max" type="double">6.283185307179586</PARAMETER>
+          <PARAMETER name="phiEta_nbins" type="int">720</PARAMETER>
+          <PARAMETER name="phiEtaPt_nbins" type="int">7200</PARAMETER>
+          <PARAMETER name="phiY_nbins" type="int">720</PARAMETER>
+          <PARAMETER name="phiYPt_nbins" type="int">7200</PARAMETER>
+          <PARAMETER name="eta_fill" type="bool">false</PARAMETER>
+          <PARAMETER name="rapidity_fill" type="bool">true</PARAMETER>
+          <PARAMETER name="p2_fill" type="bool">true</PARAMETER>
+          <PARAMETER name="FillPtvsY" type="bool">false</PARAMETER>
+          <PARAMETER name="FillPid" type="bool">false</PARAMETER>
+          <PARAMETER name="N" type="int">6</PARAMETER>
+        </GROUP>
+        <GROUP name="EVENT_FILTER_0">
+          <PARAMETER name="NAME" type="string">ALL</PARAMETER>
+          <PARAMETER name="TITLE" type="string">ALL</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">false</PARAMETER>
+        </GROUP>
+        <GROUP name="PARTICLE_FILTER_0">
+          <PARAMETER name="NAME" type="string">PiP</PARAMETER>
+          <PARAMETER name="TITLE" type="string">#pi^{+}</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">false</PARAMETER>
+        </GROUP>
+        <GROUP name="PARTICLE_FILTER_1">
+          <PARAMETER name="NAME" type="string">KP</PARAMETER>
+          <PARAMETER name="TITLE" type="string">K^{+}</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">false</PARAMETER>
+        </GROUP>
+        <GROUP name="PARTICLE_FILTER_2">
+          <PARAMETER name="NAME" type="string">PP</PARAMETER>
+          <PARAMETER name="TITLE" type="string">p</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">false</PARAMETER>
+        </GROUP>
+        <GROUP name="PARTICLE_FILTER_3">
+          <PARAMETER name="NAME" type="string">PiM</PARAMETER>
+          <PARAMETER name="TITLE" type="string">#pi^{-}</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">false</PARAMETER>
+        </GROUP>
+        <GROUP name="PARTICLE_FILTER_4">
+          <PARAMETER name="NAME" type="string">KM</PARAMETER>
+          <PARAMETER name="TITLE" type="string">K^{-}</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">false</PARAMETER>
+        </GROUP>
+        <GROUP name="PARTICLE_FILTER_5">
+          <PARAMETER name="NAME" type="string">PM</PARAMETER>
+          <PARAMETER name="TITLE" type="string">#bar{p}</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">false</PARAMETER>
+        </GROUP>
+        <GROUP name="EVENT_0">
+          <PARAMETER name="NAME" type="string">Pythia</PARAMETER>
+          <PARAMETER name="TITLE" type="string" />
+          <PARAMETER name="OWNER" type="bool">false</PARAMETER>
+        </GROUP>
+        <GROUP name="PARTICLE_DB_0">
+          <PARAMETER name="NAME" type="string">DefaultDb</PARAMETER>
+          <PARAMETER name="TITLE" type="string">DefaultDb</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">false</PARAMETER>
+        </GROUP>
+        <GROUP name="HISTOGRAM_0">
+          <PARAMETER name="NAME" type="string">ParticleSingleAnalyzer_ALL_PiP</PARAMETER>
+          <PARAMETER name="TITLE" type="string">ParticleSingleAnalyzer_ALL_PiP</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="HISTOGRAM_1">
+          <PARAMETER name="NAME" type="string">ParticleSingleAnalyzer_ALL_KP</PARAMETER>
+          <PARAMETER name="TITLE" type="string">ParticleSingleAnalyzer_ALL_KP</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="HISTOGRAM_2">
+          <PARAMETER name="NAME" type="string">ParticleSingleAnalyzer_ALL_PP</PARAMETER>
+          <PARAMETER name="TITLE" type="string">ParticleSingleAnalyzer_ALL_PP</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="HISTOGRAM_3">
+          <PARAMETER name="NAME" type="string">ParticleSingleAnalyzer_ALL_PiM</PARAMETER>
+          <PARAMETER name="TITLE" type="string">ParticleSingleAnalyzer_ALL_PiM</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="HISTOGRAM_4">
+          <PARAMETER name="NAME" type="string">ParticleSingleAnalyzer_ALL_KM</PARAMETER>
+          <PARAMETER name="TITLE" type="string">ParticleSingleAnalyzer_ALL_KM</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="HISTOGRAM_5">
+          <PARAMETER name="NAME" type="string">ParticleSingleAnalyzer_ALL_PM</PARAMETER>
+          <PARAMETER name="TITLE" type="string">ParticleSingleAnalyzer_ALL_PM</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+        </GROUP>
+      </TASK>
+      <TASK name="ParticlePairAnalyzer" class="Datum::ParticlePairAnalyzer" severity="INFO">
+        <GROUP name="EVENT">
+          <PARAMETER name="USE" type="bool">true</PARAMETER>
+          <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+          <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+          <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+          <GROUP name="IMPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          </GROUP>
+          <GROUP name="EXPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+          </GROUP>
+          <PARAMETER name="N" type="int">1</PARAMETER>
+        </GROUP>
+        <GROUP name="EVENT_FILTER">
+          <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+          <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+          <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+          <GROUP name="IMPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          </GROUP>
+          <GROUP name="EXPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+          </GROUP>
+          <PARAMETER name="N" type="int">1</PARAMETER>
+          <PARAMETER name="USE" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="EVENT_EFFICIENCY">
+          <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+          <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+          <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+          <GROUP name="IMPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          </GROUP>
+          <GROUP name="EXPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+          </GROUP>
+          <PARAMETER name="N" type="int">0</PARAMETER>
+          <PARAMETER name="USE" type="bool">false</PARAMETER>
+        </GROUP>
+        <GROUP name="EVENT_SMEARER">
+          <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+          <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+          <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+          <GROUP name="IMPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          </GROUP>
+          <GROUP name="EXPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+          </GROUP>
+          <PARAMETER name="N" type="int">0</PARAMETER>
+          <PARAMETER name="USE" type="bool">false</PARAMETER>
+        </GROUP>
+        <GROUP name="PARTICLE_DB">
+          <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+          <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+          <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+          <GROUP name="IMPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          </GROUP>
+          <GROUP name="EXPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+          </GROUP>
+          <PARAMETER name="N" type="int">1</PARAMETER>
+          <PARAMETER name="USE" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="PARTICLE_FILTER">
+          <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+          <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+          <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+          <GROUP name="IMPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          </GROUP>
+          <GROUP name="EXPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+          </GROUP>
+          <PARAMETER name="N" type="int">6</PARAMETER>
+          <PARAMETER name="USE" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="PARTICLE_EFFICIENCY">
+          <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+          <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+          <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+          <GROUP name="IMPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          </GROUP>
+          <GROUP name="EXPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+          </GROUP>
+          <PARAMETER name="N" type="int">0</PARAMETER>
+          <PARAMETER name="USE" type="bool">false</PARAMETER>
+        </GROUP>
+        <GROUP name="PARTICLE_SMEARER">
+          <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+          <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+          <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+          <GROUP name="IMPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          </GROUP>
+          <GROUP name="EXPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+          </GROUP>
+          <PARAMETER name="N" type="int">0</PARAMETER>
+          <PARAMETER name="USE" type="bool">false</PARAMETER>
+        </GROUP>
+        <GROUP name="HISTOGRAM">
+          <PARAMETER name="USE" type="bool">true</PARAMETER>
+          <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+          <PARAMETER name="CREATE" type="bool">true</PARAMETER>
+          <PARAMETER name="FOLDER_RANK" type="int">2</PARAMETER>
+          <PARAMETER name="n1_nbins" type="int">100</PARAMETER>
+          <PARAMETER name="n1_min" type="double">0</PARAMETER>
+          <PARAMETER name="n1_max" type="double">1e+02</PARAMETER>
+          <PARAMETER name="etot_nbins" type="int">100</PARAMETER>
+          <PARAMETER name="etot_min" type="double">0</PARAMETER>
+          <PARAMETER name="etot_max" type="double">1e+02</PARAMETER>
+          <PARAMETER name="pt_nbins" type="int">18</PARAMETER>
+          <PARAMETER name="pt_min" type="double">0.2</PARAMETER>
+          <PARAMETER name="pt_max" type="double">2</PARAMETER>
+          <PARAMETER name="eta_nbins" type="int">20</PARAMETER>
+          <PARAMETER name="eta_min" type="double">-1</PARAMETER>
+          <PARAMETER name="eta_max" type="double">1</PARAMETER>
+          <PARAMETER name="rapidity_nbins" type="int">20</PARAMETER>
+          <PARAMETER name="rapidity_min" type="double">-1</PARAMETER>
+          <PARAMETER name="rapidity_max" type="double">1</PARAMETER>
+          <PARAMETER name="phi_nbins" type="int">72</PARAMETER>
+          <PARAMETER name="phi_min" type="double">0</PARAMETER>
+          <PARAMETER name="phi_max" type="double">6.283185307179586</PARAMETER>
+          <PARAMETER name="phiEta_nbins" type="int">720</PARAMETER>
+          <PARAMETER name="phiEtaPt_nbins" type="int">7200</PARAMETER>
+          <PARAMETER name="phiY_nbins" type="int">720</PARAMETER>
+          <PARAMETER name="phiYPt_nbins" type="int">7200</PARAMETER>
+          <PARAMETER name="eta_fill" type="bool">false</PARAMETER>
+          <PARAMETER name="rapidity_fill" type="bool">true</PARAMETER>
+          <PARAMETER name="p2_fill" type="bool">false</PARAMETER>
+          <PARAMETER name="FillPtvsY" type="bool">false</PARAMETER>
+          <PARAMETER name="FillPid" type="bool">false</PARAMETER>
+          <PARAMETER name="n2_nbins" type="int">100</PARAMETER>
+          <PARAMETER name="n2_min" type="double">0</PARAMETER>
+          <PARAMETER name="n2_max" type="double">1e+03</PARAMETER>
+          <PARAMETER name="Dphi_nbins" type="int">36</PARAMETER>
+          <PARAMETER name="Dphi_min" type="double">0</PARAMETER>
+          <PARAMETER name="Dphi_max" type="double">6.283185307179586</PARAMETER>
+          <PARAMETER name="Dphi_width" type="double">6.283185307179586</PARAMETER>
+          <PARAMETER name="Dphi_nbins_shft" type="int">36</PARAMETER>
+          <PARAMETER name="Dphi_min_shft" type="double">0</PARAMETER>
+          <PARAMETER name="Dphi_max_shft" type="double">0</PARAMETER>
+          <PARAMETER name="Deta_nbins" type="int">39</PARAMETER>
+          <PARAMETER name="Deta_min" type="double">-2</PARAMETER>
+          <PARAMETER name="Deta_max" type="double">2</PARAMETER>
+          <PARAMETER name="Deta_width" type="double">0.10256410256410256</PARAMETER>
+          <PARAMETER name="Drapidity_nbins" type="int">39</PARAMETER>
+          <PARAMETER name="Drapidity_min" type="double">-2</PARAMETER>
+          <PARAMETER name="Drapidity_max" type="double">2</PARAMETER>
+          <PARAMETER name="Drapidity_width" type="double">0.10256410256410256</PARAMETER>
+          <PARAMETER name="DeltaP_nbins" type="int">10</PARAMETER>
+          <PARAMETER name="DeltaP_min" type="double">-4</PARAMETER>
+          <PARAMETER name="DeltaP_max" type="double">4</PARAMETER>
+          <PARAMETER name="N" type="int">36</PARAMETER>
+        </GROUP>
+        <GROUP name="EVENT_FILTER_0">
+          <PARAMETER name="NAME" type="string">ALL</PARAMETER>
+          <PARAMETER name="TITLE" type="string">ALL</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">false</PARAMETER>
+        </GROUP>
+        <GROUP name="PARTICLE_FILTER_0">
+          <PARAMETER name="NAME" type="string">PiP</PARAMETER>
+          <PARAMETER name="TITLE" type="string">#pi^{+}</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">false</PARAMETER>
+        </GROUP>
+        <GROUP name="PARTICLE_FILTER_1">
+          <PARAMETER name="NAME" type="string">PiM</PARAMETER>
+          <PARAMETER name="TITLE" type="string">#pi^{-}</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">false</PARAMETER>
+        </GROUP>
+        <GROUP name="PARTICLE_FILTER_2">
+          <PARAMETER name="NAME" type="string">KP</PARAMETER>
+          <PARAMETER name="TITLE" type="string">K^{+}</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">false</PARAMETER>
+        </GROUP>
+        <GROUP name="PARTICLE_FILTER_3">
+          <PARAMETER name="NAME" type="string">KM</PARAMETER>
+          <PARAMETER name="TITLE" type="string">K^{-}</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">false</PARAMETER>
+        </GROUP>
+        <GROUP name="PARTICLE_FILTER_4">
+          <PARAMETER name="NAME" type="string">PP</PARAMETER>
+          <PARAMETER name="TITLE" type="string">p</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">false</PARAMETER>
+        </GROUP>
+        <GROUP name="PARTICLE_FILTER_5">
+          <PARAMETER name="NAME" type="string">PM</PARAMETER>
+          <PARAMETER name="TITLE" type="string">#bar{p}</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">false</PARAMETER>
+        </GROUP>
+        <GROUP name="EVENT_0">
+          <PARAMETER name="NAME" type="string">Pythia</PARAMETER>
+          <PARAMETER name="TITLE" type="string" />
+          <PARAMETER name="OWNER" type="bool">false</PARAMETER>
+        </GROUP>
+        <GROUP name="PARTICLE_DB_0">
+          <PARAMETER name="NAME" type="string">DefaultDb</PARAMETER>
+          <PARAMETER name="TITLE" type="string">DefaultDb</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">false</PARAMETER>
+        </GROUP>
+        <GROUP name="HISTOGRAM_0">
+          <PARAMETER name="NAME" type="string">ParticlePairAnalyzer_ALL_PiP_PiP</PARAMETER>
+          <PARAMETER name="TITLE" type="string">ParticlePairAnalyzer_ALL_PiP_PiP</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="HISTOGRAM_1">
+          <PARAMETER name="NAME" type="string">ParticlePairAnalyzer_ALL_PiP_PiM</PARAMETER>
+          <PARAMETER name="TITLE" type="string">ParticlePairAnalyzer_ALL_PiP_PiM</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="HISTOGRAM_2">
+          <PARAMETER name="NAME" type="string">ParticlePairAnalyzer_ALL_PiP_KP</PARAMETER>
+          <PARAMETER name="TITLE" type="string">ParticlePairAnalyzer_ALL_PiP_KP</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="HISTOGRAM_3">
+          <PARAMETER name="NAME" type="string">ParticlePairAnalyzer_ALL_PiP_KM</PARAMETER>
+          <PARAMETER name="TITLE" type="string">ParticlePairAnalyzer_ALL_PiP_KM</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="HISTOGRAM_4">
+          <PARAMETER name="NAME" type="string">ParticlePairAnalyzer_ALL_PiP_PP</PARAMETER>
+          <PARAMETER name="TITLE" type="string">ParticlePairAnalyzer_ALL_PiP_PP</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="HISTOGRAM_5">
+          <PARAMETER name="NAME" type="string">ParticlePairAnalyzer_ALL_PiP_PM</PARAMETER>
+          <PARAMETER name="TITLE" type="string">ParticlePairAnalyzer_ALL_PiP_PM</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="HISTOGRAM_6">
+          <PARAMETER name="NAME" type="string">ParticlePairAnalyzer_ALL_PiM_PiP</PARAMETER>
+          <PARAMETER name="TITLE" type="string">ParticlePairAnalyzer_ALL_PiM_PiP</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="HISTOGRAM_7">
+          <PARAMETER name="NAME" type="string">ParticlePairAnalyzer_ALL_PiM_PiM</PARAMETER>
+          <PARAMETER name="TITLE" type="string">ParticlePairAnalyzer_ALL_PiM_PiM</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="HISTOGRAM_8">
+          <PARAMETER name="NAME" type="string">ParticlePairAnalyzer_ALL_PiM_KP</PARAMETER>
+          <PARAMETER name="TITLE" type="string">ParticlePairAnalyzer_ALL_PiM_KP</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="HISTOGRAM_9">
+          <PARAMETER name="NAME" type="string">ParticlePairAnalyzer_ALL_PiM_KM</PARAMETER>
+          <PARAMETER name="TITLE" type="string">ParticlePairAnalyzer_ALL_PiM_KM</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="HISTOGRAM_10">
+          <PARAMETER name="NAME" type="string">ParticlePairAnalyzer_ALL_PiM_PP</PARAMETER>
+          <PARAMETER name="TITLE" type="string">ParticlePairAnalyzer_ALL_PiM_PP</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="HISTOGRAM_11">
+          <PARAMETER name="NAME" type="string">ParticlePairAnalyzer_ALL_PiM_PM</PARAMETER>
+          <PARAMETER name="TITLE" type="string">ParticlePairAnalyzer_ALL_PiM_PM</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="HISTOGRAM_12">
+          <PARAMETER name="NAME" type="string">ParticlePairAnalyzer_ALL_KP_PiP</PARAMETER>
+          <PARAMETER name="TITLE" type="string">ParticlePairAnalyzer_ALL_KP_PiP</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="HISTOGRAM_13">
+          <PARAMETER name="NAME" type="string">ParticlePairAnalyzer_ALL_KP_PiM</PARAMETER>
+          <PARAMETER name="TITLE" type="string">ParticlePairAnalyzer_ALL_KP_PiM</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="HISTOGRAM_14">
+          <PARAMETER name="NAME" type="string">ParticlePairAnalyzer_ALL_KP_KP</PARAMETER>
+          <PARAMETER name="TITLE" type="string">ParticlePairAnalyzer_ALL_KP_KP</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="HISTOGRAM_15">
+          <PARAMETER name="NAME" type="string">ParticlePairAnalyzer_ALL_KP_KM</PARAMETER>
+          <PARAMETER name="TITLE" type="string">ParticlePairAnalyzer_ALL_KP_KM</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="HISTOGRAM_16">
+          <PARAMETER name="NAME" type="string">ParticlePairAnalyzer_ALL_KP_PP</PARAMETER>
+          <PARAMETER name="TITLE" type="string">ParticlePairAnalyzer_ALL_KP_PP</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="HISTOGRAM_17">
+          <PARAMETER name="NAME" type="string">ParticlePairAnalyzer_ALL_KP_PM</PARAMETER>
+          <PARAMETER name="TITLE" type="string">ParticlePairAnalyzer_ALL_KP_PM</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="HISTOGRAM_18">
+          <PARAMETER name="NAME" type="string">ParticlePairAnalyzer_ALL_KM_PiP</PARAMETER>
+          <PARAMETER name="TITLE" type="string">ParticlePairAnalyzer_ALL_KM_PiP</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="HISTOGRAM_19">
+          <PARAMETER name="NAME" type="string">ParticlePairAnalyzer_ALL_KM_PiM</PARAMETER>
+          <PARAMETER name="TITLE" type="string">ParticlePairAnalyzer_ALL_KM_PiM</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="HISTOGRAM_20">
+          <PARAMETER name="NAME" type="string">ParticlePairAnalyzer_ALL_KM_KP</PARAMETER>
+          <PARAMETER name="TITLE" type="string">ParticlePairAnalyzer_ALL_KM_KP</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="HISTOGRAM_21">
+          <PARAMETER name="NAME" type="string">ParticlePairAnalyzer_ALL_KM_KM</PARAMETER>
+          <PARAMETER name="TITLE" type="string">ParticlePairAnalyzer_ALL_KM_KM</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="HISTOGRAM_22">
+          <PARAMETER name="NAME" type="string">ParticlePairAnalyzer_ALL_KM_PP</PARAMETER>
+          <PARAMETER name="TITLE" type="string">ParticlePairAnalyzer_ALL_KM_PP</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="HISTOGRAM_23">
+          <PARAMETER name="NAME" type="string">ParticlePairAnalyzer_ALL_KM_PM</PARAMETER>
+          <PARAMETER name="TITLE" type="string">ParticlePairAnalyzer_ALL_KM_PM</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="HISTOGRAM_24">
+          <PARAMETER name="NAME" type="string">ParticlePairAnalyzer_ALL_PP_PiP</PARAMETER>
+          <PARAMETER name="TITLE" type="string">ParticlePairAnalyzer_ALL_PP_PiP</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="HISTOGRAM_25">
+          <PARAMETER name="NAME" type="string">ParticlePairAnalyzer_ALL_PP_PiM</PARAMETER>
+          <PARAMETER name="TITLE" type="string">ParticlePairAnalyzer_ALL_PP_PiM</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="HISTOGRAM_26">
+          <PARAMETER name="NAME" type="string">ParticlePairAnalyzer_ALL_PP_KP</PARAMETER>
+          <PARAMETER name="TITLE" type="string">ParticlePairAnalyzer_ALL_PP_KP</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="HISTOGRAM_27">
+          <PARAMETER name="NAME" type="string">ParticlePairAnalyzer_ALL_PP_KM</PARAMETER>
+          <PARAMETER name="TITLE" type="string">ParticlePairAnalyzer_ALL_PP_KM</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="HISTOGRAM_28">
+          <PARAMETER name="NAME" type="string">ParticlePairAnalyzer_ALL_PP_PP</PARAMETER>
+          <PARAMETER name="TITLE" type="string">ParticlePairAnalyzer_ALL_PP_PP</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="HISTOGRAM_29">
+          <PARAMETER name="NAME" type="string">ParticlePairAnalyzer_ALL_PP_PM</PARAMETER>
+          <PARAMETER name="TITLE" type="string">ParticlePairAnalyzer_ALL_PP_PM</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="HISTOGRAM_30">
+          <PARAMETER name="NAME" type="string">ParticlePairAnalyzer_ALL_PM_PiP</PARAMETER>
+          <PARAMETER name="TITLE" type="string">ParticlePairAnalyzer_ALL_PM_PiP</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="HISTOGRAM_31">
+          <PARAMETER name="NAME" type="string">ParticlePairAnalyzer_ALL_PM_PiM</PARAMETER>
+          <PARAMETER name="TITLE" type="string">ParticlePairAnalyzer_ALL_PM_PiM</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="HISTOGRAM_32">
+          <PARAMETER name="NAME" type="string">ParticlePairAnalyzer_ALL_PM_KP</PARAMETER>
+          <PARAMETER name="TITLE" type="string">ParticlePairAnalyzer_ALL_PM_KP</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="HISTOGRAM_33">
+          <PARAMETER name="NAME" type="string">ParticlePairAnalyzer_ALL_PM_KM</PARAMETER>
+          <PARAMETER name="TITLE" type="string">ParticlePairAnalyzer_ALL_PM_KM</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="HISTOGRAM_34">
+          <PARAMETER name="NAME" type="string">ParticlePairAnalyzer_ALL_PM_PP</PARAMETER>
+          <PARAMETER name="TITLE" type="string">ParticlePairAnalyzer_ALL_PM_PP</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="HISTOGRAM_35">
+          <PARAMETER name="NAME" type="string">ParticlePairAnalyzer_ALL_PM_PM</PARAMETER>
+          <PARAMETER name="TITLE" type="string">ParticlePairAnalyzer_ALL_PM_PM</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+        </GROUP>
+      </TASK>
+    </TASK>
+  </TASK>
+  <TASK name="DerivedHistos" class="Datum::Task" severity="INFO" stage="DerivedHistos">
+    <GROUP name="JOB">
+      <PARAMETER name="OUTPUT_FILE" type="string">SinglePair1MDerived.datum</PARAMETER>
+      <PARAMETER name="INPUT_FILE" type="string">SinglePair1M.datum</PARAMETER>
+      <PARAMETER name="SEED" type="string">112138</PARAMETER>
+    </GROUP>
+    <TASK name="FilterCreator" class="Datum::FilterCreator" severity="INFO">
+      <TASK name="EventFilters" class="Datum::EventFilterCreator" severity="INFO">
+        <GROUP name="EVENT_FILTER">
+          <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+          <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+          <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+          <GROUP name="IMPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          </GROUP>
+          <GROUP name="EXPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+          </GROUP>
+          <PARAMETER name="N" type="int">1</PARAMETER>
+          <PARAMETER name="USE" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="EVENT_FILTER_0">
+          <PARAMETER name="NAME" type="string">ALL</PARAMETER>
+          <PARAMETER name="TITLE" type="string">ALL</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+          <GROUP name="CONDITION">
+            <PARAMETER name="N" type="int">0</PARAMETER>
+          </GROUP>
+        </GROUP>
+      </TASK>
+      <TASK name="ParticleFilters" class="Datum::ParticleFilterCreator" severity="INFO">
+        <GROUP name="PARTICLE_FILTER">
+          <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+          <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+          <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+          <GROUP name="IMPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          </GROUP>
+          <GROUP name="EXPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+          </GROUP>
+          <PARAMETER name="N" type="int">7</PARAMETER>
+          <PARAMETER name="USE" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="PARTICLE_FILTER_0">
+          <PARAMETER name="NAME" type="string">PiP</PARAMETER>
+          <PARAMETER name="TITLE" type="string">#pi^{+}</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+          <GROUP name="CONDITION">
+            <PARAMETER name="N" type="int">1</PARAMETER>
+          </GROUP>
+          <GROUP name="CONDITION_0">
+            <PARAMETER name="TYPE" type="string">INTEGER</PARAMETER>
+            <PARAMETER name="SUBTYPE" type="string">PDG</PARAMETER>
+            <PARAMETER name="MINIMUM" type="double">211</PARAMETER>
+            <PARAMETER name="MAXIMUM" type="double">211</PARAMETER>
+          </GROUP>
+        </GROUP>
+        <GROUP name="PARTICLE_FILTER_1">
+          <PARAMETER name="NAME" type="string">PiM</PARAMETER>
+          <PARAMETER name="TITLE" type="string">#pi^{-}</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+          <GROUP name="CONDITION">
+            <PARAMETER name="N" type="int">1</PARAMETER>
+          </GROUP>
+          <GROUP name="CONDITION_0">
+            <PARAMETER name="TYPE" type="string">INTEGER</PARAMETER>
+            <PARAMETER name="SUBTYPE" type="string">PDG</PARAMETER>
+            <PARAMETER name="MINIMUM" type="double">-211</PARAMETER>
+            <PARAMETER name="MAXIMUM" type="double">-211</PARAMETER>
+          </GROUP>
+        </GROUP>
+        <GROUP name="PARTICLE_FILTER_2">
+          <PARAMETER name="NAME" type="string">KP</PARAMETER>
+          <PARAMETER name="TITLE" type="string">K^{+}</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+          <GROUP name="CONDITION">
+            <PARAMETER name="N" type="int">1</PARAMETER>
+          </GROUP>
+          <GROUP name="CONDITION_0">
+            <PARAMETER name="TYPE" type="string">INTEGER</PARAMETER>
+            <PARAMETER name="SUBTYPE" type="string">PDG</PARAMETER>
+            <PARAMETER name="MINIMUM" type="double">321</PARAMETER>
+            <PARAMETER name="MAXIMUM" type="double">321</PARAMETER>
+          </GROUP>
+        </GROUP>
+        <GROUP name="PARTICLE_FILTER_3">
+          <PARAMETER name="NAME" type="string">KM</PARAMETER>
+          <PARAMETER name="TITLE" type="string">K^{-}</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+          <GROUP name="CONDITION">
+            <PARAMETER name="N" type="int">1</PARAMETER>
+          </GROUP>
+          <GROUP name="CONDITION_0">
+            <PARAMETER name="TYPE" type="string">INTEGER</PARAMETER>
+            <PARAMETER name="SUBTYPE" type="string">PDG</PARAMETER>
+            <PARAMETER name="MINIMUM" type="double">-321</PARAMETER>
+            <PARAMETER name="MAXIMUM" type="double">-321</PARAMETER>
+          </GROUP>
+        </GROUP>
+        <GROUP name="PARTICLE_FILTER_4">
+          <PARAMETER name="NAME" type="string">PP</PARAMETER>
+          <PARAMETER name="TITLE" type="string">p</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+          <GROUP name="CONDITION">
+            <PARAMETER name="N" type="int">1</PARAMETER>
+          </GROUP>
+          <GROUP name="CONDITION_0">
+            <PARAMETER name="TYPE" type="string">INTEGER</PARAMETER>
+            <PARAMETER name="SUBTYPE" type="string">PDG</PARAMETER>
+            <PARAMETER name="MINIMUM" type="double">2212</PARAMETER>
+            <PARAMETER name="MAXIMUM" type="double">2212</PARAMETER>
+          </GROUP>
+        </GROUP>
+        <GROUP name="PARTICLE_FILTER_5">
+          <PARAMETER name="NAME" type="string">PM</PARAMETER>
+          <PARAMETER name="TITLE" type="string">#bar{p}</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+          <GROUP name="CONDITION">
+            <PARAMETER name="N" type="int">1</PARAMETER>
+          </GROUP>
+          <GROUP name="CONDITION_0">
+            <PARAMETER name="TYPE" type="string">INTEGER</PARAMETER>
+            <PARAMETER name="SUBTYPE" type="string">PDG</PARAMETER>
+            <PARAMETER name="MINIMUM" type="double">-2212</PARAMETER>
+            <PARAMETER name="MAXIMUM" type="double">-2212</PARAMETER>
+          </GROUP>
+        </GROUP>
+        <GROUP name="PARTICLE_FILTER_6">
+          <PARAMETER name="NAME" type="string">ALL</PARAMETER>
+          <PARAMETER name="TITLE" type="string">ALL</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+          <GROUP name="CONDITION">
+            <PARAMETER name="N" type="int">0</PARAMETER>
+          </GROUP>
+        </GROUP>
+      </TASK>
+      <TASK name="EventEfficiencies" class="Datum::EventEfficiencyCreator" severity="INFO">
+        <GROUP name="EVENT_EFFICIENCY">
+          <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+          <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+          <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+          <GROUP name="IMPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          </GROUP>
+          <GROUP name="EXPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+          </GROUP>
+          <PARAMETER name="N" type="int">0</PARAMETER>
+          <PARAMETER name="USE" type="bool">false</PARAMETER>
+        </GROUP>
+      </TASK>
+      <TASK name="ParticleEfficiencies" class="Datum::ParticleEfficiencyCreator" severity="INFO">
+        <GROUP name="PARTICLE_EFFICIENCY">
+          <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+          <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+          <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+          <GROUP name="IMPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          </GROUP>
+          <GROUP name="EXPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+          </GROUP>
+          <PARAMETER name="N" type="int">0</PARAMETER>
+          <PARAMETER name="USE" type="bool">false</PARAMETER>
+        </GROUP>
+      </TASK>
+      <TASK name="EventSmearers" class="Datum::EventSmearerCreator" severity="INFO">
+        <GROUP name="EVENT_SMEARER">
+          <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+          <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+          <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+          <GROUP name="IMPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          </GROUP>
+          <GROUP name="EXPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+          </GROUP>
+          <PARAMETER name="N" type="int">0</PARAMETER>
+          <PARAMETER name="USE" type="bool">false</PARAMETER>
+        </GROUP>
+      </TASK>
+      <TASK name="ParticleSmearers" class="Datum::ParticleSmearerCreator" severity="INFO">
+        <GROUP name="PARTICLE_SMEARER">
+          <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+          <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+          <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+          <GROUP name="IMPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          </GROUP>
+          <GROUP name="EXPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+          </GROUP>
+          <PARAMETER name="N" type="int">0</PARAMETER>
+          <PARAMETER name="USE" type="bool">false</PARAMETER>
+        </GROUP>
+      </TASK>
+      <TASK name="Events" class="Datum::EventCreator" severity="INFO">
+        <GROUP name="EVENT">
+          <PARAMETER name="USE" type="bool">true</PARAMETER>
+          <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+          <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+          <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+          <GROUP name="IMPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          </GROUP>
+          <GROUP name="EXPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+          </GROUP>
+          <PARAMETER name="N" type="int">1</PARAMETER>
+        </GROUP>
+        <GROUP name="EVENT_0">
+          <PARAMETER name="NAME" type="string">Pythia</PARAMETER>
+          <PARAMETER name="TITLE" type="string" />
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+        </GROUP>
+      </TASK>
+      <TASK name="ParticleDbs" class="Datum::ParticleDbCreator" severity="INFO">
+        <GROUP name="PARTICLE_DB">
+          <PARAMETER name="IMPORT" type="bool">true</PARAMETER>
+          <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+          <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+          <GROUP name="IMPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">ParticleData</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">ParticleDb.xml</PARAMETER>
+          </GROUP>
+          <GROUP name="EXPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+          </GROUP>
+          <PARAMETER name="N" type="int">1</PARAMETER>
+          <PARAMETER name="USE" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="PARTICLE_DB_0">
+          <PARAMETER name="NAME" type="string">DefaultDb</PARAMETER>
+          <PARAMETER name="TITLE" type="string">DefaultDb</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+          <PARAMETER name="_dbDisableWeakDecays" type="bool">false</PARAMETER>
+        </GROUP>
+      </TASK>
+    </TASK>
+    <TASK name="ParticleSingleAnalyzerDerived" class="Datum::ParticleSingleDerivedCalculator" severity="INFO">
+      <GROUP name="EVENT_FILTER">
+        <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+        <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+        <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+        <GROUP name="IMPORT">
+          <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+          <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+          <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+        </GROUP>
+        <GROUP name="EXPORT">
+          <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+          <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+          <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+        </GROUP>
+        <PARAMETER name="N" type="int">1</PARAMETER>
+        <PARAMETER name="USE" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="PARTICLE_FILTER">
+        <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+        <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+        <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+        <GROUP name="IMPORT">
+          <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+          <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+          <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+        </GROUP>
+        <GROUP name="EXPORT">
+          <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+          <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+          <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+        </GROUP>
+        <PARAMETER name="N" type="int">6</PARAMETER>
+        <PARAMETER name="USE" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM">
+        <PARAMETER name="USE" type="bool">true</PARAMETER>
+        <PARAMETER name="IMPORT" type="bool">true</PARAMETER>
+        <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+        <PARAMETER name="FOLDER_RANK" type="int">1</PARAMETER>
+        <PARAMETER name="n1_nbins" type="int">500</PARAMETER>
+        <PARAMETER name="n1_min" type="double">0.0</PARAMETER>
+        <PARAMETER name="n1_max" type="double">500.0</PARAMETER>
+        <PARAMETER name="etot_nbins" type="int">100</PARAMETER>
+        <PARAMETER name="etot_min" type="double">0.0</PARAMETER>
+        <PARAMETER name="etot_max" type="double">100.0</PARAMETER>
+        <PARAMETER name="pt_nbins" type="int">800</PARAMETER>
+        <PARAMETER name="pt_min" type="double">0.0</PARAMETER>
+        <PARAMETER name="pt_max" type="double">8.0</PARAMETER>
+        <PARAMETER name="eta_nbins" type="int">200</PARAMETER>
+        <PARAMETER name="eta_min" type="double">-10.0</PARAMETER>
+        <PARAMETER name="eta_max" type="double">10.0</PARAMETER>
+        <PARAMETER name="rapidity_nbins" type="int">480</PARAMETER>
+        <PARAMETER name="rapidity_min" type="double">-12.0</PARAMETER>
+        <PARAMETER name="rapidity_max" type="double">12.0</PARAMETER>
+        <PARAMETER name="phi_nbins" type="int">72</PARAMETER>
+        <PARAMETER name="phi_min" type="double">0</PARAMETER>
+        <PARAMETER name="phi_max" type="double">6.283185307179586</PARAMETER>
+        <PARAMETER name="phiEta_nbins" type="int">720</PARAMETER>
+        <PARAMETER name="phiEtaPt_nbins" type="int">7200</PARAMETER>
+        <PARAMETER name="phiY_nbins" type="int">720</PARAMETER>
+        <PARAMETER name="phiYPt_nbins" type="int">7200</PARAMETER>
+        <PARAMETER name="eta_fill" type="bool">false</PARAMETER>
+        <PARAMETER name="rapidity_fill" type="bool">true</PARAMETER>
+        <PARAMETER name="p2_fill" type="bool">true</PARAMETER>
+        <PARAMETER name="FillPtvsY" type="bool">false</PARAMETER>
+        <PARAMETER name="FillPid" type="bool">false</PARAMETER>
+        <PARAMETER name="N" type="int">6</PARAMETER>
+      </GROUP>
+      <PARAMETER name="SOURCE_TASK" type="string">ParticleSingleAnalyzer</PARAMETER>
+      <GROUP name="EVENT_FILTER_0">
+        <PARAMETER name="NAME" type="string">ALL</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ALL</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">false</PARAMETER>
+      </GROUP>
+      <GROUP name="PARTICLE_FILTER_0">
+        <PARAMETER name="NAME" type="string">PiP</PARAMETER>
+        <PARAMETER name="TITLE" type="string">#pi^{+}</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">false</PARAMETER>
+      </GROUP>
+      <GROUP name="PARTICLE_FILTER_1">
+        <PARAMETER name="NAME" type="string">KP</PARAMETER>
+        <PARAMETER name="TITLE" type="string">K^{+}</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">false</PARAMETER>
+      </GROUP>
+      <GROUP name="PARTICLE_FILTER_2">
+        <PARAMETER name="NAME" type="string">PP</PARAMETER>
+        <PARAMETER name="TITLE" type="string">p</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">false</PARAMETER>
+      </GROUP>
+      <GROUP name="PARTICLE_FILTER_3">
+        <PARAMETER name="NAME" type="string">PiM</PARAMETER>
+        <PARAMETER name="TITLE" type="string">#pi^{-}</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">false</PARAMETER>
+      </GROUP>
+      <GROUP name="PARTICLE_FILTER_4">
+        <PARAMETER name="NAME" type="string">KM</PARAMETER>
+        <PARAMETER name="TITLE" type="string">K^{-}</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">false</PARAMETER>
+      </GROUP>
+      <GROUP name="PARTICLE_FILTER_5">
+        <PARAMETER name="NAME" type="string">PM</PARAMETER>
+        <PARAMETER name="TITLE" type="string">#bar{p}</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">false</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_0">
+        <PARAMETER name="NAME" type="string">ParticleSingleAnalyzerDerived_ALL_PiP</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticleSingleAnalyzerDerived_ALL_PiP</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_1">
+        <PARAMETER name="NAME" type="string">ParticleSingleAnalyzerDerived_ALL_KP</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticleSingleAnalyzerDerived_ALL_KP</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_2">
+        <PARAMETER name="NAME" type="string">ParticleSingleAnalyzerDerived_ALL_PP</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticleSingleAnalyzerDerived_ALL_PP</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_3">
+        <PARAMETER name="NAME" type="string">ParticleSingleAnalyzerDerived_ALL_PiM</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticleSingleAnalyzerDerived_ALL_PiM</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_4">
+        <PARAMETER name="NAME" type="string">ParticleSingleAnalyzerDerived_ALL_KM</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticleSingleAnalyzerDerived_ALL_KM</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_5">
+        <PARAMETER name="NAME" type="string">ParticleSingleAnalyzerDerived_ALL_PM</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticleSingleAnalyzerDerived_ALL_PM</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+    </TASK>
+    <TASK name="ParticlePairAnalyzerDerived" class="Datum::ParticlePairDerivedCalculator" severity="INFO">
+      <GROUP name="EVENT_FILTER">
+        <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+        <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+        <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+        <GROUP name="IMPORT">
+          <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+          <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+          <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+        </GROUP>
+        <GROUP name="EXPORT">
+          <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+          <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+          <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+        </GROUP>
+        <PARAMETER name="N" type="int">1</PARAMETER>
+        <PARAMETER name="USE" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="PARTICLE_FILTER">
+        <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+        <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+        <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+        <GROUP name="IMPORT">
+          <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+          <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+          <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+        </GROUP>
+        <GROUP name="EXPORT">
+          <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+          <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+          <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+        </GROUP>
+        <PARAMETER name="N" type="int">6</PARAMETER>
+        <PARAMETER name="USE" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM">
+        <PARAMETER name="USE" type="bool">true</PARAMETER>
+        <PARAMETER name="IMPORT" type="bool">true</PARAMETER>
+        <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+        <PARAMETER name="FOLDER_RANK" type="int">2</PARAMETER>
+        <PARAMETER name="n1_nbins" type="int">100</PARAMETER>
+        <PARAMETER name="n1_min" type="double">0</PARAMETER>
+        <PARAMETER name="n1_max" type="double">1e+02</PARAMETER>
+        <PARAMETER name="etot_nbins" type="int">100</PARAMETER>
+        <PARAMETER name="etot_min" type="double">0</PARAMETER>
+        <PARAMETER name="etot_max" type="double">1e+02</PARAMETER>
+        <PARAMETER name="pt_nbins" type="int">18</PARAMETER>
+        <PARAMETER name="pt_min" type="double">0.2</PARAMETER>
+        <PARAMETER name="pt_max" type="double">2</PARAMETER>
+        <PARAMETER name="eta_nbins" type="int">20</PARAMETER>
+        <PARAMETER name="eta_min" type="double">-1</PARAMETER>
+        <PARAMETER name="eta_max" type="double">1</PARAMETER>
+        <PARAMETER name="rapidity_nbins" type="int">20</PARAMETER>
+        <PARAMETER name="rapidity_min" type="double">-1</PARAMETER>
+        <PARAMETER name="rapidity_max" type="double">1</PARAMETER>
+        <PARAMETER name="phi_nbins" type="int">72</PARAMETER>
+        <PARAMETER name="phi_min" type="double">0</PARAMETER>
+        <PARAMETER name="phi_max" type="double">6.283185307179586</PARAMETER>
+        <PARAMETER name="phiEta_nbins" type="int">720</PARAMETER>
+        <PARAMETER name="phiEtaPt_nbins" type="int">7200</PARAMETER>
+        <PARAMETER name="phiY_nbins" type="int">720</PARAMETER>
+        <PARAMETER name="phiYPt_nbins" type="int">7200</PARAMETER>
+        <PARAMETER name="eta_fill" type="bool">false</PARAMETER>
+        <PARAMETER name="rapidity_fill" type="bool">true</PARAMETER>
+        <PARAMETER name="p2_fill" type="bool">false</PARAMETER>
+        <PARAMETER name="FillPtvsY" type="bool">false</PARAMETER>
+        <PARAMETER name="FillPid" type="bool">false</PARAMETER>
+        <PARAMETER name="n2_nbins" type="int">100</PARAMETER>
+        <PARAMETER name="n2_min" type="double">0</PARAMETER>
+        <PARAMETER name="n2_max" type="double">1e+03</PARAMETER>
+        <PARAMETER name="Dphi_nbins" type="int">36</PARAMETER>
+        <PARAMETER name="Dphi_min" type="double">0</PARAMETER>
+        <PARAMETER name="Dphi_max" type="double">6.283185307179586</PARAMETER>
+        <PARAMETER name="Dphi_width" type="double">6.283185307179586</PARAMETER>
+        <PARAMETER name="Dphi_nbins_shft" type="int">36</PARAMETER>
+        <PARAMETER name="Dphi_min_shft" type="double">0</PARAMETER>
+        <PARAMETER name="Dphi_max_shft" type="double">0</PARAMETER>
+        <PARAMETER name="Deta_nbins" type="int">39</PARAMETER>
+        <PARAMETER name="Deta_min" type="double">-2</PARAMETER>
+        <PARAMETER name="Deta_max" type="double">2</PARAMETER>
+        <PARAMETER name="Deta_width" type="double">0.10256410256410256</PARAMETER>
+        <PARAMETER name="Drapidity_nbins" type="int">39</PARAMETER>
+        <PARAMETER name="Drapidity_min" type="double">-2</PARAMETER>
+        <PARAMETER name="Drapidity_max" type="double">2</PARAMETER>
+        <PARAMETER name="Drapidity_width" type="double">0.10256410256410256</PARAMETER>
+        <PARAMETER name="DeltaP_nbins" type="int">10</PARAMETER>
+        <PARAMETER name="DeltaP_min" type="double">-4</PARAMETER>
+        <PARAMETER name="DeltaP_max" type="double">4</PARAMETER>
+        <PARAMETER name="N" type="int">36</PARAMETER>
+      </GROUP>
+      <PARAMETER name="SOURCE_TASK" type="string">ParticlePairAnalyzer</PARAMETER>
+      <GROUP name="EVENT_FILTER_0">
+        <PARAMETER name="NAME" type="string">ALL</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ALL</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">false</PARAMETER>
+      </GROUP>
+      <GROUP name="PARTICLE_FILTER_0">
+        <PARAMETER name="NAME" type="string">PiP</PARAMETER>
+        <PARAMETER name="TITLE" type="string">#pi^{+}</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">false</PARAMETER>
+      </GROUP>
+      <GROUP name="PARTICLE_FILTER_1">
+        <PARAMETER name="NAME" type="string">PiM</PARAMETER>
+        <PARAMETER name="TITLE" type="string">#pi^{-}</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">false</PARAMETER>
+      </GROUP>
+      <GROUP name="PARTICLE_FILTER_2">
+        <PARAMETER name="NAME" type="string">KP</PARAMETER>
+        <PARAMETER name="TITLE" type="string">K^{+}</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">false</PARAMETER>
+      </GROUP>
+      <GROUP name="PARTICLE_FILTER_3">
+        <PARAMETER name="NAME" type="string">KM</PARAMETER>
+        <PARAMETER name="TITLE" type="string">K^{-}</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">false</PARAMETER>
+      </GROUP>
+      <GROUP name="PARTICLE_FILTER_4">
+        <PARAMETER name="NAME" type="string">PP</PARAMETER>
+        <PARAMETER name="TITLE" type="string">p</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">false</PARAMETER>
+      </GROUP>
+      <GROUP name="PARTICLE_FILTER_5">
+        <PARAMETER name="NAME" type="string">PM</PARAMETER>
+        <PARAMETER name="TITLE" type="string">#bar{p}</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">false</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_0">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerDerived_ALL_PiP_PiP</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerDerived_ALL_PiP_PiP</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_1">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerDerived_ALL_PiP_PiM</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerDerived_ALL_PiP_PiM</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_2">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerDerived_ALL_PiP_KP</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerDerived_ALL_PiP_KP</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_3">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerDerived_ALL_PiP_KM</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerDerived_ALL_PiP_KM</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_4">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerDerived_ALL_PiP_PP</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerDerived_ALL_PiP_PP</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_5">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerDerived_ALL_PiP_PM</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerDerived_ALL_PiP_PM</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_6">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerDerived_ALL_PiM_PiP</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerDerived_ALL_PiM_PiP</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_7">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerDerived_ALL_PiM_PiM</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerDerived_ALL_PiM_PiM</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_8">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerDerived_ALL_PiM_KP</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerDerived_ALL_PiM_KP</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_9">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerDerived_ALL_PiM_KM</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerDerived_ALL_PiM_KM</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_10">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerDerived_ALL_PiM_PP</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerDerived_ALL_PiM_PP</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_11">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerDerived_ALL_PiM_PM</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerDerived_ALL_PiM_PM</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_12">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerDerived_ALL_KP_PiP</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerDerived_ALL_KP_PiP</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_13">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerDerived_ALL_KP_PiM</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerDerived_ALL_KP_PiM</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_14">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerDerived_ALL_KP_KP</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerDerived_ALL_KP_KP</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_15">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerDerived_ALL_KP_KM</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerDerived_ALL_KP_KM</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_16">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerDerived_ALL_KP_PP</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerDerived_ALL_KP_PP</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_17">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerDerived_ALL_KP_PM</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerDerived_ALL_KP_PM</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_18">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerDerived_ALL_KM_PiP</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerDerived_ALL_KM_PiP</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_19">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerDerived_ALL_KM_PiM</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerDerived_ALL_KM_PiM</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_20">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerDerived_ALL_KM_KP</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerDerived_ALL_KM_KP</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_21">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerDerived_ALL_KM_KM</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerDerived_ALL_KM_KM</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_22">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerDerived_ALL_KM_PP</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerDerived_ALL_KM_PP</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_23">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerDerived_ALL_KM_PM</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerDerived_ALL_KM_PM</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_24">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerDerived_ALL_PP_PiP</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerDerived_ALL_PP_PiP</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_25">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerDerived_ALL_PP_PiM</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerDerived_ALL_PP_PiM</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_26">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerDerived_ALL_PP_KP</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerDerived_ALL_PP_KP</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_27">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerDerived_ALL_PP_KM</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerDerived_ALL_PP_KM</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_28">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerDerived_ALL_PP_PP</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerDerived_ALL_PP_PP</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_29">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerDerived_ALL_PP_PM</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerDerived_ALL_PP_PM</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_30">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerDerived_ALL_PM_PiP</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerDerived_ALL_PM_PiP</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_31">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerDerived_ALL_PM_PiM</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerDerived_ALL_PM_PiM</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_32">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerDerived_ALL_PM_KP</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerDerived_ALL_PM_KP</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_33">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerDerived_ALL_PM_KM</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerDerived_ALL_PM_KM</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_34">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerDerived_ALL_PM_PP</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerDerived_ALL_PM_PP</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_35">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerDerived_ALL_PM_PM</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerDerived_ALL_PM_PM</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+    </TASK>
+  </TASK>
+  <TASK name="BalanceFct" class="Datum::Task" severity="INFO" stage="BalanceFct">
+    <GROUP name="JOB">
+      <PARAMETER name="OUTPUT_FILE" type="string">SinglePair1MBF.datum</PARAMETER>
+      <PARAMETER name="INPUT_FILE" type="string">SinglePair1MDerived.datum</PARAMETER>
+      <PARAMETER name="SEED" type="string">112138</PARAMETER>
+    </GROUP>
+    <TASK name="FilterCreator" class="Datum::FilterCreator" severity="INFO">
+      <TASK name="EventFilters" class="Datum::EventFilterCreator" severity="INFO">
+        <GROUP name="EVENT_FILTER">
+          <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+          <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+          <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+          <GROUP name="IMPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          </GROUP>
+          <GROUP name="EXPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+          </GROUP>
+          <PARAMETER name="N" type="int">1</PARAMETER>
+          <PARAMETER name="USE" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="EVENT_FILTER_0">
+          <PARAMETER name="NAME" type="string">ALL</PARAMETER>
+          <PARAMETER name="TITLE" type="string">ALL</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+          <GROUP name="CONDITION">
+            <PARAMETER name="N" type="int">0</PARAMETER>
+          </GROUP>
+        </GROUP>
+      </TASK>
+      <TASK name="ParticleFilters" class="Datum::ParticleFilterCreator" severity="INFO">
+        <GROUP name="PARTICLE_FILTER">
+          <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+          <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+          <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+          <GROUP name="IMPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          </GROUP>
+          <GROUP name="EXPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+          </GROUP>
+          <PARAMETER name="N" type="int">7</PARAMETER>
+          <PARAMETER name="USE" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="PARTICLE_FILTER_0">
+          <PARAMETER name="NAME" type="string">PiP</PARAMETER>
+          <PARAMETER name="TITLE" type="string">#pi^{+}</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+          <GROUP name="CONDITION">
+            <PARAMETER name="N" type="int">1</PARAMETER>
+          </GROUP>
+          <GROUP name="CONDITION_0">
+            <PARAMETER name="TYPE" type="string">INTEGER</PARAMETER>
+            <PARAMETER name="SUBTYPE" type="string">PDG</PARAMETER>
+            <PARAMETER name="MINIMUM" type="double">211</PARAMETER>
+            <PARAMETER name="MAXIMUM" type="double">211</PARAMETER>
+          </GROUP>
+        </GROUP>
+        <GROUP name="PARTICLE_FILTER_1">
+          <PARAMETER name="NAME" type="string">PiM</PARAMETER>
+          <PARAMETER name="TITLE" type="string">#pi^{-}</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+          <GROUP name="CONDITION">
+            <PARAMETER name="N" type="int">1</PARAMETER>
+          </GROUP>
+          <GROUP name="CONDITION_0">
+            <PARAMETER name="TYPE" type="string">INTEGER</PARAMETER>
+            <PARAMETER name="SUBTYPE" type="string">PDG</PARAMETER>
+            <PARAMETER name="MINIMUM" type="double">-211</PARAMETER>
+            <PARAMETER name="MAXIMUM" type="double">-211</PARAMETER>
+          </GROUP>
+        </GROUP>
+        <GROUP name="PARTICLE_FILTER_2">
+          <PARAMETER name="NAME" type="string">KP</PARAMETER>
+          <PARAMETER name="TITLE" type="string">K^{+}</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+          <GROUP name="CONDITION">
+            <PARAMETER name="N" type="int">1</PARAMETER>
+          </GROUP>
+          <GROUP name="CONDITION_0">
+            <PARAMETER name="TYPE" type="string">INTEGER</PARAMETER>
+            <PARAMETER name="SUBTYPE" type="string">PDG</PARAMETER>
+            <PARAMETER name="MINIMUM" type="double">321</PARAMETER>
+            <PARAMETER name="MAXIMUM" type="double">321</PARAMETER>
+          </GROUP>
+        </GROUP>
+        <GROUP name="PARTICLE_FILTER_3">
+          <PARAMETER name="NAME" type="string">KM</PARAMETER>
+          <PARAMETER name="TITLE" type="string">K^{-}</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+          <GROUP name="CONDITION">
+            <PARAMETER name="N" type="int">1</PARAMETER>
+          </GROUP>
+          <GROUP name="CONDITION_0">
+            <PARAMETER name="TYPE" type="string">INTEGER</PARAMETER>
+            <PARAMETER name="SUBTYPE" type="string">PDG</PARAMETER>
+            <PARAMETER name="MINIMUM" type="double">-321</PARAMETER>
+            <PARAMETER name="MAXIMUM" type="double">-321</PARAMETER>
+          </GROUP>
+        </GROUP>
+        <GROUP name="PARTICLE_FILTER_4">
+          <PARAMETER name="NAME" type="string">PP</PARAMETER>
+          <PARAMETER name="TITLE" type="string">p</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+          <GROUP name="CONDITION">
+            <PARAMETER name="N" type="int">1</PARAMETER>
+          </GROUP>
+          <GROUP name="CONDITION_0">
+            <PARAMETER name="TYPE" type="string">INTEGER</PARAMETER>
+            <PARAMETER name="SUBTYPE" type="string">PDG</PARAMETER>
+            <PARAMETER name="MINIMUM" type="double">2212</PARAMETER>
+            <PARAMETER name="MAXIMUM" type="double">2212</PARAMETER>
+          </GROUP>
+        </GROUP>
+        <GROUP name="PARTICLE_FILTER_5">
+          <PARAMETER name="NAME" type="string">PM</PARAMETER>
+          <PARAMETER name="TITLE" type="string">#bar{p}</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+          <GROUP name="CONDITION">
+            <PARAMETER name="N" type="int">1</PARAMETER>
+          </GROUP>
+          <GROUP name="CONDITION_0">
+            <PARAMETER name="TYPE" type="string">INTEGER</PARAMETER>
+            <PARAMETER name="SUBTYPE" type="string">PDG</PARAMETER>
+            <PARAMETER name="MINIMUM" type="double">-2212</PARAMETER>
+            <PARAMETER name="MAXIMUM" type="double">-2212</PARAMETER>
+          </GROUP>
+        </GROUP>
+        <GROUP name="PARTICLE_FILTER_6">
+          <PARAMETER name="NAME" type="string">ALL</PARAMETER>
+          <PARAMETER name="TITLE" type="string">ALL</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+          <GROUP name="CONDITION">
+            <PARAMETER name="N" type="int">0</PARAMETER>
+          </GROUP>
+        </GROUP>
+      </TASK>
+      <TASK name="EventEfficiencies" class="Datum::EventEfficiencyCreator" severity="INFO">
+        <GROUP name="EVENT_EFFICIENCY">
+          <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+          <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+          <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+          <GROUP name="IMPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          </GROUP>
+          <GROUP name="EXPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+          </GROUP>
+          <PARAMETER name="N" type="int">0</PARAMETER>
+          <PARAMETER name="USE" type="bool">false</PARAMETER>
+        </GROUP>
+      </TASK>
+      <TASK name="ParticleEfficiencies" class="Datum::ParticleEfficiencyCreator" severity="INFO">
+        <GROUP name="PARTICLE_EFFICIENCY">
+          <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+          <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+          <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+          <GROUP name="IMPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          </GROUP>
+          <GROUP name="EXPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+          </GROUP>
+          <PARAMETER name="N" type="int">0</PARAMETER>
+          <PARAMETER name="USE" type="bool">false</PARAMETER>
+        </GROUP>
+      </TASK>
+      <TASK name="EventSmearers" class="Datum::EventSmearerCreator" severity="INFO">
+        <GROUP name="EVENT_SMEARER">
+          <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+          <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+          <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+          <GROUP name="IMPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          </GROUP>
+          <GROUP name="EXPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+          </GROUP>
+          <PARAMETER name="N" type="int">0</PARAMETER>
+          <PARAMETER name="USE" type="bool">false</PARAMETER>
+        </GROUP>
+      </TASK>
+      <TASK name="ParticleSmearers" class="Datum::ParticleSmearerCreator" severity="INFO">
+        <GROUP name="PARTICLE_SMEARER">
+          <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+          <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+          <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+          <GROUP name="IMPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          </GROUP>
+          <GROUP name="EXPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+          </GROUP>
+          <PARAMETER name="N" type="int">0</PARAMETER>
+          <PARAMETER name="USE" type="bool">false</PARAMETER>
+        </GROUP>
+      </TASK>
+      <TASK name="Events" class="Datum::EventCreator" severity="INFO">
+        <GROUP name="EVENT">
+          <PARAMETER name="USE" type="bool">true</PARAMETER>
+          <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+          <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+          <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+          <GROUP name="IMPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          </GROUP>
+          <GROUP name="EXPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+          </GROUP>
+          <PARAMETER name="N" type="int">1</PARAMETER>
+        </GROUP>
+        <GROUP name="EVENT_0">
+          <PARAMETER name="NAME" type="string">Pythia</PARAMETER>
+          <PARAMETER name="TITLE" type="string" />
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+        </GROUP>
+      </TASK>
+      <TASK name="ParticleDbs" class="Datum::ParticleDbCreator" severity="INFO">
+        <GROUP name="PARTICLE_DB">
+          <PARAMETER name="IMPORT" type="bool">true</PARAMETER>
+          <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+          <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+          <GROUP name="IMPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">ParticleData</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">ParticleDb.xml</PARAMETER>
+          </GROUP>
+          <GROUP name="EXPORT">
+            <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+            <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+            <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+          </GROUP>
+          <PARAMETER name="N" type="int">1</PARAMETER>
+          <PARAMETER name="USE" type="bool">true</PARAMETER>
+        </GROUP>
+        <GROUP name="PARTICLE_DB_0">
+          <PARAMETER name="NAME" type="string">DefaultDb</PARAMETER>
+          <PARAMETER name="TITLE" type="string">DefaultDb</PARAMETER>
+          <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+          <PARAMETER name="_dbDisableWeakDecays" type="bool">false</PARAMETER>
+        </GROUP>
+      </TASK>
+    </TASK>
+    <TASK name="ParticlePairAnalyzerBF" class="Datum::ParticlePairBFCalculator" severity="INFO">
+      <GROUP name="EVENT_FILTER">
+        <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+        <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+        <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+        <GROUP name="IMPORT">
+          <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+          <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+          <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+        </GROUP>
+        <GROUP name="EXPORT">
+          <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+          <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+          <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+        </GROUP>
+        <PARAMETER name="N" type="int">1</PARAMETER>
+        <PARAMETER name="USE" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="PARTICLE_FILTER">
+        <PARAMETER name="IMPORT" type="bool">false</PARAMETER>
+        <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+        <PARAMETER name="EXPORT" type="bool">false</PARAMETER>
+        <GROUP name="IMPORT">
+          <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+          <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+          <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+        </GROUP>
+        <GROUP name="EXPORT">
+          <PARAMETER name="BASE_NAME" type="string">NONE</PARAMETER>
+          <PARAMETER name="PATH" type="string">DEFAULT</PARAMETER>
+          <PARAMETER name="FILE_NAME" type="string">NONE</PARAMETER>
+          <PARAMETER name="FORCE_REWRITE" type="bool">true</PARAMETER>
+        </GROUP>
+        <PARAMETER name="N" type="int">6</PARAMETER>
+        <PARAMETER name="USE" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM">
+        <PARAMETER name="USE" type="bool">true</PARAMETER>
+        <PARAMETER name="IMPORT" type="bool">true</PARAMETER>
+        <PARAMETER name="CREATE" type="bool">false</PARAMETER>
+        <PARAMETER name="FOLDER_RANK" type="int">2</PARAMETER>
+        <PARAMETER name="n1_nbins" type="int">100</PARAMETER>
+        <PARAMETER name="n1_min" type="double">0</PARAMETER>
+        <PARAMETER name="n1_max" type="double">1e+02</PARAMETER>
+        <PARAMETER name="etot_nbins" type="int">100</PARAMETER>
+        <PARAMETER name="etot_min" type="double">0</PARAMETER>
+        <PARAMETER name="etot_max" type="double">1e+02</PARAMETER>
+        <PARAMETER name="pt_nbins" type="int">18</PARAMETER>
+        <PARAMETER name="pt_min" type="double">0.2</PARAMETER>
+        <PARAMETER name="pt_max" type="double">2</PARAMETER>
+        <PARAMETER name="eta_nbins" type="int">20</PARAMETER>
+        <PARAMETER name="eta_min" type="double">-1</PARAMETER>
+        <PARAMETER name="eta_max" type="double">1</PARAMETER>
+        <PARAMETER name="rapidity_nbins" type="int">20</PARAMETER>
+        <PARAMETER name="rapidity_min" type="double">-1</PARAMETER>
+        <PARAMETER name="rapidity_max" type="double">1</PARAMETER>
+        <PARAMETER name="phi_nbins" type="int">72</PARAMETER>
+        <PARAMETER name="phi_min" type="double">0</PARAMETER>
+        <PARAMETER name="phi_max" type="double">6.283185307179586</PARAMETER>
+        <PARAMETER name="phiEta_nbins" type="int">720</PARAMETER>
+        <PARAMETER name="phiEtaPt_nbins" type="int">7200</PARAMETER>
+        <PARAMETER name="phiY_nbins" type="int">720</PARAMETER>
+        <PARAMETER name="phiYPt_nbins" type="int">7200</PARAMETER>
+        <PARAMETER name="eta_fill" type="bool">false</PARAMETER>
+        <PARAMETER name="rapidity_fill" type="bool">true</PARAMETER>
+        <PARAMETER name="p2_fill" type="bool">false</PARAMETER>
+        <PARAMETER name="FillPtvsY" type="bool">false</PARAMETER>
+        <PARAMETER name="FillPid" type="bool">false</PARAMETER>
+        <PARAMETER name="n2_nbins" type="int">100</PARAMETER>
+        <PARAMETER name="n2_min" type="double">0</PARAMETER>
+        <PARAMETER name="n2_max" type="double">1e+03</PARAMETER>
+        <PARAMETER name="Dphi_nbins" type="int">36</PARAMETER>
+        <PARAMETER name="Dphi_min" type="double">0</PARAMETER>
+        <PARAMETER name="Dphi_max" type="double">6.283185307179586</PARAMETER>
+        <PARAMETER name="Dphi_width" type="double">6.283185307179586</PARAMETER>
+        <PARAMETER name="Dphi_nbins_shft" type="int">36</PARAMETER>
+        <PARAMETER name="Dphi_min_shft" type="double">0</PARAMETER>
+        <PARAMETER name="Dphi_max_shft" type="double">0</PARAMETER>
+        <PARAMETER name="Deta_nbins" type="int">39</PARAMETER>
+        <PARAMETER name="Deta_min" type="double">-2</PARAMETER>
+        <PARAMETER name="Deta_max" type="double">2</PARAMETER>
+        <PARAMETER name="Deta_width" type="double">0.10256410256410256</PARAMETER>
+        <PARAMETER name="Drapidity_nbins" type="int">39</PARAMETER>
+        <PARAMETER name="Drapidity_min" type="double">-2</PARAMETER>
+        <PARAMETER name="Drapidity_max" type="double">2</PARAMETER>
+        <PARAMETER name="Drapidity_width" type="double">0.10256410256410256</PARAMETER>
+        <PARAMETER name="DeltaP_nbins" type="int">10</PARAMETER>
+        <PARAMETER name="DeltaP_min" type="double">-4</PARAMETER>
+        <PARAMETER name="DeltaP_max" type="double">4</PARAMETER>
+        <PARAMETER name="N" type="int">36</PARAMETER>
+      </GROUP>
+      <PARAMETER name="SOURCE_TASK" type="string">ParticlePairAnalyzer</PARAMETER>
+      <PARAMETER name="SPECIES" type="string">PiP/PiM, KP/KM, PP/PM</PARAMETER>
+      <GROUP name="EVENT_FILTER_0">
+        <PARAMETER name="NAME" type="string">ALL</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ALL</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">false</PARAMETER>
+      </GROUP>
+      <GROUP name="PARTICLE_FILTER_0">
+        <PARAMETER name="NAME" type="string">PiP</PARAMETER>
+        <PARAMETER name="TITLE" type="string">#pi^{+}</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">false</PARAMETER>
+      </GROUP>
+      <GROUP name="PARTICLE_FILTER_1">
+        <PARAMETER name="NAME" type="string">PiM</PARAMETER>
+        <PARAMETER name="TITLE" type="string">#pi^{-}</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">false</PARAMETER>
+      </GROUP>
+      <GROUP name="PARTICLE_FILTER_2">
+        <PARAMETER name="NAME" type="string">KP</PARAMETER>
+        <PARAMETER name="TITLE" type="string">K^{+}</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">false</PARAMETER>
+      </GROUP>
+      <GROUP name="PARTICLE_FILTER_3">
+        <PARAMETER name="NAME" type="string">KM</PARAMETER>
+        <PARAMETER name="TITLE" type="string">K^{-}</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">false</PARAMETER>
+      </GROUP>
+      <GROUP name="PARTICLE_FILTER_4">
+        <PARAMETER name="NAME" type="string">PP</PARAMETER>
+        <PARAMETER name="TITLE" type="string">p</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">false</PARAMETER>
+      </GROUP>
+      <GROUP name="PARTICLE_FILTER_5">
+        <PARAMETER name="NAME" type="string">PM</PARAMETER>
+        <PARAMETER name="TITLE" type="string">#bar{p}</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">false</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_0">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerBF_ALL_PiP_PiP</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerBF_ALL_PiP_PiP</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_1">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerBF_ALL_PiP_PiM</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerBF_ALL_PiP_PiM</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_2">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerBF_ALL_PiP_KP</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerBF_ALL_PiP_KP</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_3">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerBF_ALL_PiP_KM</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerBF_ALL_PiP_KM</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_4">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerBF_ALL_PiP_PP</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerBF_ALL_PiP_PP</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_5">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerBF_ALL_PiP_PM</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerBF_ALL_PiP_PM</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_6">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerBF_ALL_PiM_PiP</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerBF_ALL_PiM_PiP</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_7">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerBF_ALL_PiM_PiM</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerBF_ALL_PiM_PiM</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_8">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerBF_ALL_PiM_KP</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerBF_ALL_PiM_KP</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_9">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerBF_ALL_PiM_KM</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerBF_ALL_PiM_KM</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_10">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerBF_ALL_PiM_PP</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerBF_ALL_PiM_PP</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_11">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerBF_ALL_PiM_PM</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerBF_ALL_PiM_PM</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_12">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerBF_ALL_KP_PiP</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerBF_ALL_KP_PiP</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_13">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerBF_ALL_KP_PiM</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerBF_ALL_KP_PiM</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_14">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerBF_ALL_KP_KP</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerBF_ALL_KP_KP</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_15">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerBF_ALL_KP_KM</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerBF_ALL_KP_KM</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_16">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerBF_ALL_KP_PP</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerBF_ALL_KP_PP</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_17">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerBF_ALL_KP_PM</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerBF_ALL_KP_PM</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_18">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerBF_ALL_KM_PiP</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerBF_ALL_KM_PiP</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_19">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerBF_ALL_KM_PiM</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerBF_ALL_KM_PiM</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_20">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerBF_ALL_KM_KP</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerBF_ALL_KM_KP</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_21">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerBF_ALL_KM_KM</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerBF_ALL_KM_KM</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_22">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerBF_ALL_KM_PP</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerBF_ALL_KM_PP</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_23">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerBF_ALL_KM_PM</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerBF_ALL_KM_PM</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_24">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerBF_ALL_PP_PiP</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerBF_ALL_PP_PiP</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_25">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerBF_ALL_PP_PiM</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerBF_ALL_PP_PiM</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_26">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerBF_ALL_PP_KP</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerBF_ALL_PP_KP</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_27">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerBF_ALL_PP_KM</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerBF_ALL_PP_KM</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_28">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerBF_ALL_PP_PP</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerBF_ALL_PP_PP</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_29">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerBF_ALL_PP_PM</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerBF_ALL_PP_PM</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_30">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerBF_ALL_PM_PiP</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerBF_ALL_PM_PiP</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_31">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerBF_ALL_PM_PiM</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerBF_ALL_PM_PiM</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_32">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerBF_ALL_PM_KP</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerBF_ALL_PM_KP</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_33">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerBF_ALL_PM_KM</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerBF_ALL_PM_KM</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_34">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerBF_ALL_PM_PP</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerBF_ALL_PM_PP</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+      <GROUP name="HISTOGRAM_35">
+        <PARAMETER name="NAME" type="string">ParticlePairAnalyzerBF_ALL_PM_PM</PARAMETER>
+        <PARAMETER name="TITLE" type="string">ParticlePairAnalyzerBF_ALL_PM_PM</PARAMETER>
+        <PARAMETER name="OWNER" type="bool">true</PARAMETER>
+      </GROUP>
+    </TASK>
+  </TASK>
+  <RUNDATUM version="2">
+    <EventFilter name="ALL" title="ALL" />
+    <ParticleFilter name="PiP" title="#pi^{+}">
+      <Condition quantity="PDG" form="value" value="211" />
+    </ParticleFilter>
+    <ParticleFilter name="PiM" title="#pi^{-}">
+      <Condition quantity="PDG" form="value" value="-211" />
+    </ParticleFilter>
+    <ParticleFilter name="KP" title="K^{+}">
+      <Condition quantity="PDG" form="value" value="321" />
+    </ParticleFilter>
+    <ParticleFilter name="KM" title="K^{-}">
+      <Condition quantity="PDG" form="value" value="-321" />
+    </ParticleFilter>
+    <ParticleFilter name="PP" title="p">
+      <Condition quantity="PDG" form="value" value="2212" />
+    </ParticleFilter>
+    <ParticleFilter name="PM" title="#bar{p}">
+      <Condition quantity="PDG" form="value" value="-2212" />
+    </ParticleFilter>
+    <ParticleFilter name="ALL" title="ALL" />
+    <Event name="Pythia" />
+    <ParticleDb name="DefaultDb" title="DefaultDb">
+      <Parameter name="_dbDisableWeakDecays">false</Parameter>
+    </ParticleDb>
+    <HISTOGRAMS task="ParticleSingleAnalyzer" same_binning="true" />
+    <HISTOGRAMS task="ParticlePairAnalyzer" same_binning="true" />
+    <HISTOGRAMS task="ParticleSingleAnalyzerDerived" same_binning="true" />
+    <HISTOGRAMS task="ParticlePairAnalyzerDerived" same_binning="true" />
+    <HISTOGRAMS task="ParticlePairAnalyzerBF" same_binning="true" />
+  </RUNDATUM>
+</Datum>

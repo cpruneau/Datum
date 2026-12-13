@@ -1,4 +1,4 @@
-# Web site of Datum (MkDocs, theme Material). Build with ./build_site.sh (see README.md of this folder).
+# Web site of Datum (built with Zensical, from this mkdocs.yml; theme Material, classic variant). Build with ./build_site.sh (see README.md of this folder).
 site_name: Datum
 site_description: >-
   Datum: a C++ framework for simulating and analysing correlation and fluctuation observables in high-energy
@@ -17,6 +17,7 @@ site_dir: site
 
 theme:
   name: material
+  variant: classic          # Zensical: keep the Material for MkDocs look
   language: en
   logo: images/logo.svg
   favicon: images/favicon.svg

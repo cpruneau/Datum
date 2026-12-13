@@ -1,7 +1,8 @@
 # The Datum web site
 
 Sources of the web site of Datum: pages written in Markdown (`docs/`), built with
-[MkDocs](https://www.mkdocs.org) and the [Material](https://squidfunk.github.io/mkdocs-material/) theme, and the API
+[Zensical](https://zensical.org) (the successor of Material for MkDocs, by the same team) from `mkdocs.yml`, in the
+classic Material look, and the API
 reference made by Doxygen from the sources of Datum.
 
 ## Setup (once)
@@ -10,8 +11,8 @@ reference made by Doxygen from the sources of Datum.
 brew install doxygen graphviz         # the API reference and its diagrams (macOS)
 ```
 
-MkDocs needs nothing more: the first `./build_site.sh` makes a Python virtual environment, `website/.venv`, and
-installs MkDocs 1.x and the Material theme in it (Homebrew's Python does not allow `pip install` outside of one).
+Zensical needs nothing more: the first `./build_site.sh` makes a Python virtual environment, `website/.venv`, and
+installs Zensical in it (Homebrew's Python does not allow `pip install` outside of one).
 `./build_site.sh --setup` makes it again.
 
 ## Build

@@ -449,6 +449,7 @@ def run_gui():
     import tkinter as tk
     from tkinter import ttk, filedialog, messagebox
     from tkinter.scrolledtext import ScrolledText
+    from DatumToolTip import ToolTip        # hints of the widgets (dark text on pale yellow, any theme)
 
     class BuildDatumApp:
         def __init__(self, root):
@@ -489,12 +490,21 @@ def run_gui():
             bar.pack(fill=tk.X)
             self.build_button = ttk.Button(bar, text="\u25B6 Build", style="Build.TButton", command=self.start_build)
             self.build_button.pack(side=tk.LEFT)
+            ToolTip(self.build_button, "Configure with CMake, build with make, and install if Install is checked; "
+                                       "each command is printed in the output before it runs")
             self.stop_button = ttk.Button(bar, text="\u25A0 Stop", command=self.stop_build, state=tk.DISABLED)
             self.stop_button.pack(side=tk.LEFT, padx=(4, 0))
-            ttk.Button(bar, text="Load configuration\u2026", command=self.load_configuration).pack(side=tk.LEFT, padx=(12, 0))
-            ttk.Button(bar, text="Save configuration\u2026", command=self.save_configuration).pack(side=tk.LEFT, padx=(4, 12))
-            ttk.Button(bar, text="Save output\u2026", command=self.save_output).pack(side=tk.LEFT, padx=(4, 0))
-            ttk.Button(bar, text="Clear", command=self.clear_output).pack(side=tk.LEFT, padx=(4, 12))
+            ToolTip(self.stop_button, "Stop the build that is running")
+            ToolTip(ttk.Button(bar, text="Load configuration\u2026", command=self.load_configuration),
+                    "Read the settings of the window from a configuration file (e.g. one per computer or per set of "
+                    "packages)").widget.pack(side=tk.LEFT, padx=(12, 0))
+            ToolTip(ttk.Button(bar, text="Save configuration\u2026", command=self.save_configuration),
+                    "Write the settings of the window to a configuration file, to load them again later"
+                    ).widget.pack(side=tk.LEFT, padx=(4, 12))
+            ToolTip(ttk.Button(bar, text="Save output\u2026", command=self.save_output),
+                    "Save the output of CMake and make below to a text file").widget.pack(side=tk.LEFT, padx=(4, 0))
+            ToolTip(ttk.Button(bar, text="Clear", command=self.clear_output),
+                    "Clear the output below").widget.pack(side=tk.LEFT, padx=(4, 12))
             ttk.Label(bar, text="Datum: " + DATUM_DIR, foreground="gray40").pack(side=tk.RIGHT)
             bar = ttk.Frame(self.root, padding=(6, 2, 6, 4))     # second row: build settings
             bar.pack(fill=tk.X)
@@ -516,9 +526,13 @@ def run_gui():
             self.jobs = tk.IntVar(value=int(s["jobs"]))
             ttk.Spinbox(bar, from_=1, to=128, textvariable=self.jobs, width=4).pack(side=tk.LEFT, padx=(4, 12))
             self.install = tk.BooleanVar(value=s["install"])
-            ttk.Checkbutton(bar, text="Install", variable=self.install).pack(side=tk.LEFT)
+            ToolTip(ttk.Checkbutton(bar, text="Install", variable=self.install),
+                    "After the build, install the libraries and programs (make install): Datum's lib and bin"
+                    ).widget.pack(side=tk.LEFT)
             self.reconfigure = tk.BooleanVar(value=False)
-            ttk.Checkbutton(bar, text="Fresh configure", variable=self.reconfigure).pack(side=tk.LEFT, padx=(8, 0))
+            ToolTip(ttk.Checkbutton(bar, text="Fresh configure", variable=self.reconfigure),
+                    "Configure as for a new build folder (the generator, Unix Makefiles, is given to CMake again) "
+                    "even if the build folder was configured before").widget.pack(side=tk.LEFT, padx=(8, 0))
 
         # ---------------------------------------------------------------------------------------------- options
         def _make_options(self, parent):
@@ -537,16 +551,18 @@ def run_gui():
             for i, name in enumerate(CORE_MODULES):
                 var = tk.BooleanVar(value=True)
                 self.core_vars.append(var)
-                ttk.Checkbutton(core, text=name, variable=var, state=tk.DISABLED).grid(
-                    row=i % rows, column=i // rows, sticky="w", padx=(0, 10))
+                ToolTip(ttk.Checkbutton(core, text=name, variable=var, state=tk.DISABLED),
+                        "Core module: always built").widget.grid(row=i % rows, column=i // rows, sticky="w", padx=(0, 10))
             inst = ttk.LabelFrame(left, text="Install libraries to", padding=8)
             inst.pack(fill=tk.X, pady=(8, 0))
             inst.columnconfigure(0, weight=1)
             self.install_lib_dir = tk.StringVar(value=s["install_lib_dir"])
             ttk.Entry(inst, textvariable=self.install_lib_dir, width=34).grid(row=0, column=0, sticky="ew", padx=(0, 4))
-            ttk.Button(inst, text="Browse\u2026", width=8,
-                       command=lambda: self._browse(self.install_lib_dir)).grid(row=0, column=1)
-            ttk.Button(left, text="Detect packages again", command=self._detect_all).pack(anchor="e", pady=(8, 0))
+            ToolTip(ttk.Button(inst, text="Browse\u2026", width=8, command=lambda: self._browse(self.install_lib_dir)),
+                    "Choose the folder where the libraries are installed").widget.grid(row=0, column=1)
+            ToolTip(ttk.Button(left, text="Detect packages again", command=self._detect_all),
+                    "Search again for the external packages (Pythia, Herwig, FastJet, ROOT, ...) and show which "
+                    "installation CMake will use").widget.pack(anchor="e", pady=(8, 0))
 
             # right column: optional modules, each package location indented under its module (scrollable)
             outer = ttk.LabelFrame(parent, text="Optional modules", padding=(8, 4))
@@ -593,9 +609,9 @@ def run_gui():
             for opt, label, folder, desc, _, ext_key in OPTIONAL_MODULES:
                 var = tk.BooleanVar(value=bool(s["options"].get(opt)))
                 self.option_vars[opt] = var
-                ttk.Checkbutton(pane, text=label, variable=var,
-                                command=self._update_dependent_rows).grid(row=row, column=0, columnspan=2, sticky="w",
-                                                                          pady=(4, 0))
+                ToolTip(ttk.Checkbutton(pane, text=label, variable=var, command=self._update_dependent_rows),
+                        "Build the module %s (CMake option %s): %s" % (label, opt, desc)).widget.grid(
+                    row=row, column=0, columnspan=2, sticky="w", pady=(4, 0))
                 text = desc
                 if folder and not module_dir(folder):
                     text += "  (Datum interface not written yet)"
@@ -616,6 +632,8 @@ def run_gui():
                     entry = ttk.Entry(pane, textvariable=var_loc)
                     entry.grid(row=row, column=2, sticky="ew", padx=(6, 4))
                     button = ttk.Button(pane, text="Browse\u2026", width=8, command=lambda v=var_loc: self._browse(v))
+                    ToolTip(button, "Choose the installation of %s (the folder holding its include and lib folders); "
+                                    "empty: CMake searches for it" % name)
                     button.grid(row=row, column=3)
                     detected = ttk.Label(pane, text="", foreground="gray35", justify=tk.LEFT)
                     self.wrap_labels.append(detected)
@@ -692,7 +710,8 @@ def run_gui():
             header.pack(fill=tk.X)
             ttk.Label(header, text="Output of cmake and make").pack(side=tk.LEFT)
             self.autoscroll = tk.BooleanVar(value=True)
-            ttk.Checkbutton(header, text="Follow output", variable=self.autoscroll).pack(side=tk.RIGHT)
+            ToolTip(ttk.Checkbutton(header, text="Follow output", variable=self.autoscroll),
+                    "Keep the last line of the output in view during the build").widget.pack(side=tk.RIGHT)
             font = ("Menlo", 11) if sys.platform == "darwin" else ("DejaVu Sans Mono", 10)
             self.output = ScrolledText(parent, wrap=tk.NONE, font=font, height=15, background="#1e1e1e",
                                        foreground="#d4d4d4", insertbackground="#d4d4d4")

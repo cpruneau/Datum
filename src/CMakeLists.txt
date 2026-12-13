@@ -38,6 +38,7 @@ option(DATUM_WITH_HERWIG       "Build the interface to the Herwig event generato
 option(DATUM_WITH_GLAUBER      "Build the Glauber module (Glauber Monte Carlo of nucleus-nucleus collisions)" ON)
 option(DATUM_WITH_SHERPA       "Build the interface to the Sherpa event generator (placeholder)" OFF)
 option(DATUM_WITH_THERMALFIST  "Build the interface to Thermal-FIST (placeholder)"              OFF)
+option(DATUM_WITH_BENCHMARKS   "Build bench/DatumBench, the benchmarks of the paper (bench/RunBenchmarks.py; not installed)" OFF)
 option(DATUM_WITH_YAML         "Read and write YAML files (HEPData) with yaml-cpp (distributed in external/yaml-cpp)" ON)
 # Installation prefixes of the external packages. When empty, a copy distributed with Datum is used if present
 # (a directory <Datum>/pythia8*, <Datum>/external/pythia8*, ...), then the environment (DATUM_PYTHIA8_PATH, PYTHIA8, ...),
@@ -285,6 +286,9 @@ if(DATUM_WITH_GRAPHICS)   # not linked into the Datum executable (nothing in Dat
   list(APPEND DATUM_OPTIONAL_BUILT Graphics)
 endif()
 
+if(DATUM_WITH_BENCHMARKS)
+  add_subdirectory("${DATUM_TOP_DIR}/bench" "${CMAKE_BINARY_DIR}/bench")   # bench/DatumBench (Base and Math only)
+endif()
 add_subdirectory(core/Interpreter)   # bin/DatumShell: the Datum command line interpreter (after Graphics, for figures)
 list(APPEND DATUM_OPTIONAL_BUILT DatumShell)
 
