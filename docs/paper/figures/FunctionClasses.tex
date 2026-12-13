@@ -1,4 +1,4 @@
-% Class tree of the functions of CAP (src/core/Math/Functions) and the classes they depend on.
+% Class tree of the functions of Datum (src/core/Math/Functions) and the classes they depend on.
 % Used by the paper (section "Functions", figure fig:functions) and by the Doxygen documentation (Function.hpp, with
 % IMAGE_PATH of src/Doxyfile including docs/paper/figures).
 %   pdflatex FunctionClasses.tex                                          -> FunctionClasses.pdf (paper)
@@ -62,31 +62,37 @@
     {\textbf{\textit{OrthogonalSeries}}\nodepart{two}LegendreSeries\\ChebyshevSeries\\HermiteSeries\\LaguerreSeries};
   \node[fam=abstract] (Bessel) at (9.35,-5.05)
     {\textbf{\textit{BesselFunction}}\nodepart{two}BesselJFunction\\BesselYFunction\\BesselIFunction\\BesselKFunction};
+  \node[fam=abstract] (Signal) at (12.5,-5.05)
+    {\textbf{\textit{SignalFunction}}\nodepart{two}Boxcar, Triangle, Sinc\\TwoSidedExponential\\OneSidedExponential\\
+     DampedOscillation\\GaussianWavePacket\\HyperbolicSecant, Voigt\\HermiteFunction\\HeavisideStep, DiracComb};
+  \node[cls] (Transform) at (16.1,-5.95) {FourierTransform\\[-1pt]\tiny (Fourier) $F(k)$ of a Function};
+  \draw[bus] (Transform.east) -| (17.75,-3.4);
   \def\trunk{5.1}
   \draw[inherit] (\trunk,\busA) -- (\trunk,-2.15 |- PF.south);
-  \draw[bus] (Polynomial.north) -- (Polynomial.north |- 0,\busA) -- (Bessel.north |- 0,\busA) -- (Bessel.north);
+  \draw[bus] (Polynomial.north) -- (Polynomial.north |- 0,\busA) -- (Signal.north |- 0,\busA) -- (Signal.north);
+  \draw[bus] (Bessel.north) -- (Bessel.north |- 0,\busA);
   \draw[bus] (Simple.north) -- (Simple.north |- 0,\busA);
   \draw[bus] (Series.north) -- (Series.north |- 0,\busA);
 
   % ---------------------------------------------------------------- derived from ParameterizedFunction (2)
-  \def\busB{-7.75}
-  \node[cls] (Composite) at (1.55,-8.05) {ParameterizedComposite\\[-1pt]\tiny sum or product of components\\[-2pt]\tiny (ParameterizedFunction, owned)};
-  \node[fam=abstract] (Discrete) at (5.1,-8.05)
+  \def\busB{-8.35}
+  \node[cls] (Composite) at (1.55,-8.65) {ParameterizedComposite\\[-1pt]\tiny sum or product of components\\[-2pt]\tiny (ParameterizedFunction, owned)};
+  \node[fam=abstract] (Discrete) at (5.1,-8.65)
     {\textbf{\textit{DiscreteDistribution}}\nodepart{two}PoissonDistribution\\BinomialDistribution\\
      NegativeBinomialDistribution\\HypergeometricDistribution};
-  \node[fam=abstract] (Continuous) at (8.75,-8.05)
+  \node[fam=abstract] (Continuous) at (8.75,-8.65)
     {\textbf{\textit{ContinuousDistribution}}\nodepart{two}StudentDistribution\\ChiSquareDistribution\\FDistribution\\
-     CauchyDistribution\\MaxwellBoltzmannDistribution\\WeibullDistribution};
-  \node[fam=group] (Multivariate) at (12.15,-8.05)
+     CauchyDistribution\\MaxwellBoltzmannDistribution\\WeibullDistribution\\GammaDistribution};
+  \node[fam=group] (Multivariate) at (12.15,-8.65)
     {\textit{multivariate}\nodepart{two}MultinomialDistribution\\DirichletDistribution};
-  \node[cls, fill=white, dashed] (Projected) at (14.9,-8.05) {ProjectedFunction\\[-1pt]\tiny (Fitting: a view)};
+  \node[cls, fill=white, dashed] (Projected) at (14.9,-8.65) {ProjectedFunction\\[-1pt]\tiny (Fitting: a view)};
   \draw[bus] (\trunk,\busA) -- (\trunk,\busB);
   \draw[bus] (Composite.north) -- (Composite.north |- 0,\busB) -- (Projected.north |- 0,\busB) -- (Projected.north);
   \draw[bus] (Continuous.north) -- (Continuous.north |- 0,\busB);
   \draw[bus] (Multivariate.north) -- (Multivariate.north |- 0,\busB);
   \draw[bus] (Discrete.north) -- (Discrete.north |- 0,\busB);
 
-  \node[fam=concrete] (Fourier) at (1.55,-9.45) {\textbf{FourierDecomposition}\nodepart{two}FourierFlow};
+  \node[fam=concrete] (Fourier) at (1.55,-10.05) {\textbf{FourierDecomposition}\nodepart{two}FourierFlow};
   \draw[inherit] (Fourier.north) -- (Composite.south);
 
   % ---------------------------------------------------------------- classes the functions depend on
@@ -105,7 +111,7 @@
   \node[dep] (Xml) at (13.2,-3.3) {XmlScalarField};
   \draw[uses] (Xml.north) -- node[lbl, right]{reads} (ScalarField.south);
 
-  \node[dep] (CalcFourier) at (1.55,-10.55) {CalculateFourierDecomposition\\[-1pt]\tiny (Fitting)};
+  \node[dep] (CalcFourier) at (1.55,-11.15) {CalculateFourierDecomposition\\[-1pt]\tiny (Fitting)};
   \draw[uses] (CalcFourier.north) -- node[lbl, right]{makes} (Fourier.south);
 \end{tikzpicture}
 \end{document}

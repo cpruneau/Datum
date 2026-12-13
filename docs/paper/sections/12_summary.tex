@@ -2,4 +2,19 @@
 \section{Summary and outlook}
 \label{sec:summary}
 
-\todo{what Datum 8 provides; planned work (Glauber analyses, flattenicity, anisotropic flow, removing the last uses of ROOT).}
+\Datum{}~1.0 computes correlation and fluctuation observables, from single-particle spectra to pair correlations,
+balance functions, flow, event shapes and jets, for the events of several generators and for data, with one set of
+tasks configured by XML files. It stands on its own object model, numerical library, graphics and binary format, and no
+longer needs ROOT, which remains an option for the conversion of files. The selection of events and particles, the
+efficiencies and the resolutions are defined once and shared by all the analyses, so that predictions are made under
+the conditions of a measurement, and compared with one another and with published data, read from HEPData.
+
+The separation of the models from the analyses, which meet only through events, and of the filling of histograms
+from what is computed from them, makes both easy to extend: a generator, an observable, a function or a filter is
+added as a class, registered by name, and is then available in workflows, in the interface and in the files.
+
+Several developments are planned. The fast Fourier transform of histograms will complete the analytical transforms of
+the functions, and flattenicity the event shapes. The interfaces to Sherpa and Thermal-FIST, for which the build is
+prepared, remain to be written.
+\todo{complete or correct the list of planned work (Glauber analyses, pair efficiencies, $\pT$ correlators), and say
+where the code is available.}

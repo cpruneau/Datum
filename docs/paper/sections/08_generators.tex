@@ -257,18 +257,30 @@ section and Herwig writes its output file. Since Herwig keeps a global state, a 
 \code{HerwigEventGenerator}. On macOS, Herwig and ThePEG must be built with \code{-fno-typed-cxx-new-delete} and linked
 to \code{libc++}, as is the \Datum{} module.
 
+\paragraph{Production in $\hat{p}_T$ bins.}
+As for Pythia (Section~\ref{sec:pythia}), the keys \code{PTHAT\_MIN} and \code{PTHAT\_MAX} restrict the transverse
+momentum of the outgoing partons of the hard process, through the cuts \code{JetKtCut:MinKT} and \code{MaxKT} of Herwig;
+the minimum mass of the hard process (\code{QCDCuts:MHatMin}) is lowered to $2\hat{p}_{T,\min}$, which it cannot exceed
+without biasing the lowest bin. The input file must generate a hard process, such as QCD $2\to2$ scattering: the
+minimum-bias process ignores these cuts. Given an input file, the task adds the cuts to a copy of it, so that Herwig
+integrates the process within the bin; given a run file only, it applies them before the run and warns that the
+process was integrated with the cuts of the run file. At the end of the run, the cross section estimated by Herwig (in
+mb), its uncertainty, the number of events and the range are saved as for Pythia, and
+\code{SubSampleStatCalculator} adds the bins in the same way (Section~\ref{sec:subsample}). A generator declares that it
+can work in $\hat{p}_T$ bins (\code{hasWeightedPtHatBinning()}), and RunDatum.py offers them for those that do.
+
 % ---------------------------------------------------------------------------------------------------------------
 \subsection{Event readers}
 \label{sec:readers}
 
 Readers take the events produced by other generators from their files, found from the key \code{DataImportPath}
-(the environment variable \code{Datum\_DATA\_IMPORT\_PATH} by default) and the name or pattern \code{DataImportFile}.
+(the environment variable \code{DATUM\_DATA\_IMPORT\_PATH} by default) and the name or pattern \code{DataImportFile}.
 Particles whose PDG code is not in the particle database are skipped, and counted in the report of the task at the
 end of the job.
 \begin{itemize}
   \item \code{PythiaEventReader} reads Pythia events stored in ROOT trees of \code{TParticle} objects (key
-  \code{TreeName}), a set of files being read as one chain; the particles kept are selected as by the generator.
-  \item \code{EposEventReader} reads the ROOT trees written by EPOS~\cite{Werner:2010aa} (key \code{TreeName}), a set
+  \code{TreeName}; built with ROOT only), a set of files being read as one chain; the particles kept are selected as by the generator.
+  \item \code{EposEventReader} (built with ROOT only) reads the ROOT trees written by EPOS~\cite{Werner:2010aa} (key \code{TreeName}), a set
   of files being read as one chain: per event, the number of particles, the impact parameter, and the PDG codes and
   momenta of the particles, whose energies are computed from the masses of the database.
   \item \code{PHSDEventReader} reads the text files of PHSD~\cite{Cassing:2009vt}: a file, or the files matching

@@ -1,7 +1,7 @@
-// Class hierarchy of the functions and histograms of CAP8.0 (dot -Tpdf ClassHierarchy.dot -o ClassHierarchy.pdf)
-digraph CAP {
+// Class hierarchy of the functions and histograms of Datum (dot -Tpdf ClassHierarchy.dot -o docs/paper/figures/ClassHierarchy.pdf)
+digraph Datum {
   graph [rankdir=RL, fontname="Helvetica", fontsize=11, nodesep=0.08, ranksep=0.35, newrank=true, compound=true,
-         label="CAP8.0: class hierarchy of functions and histograms (open arrows point to the base class; dashed boxes: views or optional modules)", labelloc=t, fontsize=14];
+         label="Datum: class hierarchy of functions and histograms (open arrows point to the base class; dashed boxes: views or optional modules)", labelloc=t, fontsize=14];
   node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=10, height=0.3, margin="0.10,0.04",
          fillcolor="#ffffff", color="#555555"];
   edge  [arrowhead=empty, arrowsize=0.7, color="#555555"];
@@ -19,6 +19,9 @@ digraph CAP {
     CompositeFunction; ScalarField; Bessel; Legendre; Laguerre; SphericalHarmonics;
     Polynomial; Constant; Linear; Parabolic; Cubic; Quartic;
     Normal; LogNormal; Exponential; Normal2D; Polynomial2D;
+    Distributions [label="DiscreteDistribution, ContinuousDistribution\n(Poisson, ..., GammaDistribution)"];
+    SignalFunction [label="SignalFunction\n(Boxcar, ..., DiracComb)"];
+    FourierTransform [label="FourierTransform\n(Fourier)"];
     OrthogonalSeries; LegendreSeries; ChebyshevSeries; HermiteSeries; LaguerreSeries;
     BesselFunction; BesselJFunction; BesselYFunction; BesselIFunction; BesselKFunction;
     ParameterizedComposite [label="ParameterizedComposite\n(sums, products f(x) g(y))"];
@@ -28,7 +31,8 @@ digraph CAP {
     Function -> Object [lhead=""];
     CompositeFunction -> Function; ScalarField -> Function; Bessel -> Function; Legendre -> Function;
     Laguerre -> Function; SphericalHarmonics -> Function; ParameterizedFunction -> Function;
-    Viscosity -> ScalarField;
+    Viscosity -> ScalarField; FourierTransform -> Function;
+    Distributions -> ParameterizedFunction; SignalFunction -> ParameterizedFunction;
     Polynomial -> ParameterizedFunction; Normal -> ParameterizedFunction; LogNormal -> ParameterizedFunction;
     Exponential -> ParameterizedFunction; Normal2D -> ParameterizedFunction; Polynomial2D -> ParameterizedFunction;
     OrthogonalSeries -> ParameterizedFunction; BesselFunction -> ParameterizedFunction;
@@ -45,13 +49,13 @@ digraph CAP {
     Partition [style="rounded,filled,bold", label="Partition\n(binning of each axis)"];
     DataPointsVector; DataPointColumns;
     Histogram [style="rounded,filled,bold", label="Histogram\n(any rank; values, uncertainties, entries)"];
-    Profile;
+    Profile; HistogramSyst [label="HistogramSyst\n(systematic uncertainties)"];
     DataPoint [label="DataPoint", fillcolor="#f4f4f4"];
     DataPoint2D [fillcolor="#f4f4f4"]; DataPoint3D [fillcolor="#f4f4f4"]; DataPointND [fillcolor="#f4f4f4"];
     DataPoints -> Object;
     DataPointsVector -> DataPoints; DataPointColumns -> DataPoints;
     Histogram -> DataPoints; Histogram -> Partition;
-    Profile -> Histogram;
+    Profile -> Histogram; HistogramSyst -> Histogram;
     DataPoint2D -> DataPoint; DataPoint3D -> DataPoint; DataPointND -> DataPoint;
   }
 
@@ -62,14 +66,20 @@ digraph CAP {
     HistogramFolder [style="rounded,filled,bold", label="HistogramFolder\n(create, fill, scale, save, load)"];
     ParticleSingleHistos; ParticlePairHistos [label="ParticlePairHistos\n(base + derived: R2, C2, G2, P2)"];
     ParticlePair3DHistos; PtPtHistos; NuDynHistos; GlobalHistos; SpherocityHistos;
-    ParticlePerformanceHistos; EventCountHistos; ParticleSmearer; EventSmearer;
+    ParticlePerformanceHistos; EventCountHistos; EventSmearer;
+    KinematicMapFolder [label="KinematicMapFolder\n(ParticleEfficiency, ParticleSmear)"];
+    ParticlePairBFHistos [label="ParticlePairBFHistos,\nParticlePair3DBFHistos"]; ParticleFlowHistos;
+    PtPtDerivedHistos; NuDynDerivedHistos; SpherocityDerivedHistos;
+    GlauberHistos [label="GlauberHistos, ThermalHistos\n(models)", style="rounded,filled,dashed"];
     BaseHistos [fillcolor="#f4f4f4"]; BaseDerivedHistos [fillcolor="#f4f4f4"];
-    JetHistos [label="JetHistos, JetSingleHistos,\nJetPairHistos, JetPairMassHistos\n(optional: Jets)", style="rounded,filled,dashed"];
+    JetHistos [label="JetHistos, JetPairHistos,\nJetGroomingHistos\n(optional: Jets)", style="rounded,filled,dashed"];
     Folder -> Object; HistogramFolder -> Folder;
     ParticleSingleHistos -> HistogramFolder; ParticlePairHistos -> HistogramFolder; ParticlePair3DHistos -> HistogramFolder;
     PtPtHistos -> HistogramFolder; NuDynHistos -> HistogramFolder; GlobalHistos -> HistogramFolder;
     SpherocityHistos -> HistogramFolder; ParticlePerformanceHistos -> HistogramFolder; EventCountHistos -> HistogramFolder;
-    ParticleSmearer -> HistogramFolder; EventSmearer -> HistogramFolder; JetHistos -> HistogramFolder;
+    KinematicMapFolder -> HistogramFolder; EventSmearer -> HistogramFolder; JetHistos -> HistogramFolder;
+    ParticlePairBFHistos -> HistogramFolder; ParticleFlowHistos -> HistogramFolder; GlauberHistos -> HistogramFolder;
+    PtPtDerivedHistos -> PtPtHistos; NuDynDerivedHistos -> NuDynHistos; SpherocityDerivedHistos -> SpherocityHistos;
     BaseHistos -> HistogramFolder; BaseDerivedHistos -> BaseHistos;
   }
 

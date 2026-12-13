@@ -10,4 +10,14 @@
 \subsection{Validation}
 \label{sec:checks}
 
-\todo{comparisons with known results and analytic cases; the test suite run by ctest.}
+\paragraph{Test suite.}
+The test programs of the modules are run by \code{ctest} after a build. Those of the core compare the numerical tools
+with exact results (integrals, derivatives, interpolations, distributions, fits, statistical tests) and check that
+objects are read back from files as they were written. The analytical Fourier transforms, for instance, are compared with the
+quadrature of their definition. Those of the analyses cover the selection of particles, their efficiencies, smearing and
+decays, the flow and jet analyses, the combination of sub-samples, and the performance chain, run on a toy sample
+from the generated particles to the closure test. Further tests cover the models (BasicEventGen, the freeze-out
+models of Therminator3, the database of nuclei of Glauber), HEPData, the command language, and the filters and
+workflows of \code{RunDatum.py}.
+
+\todo{comparisons with known results and analytic cases.}

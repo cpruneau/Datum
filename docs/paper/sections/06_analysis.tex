@@ -115,7 +115,7 @@ function of their multiplicity.
 always accepts events (efficiency 1): implement both, or describe them as planned.}
 
 \paragraph{Smearing.}
-A particle smearer (\code{ParticleSmearer}) simulates the resolution of a detector: it draws the $\pT$, the
+A particle smearer (\code{ParticleSmear}) simulates the resolution of a detector: it draws the $\pT$, the
 pseudorapidity and the azimuth of a particle from Gaussian distributions centred on the true values plus a bias, with
 a width; the bias and the width of each variable are histograms as functions of pseudorapidity and $\pT$. The task
 \code{MeasurementSimulator} uses the smearers to produce, from each generated event, a detector-level event: the
@@ -239,7 +239,7 @@ simply propagated from those of the bins:
 The counts of events and of executed tasks of the jobs are summed and written with the result.
 
 \paragraph{Productions in $\hat{p}_T$ bins.}
-A production of Pythia in $K$ bins of $\hat{p}_T$ (Section~\ref{sec:pythia}) is made of sub-samples of $K$ jobs each,
+A production of Pythia or Herwig in $K$ bins of $\hat{p}_T$ (Sections~\ref{sec:pythia} and~\ref{sec:herwig}) is made of sub-samples of $K$ jobs each,
 one per bin (\code{PTHAT:BINS} = $K$), whose histograms are raw counts. The combination proceeds in two steps. First,
 the $K$ bins of each sub-sample $s$ are added with the weights $\sigma_k/N_{k,s}$,
 \begin{align}
@@ -310,4 +310,46 @@ binary tables or Excel files.
 reads a table, selects columns, applies processing functions (registered by name; dropping the rows with missing
 values and standardising the columns are provided), and writes the summary, the correlation matrices and the plots
 to a Datum file, and the processed table in any of the formats above.
+
+% ---------------------------------------------------------------------------------------------------------------
+\subsection{Exchange with HEPData}
+\label{sec:hepdata}
+
+Published measurements are distributed by the HEPData repository~\cite{Maguire:2017ypu} as submissions: a file
+\code{submission.yaml} describing the tables, and one YAML file of independent and dependent variables per table. The
+library HEPData (\code{src/core/HEPData}) reads submissions, from a folder or an archive, and writes them, so that a
+prediction is compared with the published points, and a result is prepared for publication, without retyping numbers.
+
+\paragraph{From tables to objects.}
+\code{HEPDataConverter} makes one object per dependent variable of a table. When the independent variables, up to three,
+are bins that do not overlap, the object is a histogram, of variable bins if their widths differ, and a
+\code{HistogramSyst} if the table has systematic uncertainties; otherwise it is a set of data points
+(\code{DataPointsVector}). A histogram keeps the bins only: when the table also gives positions within the bins, such
+as a mean $\pT$, they are dropped with a warning, unless data points are asked for. The uncertainty labelled as
+statistical is the statistical uncertainty of the object; those labelled as common (\code{norm} and \code{sys,common} by
+default) make its common systematic uncertainty; all the others are added in quadrature, each side separately, into
+the systematic uncertainty of the bin or point (Section~\ref{sec:data}).
+
+\paragraph{From objects to tables.}
+Histograms and data points are written with their statistical uncertainty, one systematic uncertainty, symmetric or
+not, and their common uncertainty. Functions of one variable are written as tables of their values, at points or
+averaged over bins, with their parameters as qualifiers, and fits with the band of uncertainty propagated from the
+covariance of their parameters. A submission is either \emph{strict}, plain HEPData files, or \emph{lossless}: each
+data file then has a block that other readers ignore, holding what HEPData has no place for (names, axis titles,
+entries, fits, functions), from which \Datum{} rebuilds the objects exactly. Before anything is written, a preview
+lists the tables and what the repository would reject, such as a missing keyword or description.
+
+\paragraph{Use.}
+Submissions are imported and exported in DatumGui (Section~\ref{sec:guihepdata}), written from a workflow by the task
+\code{HEPDataExporter}, run as a job of its own after those that make the histograms, or read and written by programs:
+\begin{widetext}
+\begin{verbatim}
+auto s = Datum::HEPDataSubmission::read("HEPData-ins1234567-v1-yaml.tar.gz");
+for (const auto & i : Datum::HEPDataConverter::toObjects(s))
+  std::cout << i.table << ": " << i.object->name() << std::endl;
+\end{verbatim}
+\end{widetext}
+Since the sources of systematic uncertainty of a table are merged when it is read, a submission that has several
+comes back with one; a table with one statistical, one systematic and one common uncertainty is written and read back
+unchanged.
 

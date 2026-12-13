@@ -264,7 +264,7 @@ The tasks \code{ParticlePair3DAnalyzer}, \code{ParticlePair3DDerivedCalculator} 
 called exactly as their counterparts of the pair analysis; only their histograms differ. They measure the pair
 densities as functions of the relative momentum of the pairs, the Lorentz-invariant
 $Q_{\mathrm{inv}} = \sqrt{-(p_1-p_2)^2}$ and the three components $(q_{\mathrm{side}}, q_{\mathrm{out}}, q_{\mathrm{long}})$
-of $\mathbf{p}_1-\mathbf{p}_2$ in the longitudinally comoving frame of the pair, along the beam (long), along the
+of $\mathbf{p}_1-\mathbf{p}_2$ in the longitudinally comoving frame of the pair~\cite{Pratt:1986cc,Bertsch:1988db}, along the beam (long), along the
 transverse momentum of the pair (out), and perpendicular to both (side). The product of the single-particle densities
 in these variables has no closed form: it is computed by Monte Carlo, drawing pairs of particles from the measured
 densities $d^2N/dy\,d\pT$ of the two species (\code{n1\_ptY}, option \code{FillPtvsY}) with uniform azimuths
@@ -276,7 +276,7 @@ computed per trigger particle, from Eq.~(\ref{eq:BFdef}) integrated over the var
 \end{equation}
 with $q = Q_{\mathrm{inv}}$, $(q_{\mathrm{side}},q_{\mathrm{out}},q_{\mathrm{long}})$ or one of its components.
 Table~\ref{tab:pair3d} lists the histograms.
-\todo{references for the Bertsch--Pratt variables and for balance functions in relative momentum.}
+\todo{reference for balance functions in relative momentum.}
 
 \begin{table*}[t]
   \centering
@@ -592,7 +592,7 @@ the event filters of any task also test directly to define event classes (multip
 distributions and their averages versus $n$ (Table~\ref{tab:global}); the derived calculator adds the inclusive mean
 transverse momentum versus multiplicity, $\avg{\sum\pT}/n$.
 
-The task \code{SpherocityAnalyzer} computes the transverse spherocity of the accepted particles of each event,
+The task \code{SpherocityAnalyzer} computes the transverse spherocity~\cite{Banfi:2010xy} of the accepted particles of each event,
 \begin{equation}
   S_0 = \frac{\pi^2}{4}\,\min_{\hat{\mathbf n}} \left(\frac{\sum_i |\mathbf p_{\mathrm{T},i}\times\hat{\mathbf n}|}{\sum_i p_{\mathrm{T},i}}\right)^2 ,
 \end{equation}
@@ -604,7 +604,6 @@ particles, and \code{nSteps} directions spread over $\pi$ are tried for more. Se
 \code{MinMultiplicity} particles (by default 3) are not filled, since their spherocity is not meaningful; analyses of
 data usually require at least 10 charged particles. The same quantity is that of the selections tested by the event
 filters (Section~\ref{sec:filters}).
-\todo{reference for spherocity.}
 
 \begin{table*}[t]
   \centering
@@ -637,10 +636,27 @@ filters (Section~\ref{sec:filters}).
 For performance studies, \code{MeasurementSimulator} produces from each generated event a detector-level event, with
 the efficiencies and smearers of Section~\ref{sec:efficiency}, and \code{PerformanceAnalyzer} compares the two: for each
 particle, the differences between its smeared and generated kinematics, $\Delta\pT$, $\Delta\eta$, $\Delta y$ and
-$\Delta\varphi$, are histogrammed, and their averages are recorded as profiles versus $\pT$ and $\eta$
-(Table~\ref{tab:performance}). The same analyses, run on the generated and on the detector-level events, give the
-generator-level and the measured observables; \code{ClosureCalculator} takes their differences or ratios, histogram by
-histogram, to assess the effect of the detector on each observable.
+$\Delta\varphi$, are histogrammed, and recorded as profiles versus the generated $\pT$ and, on request, $\eta$, $y$,
+$\varphi$ and $(\pT,\eta)$; the particles generated and detected are counted as functions of the same variables
+(Table~\ref{tab:performance}). \code{PerformanceDerivedCalculator} computes from them the resolutions, the root mean
+square of each difference, and the efficiencies, the ratio of the counts with its binomial uncertainty. The numerator
+counts the particles accepted at detector level, at their generated kinematics, so that migration near the edges of a
+filter can give an efficiency above one.
+
+\paragraph{Calibrations.}
+\code{CalibrationProducer} turns these histograms into detector maps: for each combination of filters, a particle
+efficiency, limited to $[0,1]$, and a smearer made of the maps of resolution and bias, as functions of $\pT$ or of
+$(\pT,\eta)$. They are written to a maps file, which the measurement simulators read and DatumGui edits
+(Section~\ref{sec:guimaps}). A full simulation of a detector, analysed once, thus provides the parameters of fast
+simulations of other observables.
+
+\paragraph{Closure tests.}
+The same analyses, run on the generated and on the detector-level events, give the generator-level and the measured
+observables; \code{ClosureCalculator} takes their differences or ratios, histogram by histogram, to assess the effect of
+the detector on each observable. \code{ClosureIterator} repeats the test for all the pairs of files of a directory whose
+names differ by the tags \code{\_Gen} and \code{\_Reco}. Two more tasks modify the events themselves:
+\code{EventPlaneRandomizerTask} rotates each event by a random azimuth, and \code{EventVertexRandomizerTask} displaces
+its vertex by Gaussian deviates along each axis.
 
 \begin{table*}[t]
   \centering
@@ -653,8 +669,12 @@ histogram, to assess the effect of the detector on each observable.
     Name & Content \\
     \midrule
     \code{n1\_dpt}, \code{n1\_deta}, \code{n1\_dy}, \code{n1\_dphi} & distributions of $\Delta\pT$, $\Delta\eta$, $\Delta y$, $\Delta\varphi$ \\
-    \code{d}$v$\code{VsPt}   & $\avg{\Delta v}$ vs $\pT$, $v$ = \code{pt}, \code{eta}, \code{y}, \code{phi} \\
-    \code{d}$v$\code{VsEta}  & $\avg{\Delta v}$ vs $\eta$ \\
+    \code{d}$v$\code{Vs}$x$   & $\avg{\Delta v}$ vs $x$, $v$ = \code{pt}, \code{eta}, \code{y}, \code{phi}; $x$ = \code{Pt}, \code{Eta}, \code{Y}, \code{Phi}, \code{PtEta} \\
+    \code{n1\_gen}$x$, \code{n1\_rec}$x$ & particles generated, and detected, vs the generated $x$ \\
+    \midrule
+    \multicolumn{2}{@{}l}{\emph{Derived}} \\
+    \code{rms\_d}$v$\code{Vs}$x$ & root mean square of $\Delta v$ (resolution) vs $x$ \\
+    \code{effVs}$x$ & efficiency, \code{n1\_rec}$x$/\code{n1\_gen}$x$ \\
     \bottomrule
   \end{tabular}
 \end{table*}

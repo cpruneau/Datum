@@ -113,7 +113,7 @@ The canvases of a session are listed, by name and by group (a window, a step of 
 DatumGui; the registry writes them all, one file per canvas or per graph, or as a book of one page per canvas. A
 figure is made in a few lines:
 \begin{widetext}
-\begin{verbatim}[language=C++]
+\begin{verbatim}
 Datum::GRAPHICS::Canvas canvas("spectra", "Transverse momentum spectra", 800, 600);
 canvas.divide(2, 1);                                        // two graphs side by side
 Datum::GRAPHICS::Graph & left = canvas.graph(0);
@@ -158,7 +158,7 @@ the results of an analysis are put into documents without being copied by hand. 
 Beamer presentation of canvases: each canvas, or each of its graphs, is written as a PDF figure and shown on a frame
 of its own, titled after the canvas, and the document is compiled with \code{pdflatex}:
 \begin{widetext}
-\begin{verbatim}[language=C++]
+\begin{verbatim}
 Datum::CanvasPresentation talk("Two-particle correlations");
 talk.setAuthor("C. Pruneau", "", "Wayne State University");
 talk.addCanvases(Datum::GRAPHICS::CanvasRegistry::session());

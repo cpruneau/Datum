@@ -12,12 +12,10 @@ acceptance, particle species, event classes, efficiencies and detector resolutio
 obtained from several models, each with its own event generator, and recomputed whenever the conditions of the
 measurement change.
 
-\Datum{}, formerly the Correlation Analysis Package (CAP), was developed to provide such predictions, and to analyse
-data, with one set of tools. This paper describes \Datum{}~1.0, the ninth version of the package and the first one
-published, a redesign with two goals. With its new name, the C++ namespace (\code{Datum}), the programs
+\Datum{}, formerly the Correlation Analysis Package (CAP), was developed to provide such predictions, and to analyse data, with one set of tools. This paper describes \Datum{}~1.0, the ninth version of the package and the first one published, a redesign with two goals. With its new name, the C++ namespace (\code{Datum}), the programs
 (\code{bin/Datum}, \code{bin/DatumGui}, \code{RunDatum.py}, \ldots), the environment variables (\code{DATUM\_\ldots}) and
 the data files (\code{.datum}) were renamed; the files written by CAP (\code{.cap} data files, workflows naming the
-classes \code{CAP::\ldots}) are still read, and the former names of the programs and variables still work.
+classes \code{CAP::\ldots}) are still read, and the former names of the programs and variables still work. Datum can also be configured to enable import/export of root histograms.
 
 \paragraph{A modern object and class model.}
 Earlier versions of \Datum{} were built on ROOT~\cite{Brun:1997pa}, whose object model, dictionaries and global state
@@ -25,9 +23,9 @@ shaped the code of every analysis. \Datum{}~1.0 is written in C++17 around its o
 legacy code as possible. It defines its own objects, histograms of any number of dimensions, data points, parameterised
 functions, fits, graphics and binary file format, none of which depends on ROOT (Fig.~\ref{fig:hierarchy}). Functions
 and histograms are stored in a versioned binary format that later versions of the package can still read, and
-analyses are configured with XML files. {\color{red}ROOT is still needed to build \Datum{}~1.0: a few files of the core, of the
-helpers and of two generators use it for random numbers, system utilities and the conversion of \code{.root} files,
-and these uses are being removed.}
+analyses are configured with XML files. ROOT is no longer needed to build or run \Datum{}: it is an option, off by
+default, for the conversion of \code{.root} files and for the readers of event files that are ROOT trees
+(Section~\ref{sec:external}).
 
 \paragraph{Tools to simulate common observables.}
 \Datum{}~1.0 features a modular design enabling the  computation of a wide range of observables selected by users at run-time.  Many of the observables  featured  require a single pass through  events of a model or of data. Those are known within the context of \Datum{} as basic observables. There are also several observables that either require a second pass through the data or that can be combined  based on basic observables. Those are referred to as derived observables. In general, all observables whether integral or differential are internally represented in the form of histograms.  Observables featured in \Datum{} include 
@@ -35,13 +33,14 @@ and these uses are being removed.}
   \item single-particle spectra, as functions of transverse momentum $\pT$, rapidity $y$, or pseudorapidity $\eta$,
     and azimuth $\varphi$;
   \item differential and integral pair spectra, as well as  pair cumulants $C_2$ and normalised cumulants $R_2$ obtained  as
-    functions of the kinematics of the two particles, e.g., $(p_{\rm T,1}, p_{\rm T,1})$, $(y_1,y_2)$  or of their differences $(\Delta\eta,\Delta\varphi)$ and     $(\Delta y,\Delta\varphi)$~\cite{Pruneau:2002yf,Pruneau:2017book};
-  \item transverse-momentum correlators, $\avg{\Delta\pT\Delta\pT}$, and its normalised version $P_2=\avg{\Delta\pT\Delta\pT}/\avg{p_{\rm T}^2}$, as well as the  correlator $G_2$~\cite{Sharma:2008qr,Gavin:2006xd};
-  \item balance functions of charge and of other conserved quantities~\cite{Bass:2000az,pruneau2020};
+    functions of the kinematics of the two particles, e.g., $(p_{\rm T,1}, p_{\rm T,2})$, $(y_1,y_2)$  or of their differences $(\Delta\eta,\Delta\varphi)$ and     $(\Delta y,\Delta\varphi)$~\cite{Pruneau:2002yf,Pruneau:2017book};
+  \item transverse-momentum correlators, commonly denoted  $\avg{\Delta\pT\Delta\pT}$, and its normalised version $P_2=\avg{\Delta\pT\Delta\pT}/\avg{p_{\rm T}^2}$, as well as the  correlator $G_2$~\cite{Sharma:2008qr,Gavin:2006xd};
+  \item balance functions of charge and of other conserved quantities~\cite{Bass:2000az,Pruneau:2023zhl};
   \item global observables computed in a chosen kinematic range for particles of selected types, including the multiplicity of particles, their total energy,  their total or  net charge, strangeness and baryon number;
   \item fluctuations measured of particle production, such as $\nudyn$, and higher moments of multiplicity
     distributions~\cite{Pruneau:2002yf};
-  \item event-shape observables such as anisotropic flow coefficients, spherocity and flatenivity.
+  \item event-shape observables such as anisotropic flow coefficients and spherocity.
+  \item jet cross section, intra-jet observables such as ``Z'' distributions, intra-jet net charge fluctuations, jet-jet correlations, as well as a host of jet grooming observables.
 \end{itemize}
 
 Analyses may be run on events from several generators including  a simple generator of particles with uniform azimuth and
@@ -57,12 +56,14 @@ $\pT$, rapidity and azimuth, and efficiencies that depend on the kinematics of s
 applied to study the corrections they require. Comparing an analysis of generated particles with the same analysis
 of smeared and filtered particles shows the effect of the detector on each observable.
 
-Analyses are run as workflows of tasks described in XML files, built and launched with two Python front ends graphical user interfaces,
+Analyses are run as workflows of tasks described in XML files, built and launched with two graphical front ends written in Python,
 \code{BuildDatum.py} and \code{RunDatum.py}. Each analysis runs in up to three phases: event processing fills the base
 histograms event by event; a later job computes the derived histograms (densities, cumulants, correlators) with the same filters
-and settings; a third computes the balance functions. Results can be examined, combined and fitted in a graphical
+and settings; a third step computes the balance functions or other 3rd stage observables of interest. Results can be examined, combined and fitted in a graphical
 interface, DatumGui, which can show several windows, canvases and graphs side by side with a browser of the data, and
-fits functions of one or two variables, simple or composite, over chosen possibly dis-joined ranges and regions.
+fits functions of one or two variables, simple or composite, over chosen, possibly disjoint, ranges and
+regions. Measurements and predictions are exchanged with the HEPData repository~\cite{Maguire:2017ypu}, whose tables
+\Datum{} reads and writes.
 
 The paper is organised as follows. Section~\ref{sec:overview} gives an overview of the project: its folders, its
 external dependencies, and how it is built and run. Sections~\ref{sec:base} and~\ref{sec:math} describe the core

@@ -5,8 +5,8 @@
 DatumGui is the graphical interface of \Datum{}: it opens the files written by the jobs, draws their histograms, data
 points and functions, fits them, and makes figures and documents of them; it also reads tables of numbers, and plots
 and analyses them (Section~\ref{sec:guitables}). It is built on Dear ImGui~\cite{DearImGui}
-with its GLFW and OpenGL back ends, and uses no ROOT class; it reads ROOT files only when \Datum{} is built with
-ROOT-file support, to import their histograms.
+with its GLFW and OpenGL back ends, and uses no ROOT class; it imports the histograms of ROOT files, and exports to
+them, only when \Datum{} is built with ROOT (Section~\ref{sec:external}).
 
 What DatumGui shows is described by a \emph{plot file}: an XML file listing the input files, the windows of canvases,
 the canvases of graphs, and the histograms and functions of each graph, with their styles
@@ -123,9 +123,19 @@ uncertainty, $(h_1 - h_2)/\sqrt{\sigma_1^2+\sigma_2^2}$, the histograms being ta
 distributed as $\mathcal{N}(0,1)$ for compatible histograms (bins without uncertainty are left empty). They come with
 the statistical tests of Section~\ref{sec:mathother}: the $\chi^2$ test of their
 compatibility (of the counts, of the values, or of the shapes) and, in one dimension, the Kolmogorov--Smirnov test.
-A two-dimensional histogram is projected onto either axis, with its fits. A histogram is rebinned from the context menu of its graph (\emph{Rebin}), by a factor along
+A histogram is rebinned from the context menu of its graph (\emph{Rebin}), by a factor along
 every axis or along one axis, the original binning being one choice of the menu; the rebinning is recorded in the plot
 file (attribute \code{rebin} of the histogram) and made again from the original histogram when the file is drawn.
+
+\paragraph{Projections and extracts.}
+A map is projected onto either axis from the context menu of its graph (\emph{Project}), over the whole range of the
+other axis or over a slice chosen with the mouse. The projection is shown in a canvas below that of the map, and two
+lines on the map mark the slice summed. When a line is dragged, the projection is computed again as the mouse rests,
+and the lines snap to the edges of the bins summed, so that a structure is followed through the map; the title of the
+projection gives its range. \emph{Projections} (in the same menu, or in the Fits pane) shows a fitted map
+projected onto both axes together with its fits. \emph{Extract} works in the same way and keeps
+a part of the histograms of a graph: the segment between two vertical lines for histograms of one variable, or the
+region between two vertical and two horizontal lines for maps. Projections and extracts are saved in a folder on request.
 
 % ---------------------------------------------------------------------------------------------------------------
 \subsection{Plot files}
@@ -166,7 +176,19 @@ histogram it is placed after it, on a canvas it gets a new graph, on a window a 
 file if needed. The rows are dragged to move elements, and each row has the pull-downs of its element: the grid of a
 window or of a canvas, picked with the mouse; the background of a canvas; the logarithmic axes and the colour and
 marker palettes of a graph; the colour and marker of a histogram, the colour and line of a function. The inspector,
-below the tree, holds all the settings of the selected element, the editors of the canvases included, and its XML.
+below the tree, holds all the settings of the selected element, the editors of the canvases included, and its XML
+(Fig.~\ref{fig:plottree}).
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{DatumGuiPlotTree}
+  \caption{DatumGui with an untitled plot file. Left: the file browser, with the histograms of a jet study of Pythia.
+  Centre: the plot tree, with the input and the outputs of the plot file, a window, a canvas, its graph and the histogram
+  it shows, and, below, the inspector of the canvas selected (name, title, file, size, background, and its XML). Right:
+  the canvas, the $p_T$ distribution of the jets in logarithmic scale, and the values of its histogram with their
+  statistical uncertainties.}
+  \label{fig:plottree}
+\end{figure*}
 
 \paragraph{Canvases and file in step.}
 The canvases and the plot file are kept in step both ways. A change made in the tree draws the canvases again; a
@@ -308,6 +330,19 @@ or as data points made of its columns by their roles, one set per Y column, so t
 kept, plotted and fitted with the other results; conversely, the data points and histograms of the browser are shown
 in a table pane, or written as a table file, from their context menu. The Stat menu is active when a table pane is shown and is the pane
 used last.
+
+% ---------------------------------------------------------------------------------------------------------------
+\subsection{HEPData tables}
+\label{sec:guihepdata}
+
+File $>$ Import and File $>$ Export read and write HEPData submissions (Section~\ref{sec:hepdata}), when \Datum{} is
+built with yaml-cpp, the default. The import window takes a submission, a folder of submissions, an archive or a single
+data file, and makes a new data file in the browser holding the objects of its tables. The export window lists the
+histograms, data points, fits and functions of one variable of the files open in the browsers; those checked are
+written as tables, each with its description, keywords, qualifiers and headers, and the publication and the
+collaboration are entered once for the submission. Both windows show a preview of what will be done before anything is
+read into the session or written: the tables and the objects made of them, the warnings, and the errors. The
+systematic uncertainties of a \code{HistogramSyst} are not yet drawn apart from its statistical uncertainties.
 
 % ---------------------------------------------------------------------------------------------------------------
 \subsection{Detector maps}
