@@ -297,7 +297,7 @@ def fastjet_installed():
 
 def fix_autotools_times(source):
     """Give the autotools files of a source tree (and of its sub-packages, e.g. SISCone) the order of times make
-    expects: configure.ac and m4/* < aclocal.m4 < configure < Makefile.in, *.h.in. A git checkout gives them arbitrary
+    expects: configure.ac, Makefile.am and m4/* < aclocal.m4 < configure < Makefile.in, *.h.in. A git checkout gives them arbitrary
     times, and make then reruns aclocal/automake, which are usually not installed ("aclocal-1.16 is missing")."""
     base = time.time() - 600
     fixed = []
@@ -312,6 +312,10 @@ def fix_autotools_times(source):
         touch(os.path.join(directory, "acinclude.m4"), 0)
         for m4 in glob.glob(os.path.join(directory, "m4", "*")):
             touch(m4, 0)
+        for sub, subdirs, subfiles in os.walk(directory):
+            for name in subfiles:
+                if name.endswith(".am"):
+                    touch(os.path.join(sub, name), 0)
         touch(os.path.join(directory, "aclocal.m4"), 10)
         touch(os.path.join(directory, "configure"), 20)
         for sub, subdirs, subfiles in os.walk(directory):
