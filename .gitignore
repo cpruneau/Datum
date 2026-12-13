@@ -95,6 +95,10 @@ fastjet-*/**/stamp-h[0-9]*
 fastjet-*/**/*.lo
 fastjet-*/**/*.la
 fastjet-*/fastjet-config
+fastjet-*/include/fastjet/config_auto.h
+fastjet-*/**/config_raw.h
+fastjet-*/plugins/SISCone/siscone/siscone/config.h
+fastjet-*/**/_configs.sed
 /fastjet-*/example/01-basic
 /fastjet-*/example/02-jetdef
 /fastjet-*/example/03-plugin
