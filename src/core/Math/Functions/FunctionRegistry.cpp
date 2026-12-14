@@ -29,6 +29,8 @@
 #include "Normal.hpp"
 #include "LogNormal.hpp"
 #include "Exponential.hpp"
+#include "PowerLaw.hpp"
+#include "Tsallis.hpp"
 #include "OrthogonalSeries.hpp"
 #include "BesselFunction.hpp"
 #include "Normal2D.hpp"
@@ -87,6 +89,8 @@ namespace Datum
       add<Normal>("Normal");
       add<LogNormal>("LogNormal");
       add<Exponential>("Exponential");
+      add<PowerLaw>("PowerLaw");
+      add<Tsallis>("Tsallis");
       addSeries<LegendreSeries>("LegendreSeries", OrthogonalSeries::kLegendre);
       addSeries<ChebyshevSeries>("ChebyshevSeries", OrthogonalSeries::kChebyshev);
       addSeries<HermiteSeries>("HermiteSeries", OrthogonalSeries::kHermite);

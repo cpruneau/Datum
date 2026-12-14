@@ -63,6 +63,7 @@ Functions/BezierCurve.cpp
 Functions/BesselFunction.cpp
 Functions/BesselFunctions.cpp
 Functions/CompositeFunction.cpp
+Functions/CrossEntropy.cpp
 Functions/Constant.cpp
 Functions/ContinuousDistributions.cpp
 Functions/Cubic.cpp
@@ -71,9 +72,11 @@ Functions/Exponential.cpp
 Functions/FourierDecomposition.cpp
 Functions/Function.cpp
 Functions/FunctionRegistry.cpp
+Functions/GaussianKernel.cpp
 Functions/Laguerre.cpp
 Functions/Legendre.cpp
 Functions/Linear.cpp
+Functions/Logistic.cpp
 Functions/MultivariateDistributions.cpp
 Functions/LogNormal.cpp
 Functions/Normal.cpp
@@ -83,13 +86,17 @@ Functions/ParameterizedComposite.cpp
 Functions/Parabolic.cpp
 Functions/Parameter.cpp
 Functions/ParameterizedFunction.cpp
+Functions/Penalty.cpp
 Functions/Polynomial.cpp
 Functions/Polynomial2D.cpp
+Functions/PowerLaw.cpp
 Functions/Quartic.cpp
+Functions/RadialBasisFunction.cpp
 Functions/ScalarField.cpp
 Functions/SignalFunctions.cpp
 Functions/SpecialFunctions.cpp
 Functions/SphericalHarmonics.cpp
+Functions/Tsallis.cpp
 Functions/XmlScalarField.cpp
 # Data
 Data/DataPoint.cpp
@@ -203,6 +210,12 @@ add_test(NAME FourierDecomposition COMMAND TestFourierDecomposition)
 add_executable(TestDistributionFunctions Functions/tests/TestDistributionFunctions.cpp)
 target_link_libraries(TestDistributionFunctions Math Base)
 add_test(NAME DistributionFunctions COMMAND TestDistributionFunctions)
+add_executable(TestElementaryFunctions Functions/tests/TestElementaryFunctions.cpp)
+target_link_libraries(TestElementaryFunctions Math Base)
+add_test(NAME ElementaryFunctions COMMAND TestElementaryFunctions)
+add_executable(TestLearningFunctions Functions/tests/TestLearningFunctions.cpp)
+target_link_libraries(TestLearningFunctions Math Base)
+add_test(NAME LearningFunctions COMMAND TestLearningFunctions)
 add_executable(TestCalculateFourierDecomposition Fitting/tests/TestCalculateFourierDecomposition.cpp)
 target_link_libraries(TestCalculateFourierDecomposition Math Base)
 add_test(NAME CalculateFourierDecomposition COMMAND TestCalculateFourierDecomposition)

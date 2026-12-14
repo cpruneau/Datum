@@ -25,6 +25,8 @@
 #include "Normal.hpp"
 #include "LogNormal.hpp"
 #include "Exponential.hpp"
+#include "PowerLaw.hpp"
+#include "Tsallis.hpp"
 #include "OrthogonalSeries.hpp"
 #include "Normal2D.hpp"
 #include "Polynomial2D.hpp"
@@ -647,6 +649,66 @@ namespace Datum
     std::vector<double> c = polynomialFit(u, v, weight, 1);
     if (c.empty()) return false;
     setEstimates(function, { std::exp(c[0]), c[1] });
+    return true;
+    }
+  if (dynamic_cast<PowerLaw*>(&function))
+    {
+    // a straight line fitted to ln y against ln x (the points with x > 0 and y > 0)
+    std::vector<double> u, v, weight;
+    for (std::size_t i=0; i<x.size(); i++)
+      if (x[i] > 0 && y[i] > 0) { u.push_back(std::log(x[i])); v.push_back(std::log(y[i])); weight.push_back(y[i]*y[i]*w[i]); }
+    std::vector<double> c = polynomialFit(u, v, weight, 1);
+    if (c.empty()) return false;
+    setEstimates(function, { std::exp(c[0]), c[1] });
+    return true;
+    }
+  if (dynamic_cast<Tsallis*>(&function))
+    {
+    // ln y = ln A - n ln(1 + x/(n T)): for each (T, n) of a grid, ln A by weighted least squares, and the pair of the
+    // smallest residual; T around the inverse slope of ln y at low x, n from 1.1 (a power law) to 1000 (an exponential)
+    std::vector<double> u, v, weight;
+    for (std::size_t i=0; i<x.size(); i++)
+      if (y[i] > 0) { u.push_back(x[i]); v.push_back(std::log(y[i])); weight.push_back(y[i]*y[i]*w[i]); }
+    if (u.size() < 3) return false;
+    double xMin = *std::min_element(u.begin(), u.end()), xMax = *std::max_element(u.begin(), u.end());
+    if (!(xMax > xMin)) return false;
+    std::vector<double> lowU, lowV, lowW;          // the lower third of the range: nearly exponential
+    for (std::size_t i=0; i<u.size(); i++)
+      if (u[i] <= xMin + (xMax - xMin)/3.0) { lowU.push_back(u[i]); lowV.push_back(v[i]); lowW.push_back(weight[i]); }
+    std::vector<double> c = lowU.size() >= 2 ? polynomialFit(lowU, lowV, lowW, 1) : std::vector<double>();
+    double t0 = (!c.empty() && c[1] < 0) ? -1.0/c[1] : (xMax - xMin)/5.0;
+    double best = INFINITY, bestA = 0, bestT = t0, bestN = 10;
+    // one pass: T from tCenter/tRange to tCenter*tRange and n from nLow to nHigh, both on geometric grids
+    auto scan = [&](double tCenter, double tRange, double nLow, double nHigh)
+      {
+      for (int it=0; it<=60; it++)
+        {
+        double t = tCenter*std::pow(tRange, -1.0 + 2.0*it/60.0);
+        for (int in=0; in<=60; in++)
+          {
+          double n = nLow*std::pow(nHigh/nLow, in/60.0);
+          if (!(1.0 + xMin/(n*t) > 0)) continue;
+          double sw = 0, swr = 0;
+          std::vector<double> shape(u.size());
+          for (std::size_t i=0; i<u.size(); i++)
+            {
+            shape[i] = -n*std::log1p(u[i]/(n*t));
+            sw += weight[i]; swr += weight[i]*(v[i] - shape[i]);
+            }
+          double lnA = swr/sw, residual = 0;
+          for (std::size_t i=0; i<u.size(); i++) { double d = v[i] - lnA - shape[i]; residual += weight[i]*d*d; }
+          if (residual < best) { best = residual; bestA = std::exp(lnA); bestT = t; bestN = n; }
+          }
+        }
+      };
+    scan(t0, std::pow(10.0, 1.5), 1.1, 1000.0);                                   // coarse: 3 decades of T and of n
+    for (double zoom : { 2.0, 1.3, 1.08 })                                         // finer and finer, around the best point
+      {
+      double t = bestT, n = bestN;
+      scan(t, std::sqrt(zoom), std::max(1.01, n/zoom), n*zoom);
+      }
+    if (!std::isfinite(best)) return false;
+    setEstimates(function, { bestA, bestT, bestN });
     return true;
     }
   return false;

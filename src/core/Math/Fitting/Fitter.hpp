@@ -152,7 +152,8 @@ namespace Datum
   //!
   //! @brief Starting values of the parameters of a function of Datum from data of rank 1 (the points with
   //! low <= x <= high): for Normal, the largest value, and the mean and standard deviation of x weighted by the
-  //! values; for LogNormal, the same in ln x (and the area); for Exponential, a straight line fitted to ln y; for the
+  //! values; for LogNormal, the same in ln x (and the area); for Exponential, a straight line fitted to ln y; for PowerLaw,
+  //! a straight line fitted to ln y against ln x; for Tsallis, the best (T, n) of a grid fitted to ln y; for the
   //! polynomials (Constant to Quartic, Polynomial), a least-squares polynomial; for a series of orthogonal polynomials
   //! (OrthogonalSeries), its mapping set for the range (adaptToRange()) and its least-squares coefficients. Fixed
   //! parameters keep their values.

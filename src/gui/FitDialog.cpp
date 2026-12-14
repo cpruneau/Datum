@@ -106,6 +106,8 @@ namespace Datum
     { "Cubic", "c0 + ... + c3 x^3" }, { "Quartic", "c0 + ... + c4 x^4" }, { "Polynomial", "c0 + c1 x + ... + cN x^N" },
     { "Normal", "A exp(-(x - mean)^2 / (2 width^2))" }, { "LogNormal", "log-normal density of area A (mean and width of ln x)" },
     { "Exponential", "A exp(b x)" },
+    { "PowerLaw", "A x^b (b < 0 for a falling spectrum)" },
+    { "Tsallis", "A [1 + x/(n T)]^-n, Tsallis (q = 1 + 1/n); A exp(-x/T) for large n" },
     { "LegendreSeries", "c0 P0(t) + ... + cN PN(t), Legendre; x in [low, high] mapped onto t in [-1, 1]" },
     { "ChebyshevSeries", "c0 T0(t) + ... + cN TN(t), Chebyshev; x in [low, high] mapped onto t in [-1, 1]" },
     { "HermiteSeries", "c0 H0(t) + ... + cN HN(t), Hermite; t = (x - x0)/scale" },
@@ -854,7 +856,7 @@ namespace Datum
   ImGui::SeparatorText("Parameters");
   renderParameters();
   if (ImGui::Button("Estimate")) estimate(*graph);
-  ImGui::SetItemTooltip("Starting values from the data in the range (Normal, LogNormal, Exponential, polynomials, series, Fourier decompositions, Normal2D, Polynomial2D)");
+  ImGui::SetItemTooltip("Starting values from the data in the range (Normal, LogNormal, Exponential, PowerLaw, Tsallis, polynomials, series, Fourier decompositions, Normal2D, Polynomial2D)");
 
   // label and actions
   ImGui::SeparatorText("Result");

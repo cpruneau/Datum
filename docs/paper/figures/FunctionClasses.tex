@@ -48,24 +48,28 @@
   \draw[bus] (PF.north) -- (PF.north |- 0,-1.75) -- (CompositeFunction.north |- 0,-1.75) -- (CompositeFunction.north);
   \draw[bus] (Special.north) -- (Special.north |- 0,-1.75);
   \draw[bus] (ScalarField.north) -- (ScalarField.north |- 0,-1.75);
+  \node[fam=group] (Learning) at (10.4,-4.0)
+    {\textit{machine learning, without parameters}\nodepart{two}Logistic (Sigmoid)\\RadialBasisFunction\\GaussianKernel\\
+     CrossEntropy (LogLoss)\\L1Penalty, L2Penalty};
+  \draw[bus] (Learning.west) -| (7.55,-1.75);
   \node[fam=group] (Tools) at (15.85,-3.4)
     {\textit{Interpolation, Derivative}\nodepart{two}PiecewisePolynomial\\\quad$\triangleright$ CubicSpline\\Interpolation\\Derivative};
   \draw[bus] (Tools.east) -| (17.75,-1.75) -- (CompositeFunction.north |- 0,-1.75);
 
   % ---------------------------------------------------------------- derived from ParameterizedFunction (1)
-  \def\busA{-4.75}
-  \node[fam=concrete] (Polynomial) at (0.85,-5.05)
+  \def\busA{-6.45}
+  \node[fam=concrete] (Polynomial) at (0.85,-6.75)
     {\textbf{Polynomial}\nodepart{two}Constant\\Linear\\Parabolic\\Cubic\\Quartic};
-  \node[fam=group] (Simple) at (3.35,-5.05)
-    {\textit{with parameters}\nodepart{two}Exponential\\Normal, LogNormal\\Normal2D, Polynomial2D\\BezierCurve\\FourierHarmonic};
-  \node[fam=abstract] (Series) at (6.85,-5.05)
+  \node[fam=group] (Simple) at (3.35,-6.75)
+    {\textit{with parameters}\nodepart{two}Exponential\\PowerLaw, Tsallis\\Normal, LogNormal\\Normal2D, Polynomial2D\\BezierCurve\\FourierHarmonic};
+  \node[fam=abstract] (Series) at (6.85,-6.75)
     {\textbf{\textit{OrthogonalSeries}}\nodepart{two}LegendreSeries\\ChebyshevSeries\\HermiteSeries\\LaguerreSeries};
-  \node[fam=abstract] (Bessel) at (9.35,-5.05)
+  \node[fam=abstract] (Bessel) at (9.35,-6.75)
     {\textbf{\textit{BesselFunction}}\nodepart{two}BesselJFunction\\BesselYFunction\\BesselIFunction\\BesselKFunction};
-  \node[fam=abstract] (Signal) at (12.5,-5.05)
+  \node[fam=abstract] (Signal) at (12.5,-6.75)
     {\textbf{\textit{SignalFunction}}\nodepart{two}Boxcar, Triangle, Sinc\\TwoSidedExponential\\OneSidedExponential\\
      DampedOscillation\\GaussianWavePacket\\HyperbolicSecant, Voigt\\HermiteFunction\\HeavisideStep, DiracComb};
-  \node[cls] (Transform) at (16.1,-5.95) {FourierTransform\\[-1pt]\tiny (Fourier) $F(k)$ of a Function};
+  \node[cls] (Transform) at (16.1,-7.65) {FourierTransform\\[-1pt]\tiny (Fourier) $F(k)$ of a Function};
   \draw[bus] (Transform.east) -| (17.75,-3.4);
   \def\trunk{5.1}
   \draw[inherit] (\trunk,\busA) -- (\trunk,-2.15 |- PF.south);
@@ -75,24 +79,24 @@
   \draw[bus] (Series.north) -- (Series.north |- 0,\busA);
 
   % ---------------------------------------------------------------- derived from ParameterizedFunction (2)
-  \def\busB{-8.35}
-  \node[cls] (Composite) at (1.55,-8.65) {ParameterizedComposite\\[-1pt]\tiny sum or product of components\\[-2pt]\tiny (ParameterizedFunction, owned)};
-  \node[fam=abstract] (Discrete) at (5.1,-8.65)
+  \def\busB{-10.05}
+  \node[cls] (Composite) at (1.55,-10.35) {ParameterizedComposite\\[-1pt]\tiny sum or product of components\\[-2pt]\tiny (ParameterizedFunction, owned)};
+  \node[fam=abstract] (Discrete) at (5.1,-10.35)
     {\textbf{\textit{DiscreteDistribution}}\nodepart{two}PoissonDistribution\\BinomialDistribution\\
      NegativeBinomialDistribution\\HypergeometricDistribution};
-  \node[fam=abstract] (Continuous) at (8.75,-8.65)
+  \node[fam=abstract] (Continuous) at (8.75,-10.35)
     {\textbf{\textit{ContinuousDistribution}}\nodepart{two}StudentDistribution\\ChiSquareDistribution\\FDistribution\\
      CauchyDistribution\\MaxwellBoltzmannDistribution\\WeibullDistribution\\GammaDistribution};
-  \node[fam=group] (Multivariate) at (12.15,-8.65)
+  \node[fam=group] (Multivariate) at (12.15,-10.35)
     {\textit{multivariate}\nodepart{two}MultinomialDistribution\\DirichletDistribution};
-  \node[cls, fill=white, dashed] (Projected) at (14.9,-8.65) {ProjectedFunction\\[-1pt]\tiny (Fitting: a view)};
+  \node[cls, fill=white, dashed] (Projected) at (14.9,-10.35) {ProjectedFunction\\[-1pt]\tiny (Fitting: a view)};
   \draw[bus] (\trunk,\busA) -- (\trunk,\busB);
   \draw[bus] (Composite.north) -- (Composite.north |- 0,\busB) -- (Projected.north |- 0,\busB) -- (Projected.north);
   \draw[bus] (Continuous.north) -- (Continuous.north |- 0,\busB);
   \draw[bus] (Multivariate.north) -- (Multivariate.north |- 0,\busB);
   \draw[bus] (Discrete.north) -- (Discrete.north |- 0,\busB);
 
-  \node[fam=concrete] (Fourier) at (1.55,-10.05) {\textbf{FourierDecomposition}\nodepart{two}FourierFlow};
+  \node[fam=concrete] (Fourier) at (1.55,-11.75) {\textbf{FourierDecomposition}\nodepart{two}FourierFlow};
   \draw[inherit] (Fourier.north) -- (Composite.south);
 
   % ---------------------------------------------------------------- classes the functions depend on
@@ -111,7 +115,7 @@
   \node[dep] (Xml) at (13.2,-3.3) {XmlScalarField};
   \draw[uses] (Xml.north) -- node[lbl, right]{reads} (ScalarField.south);
 
-  \node[dep] (CalcFourier) at (1.55,-11.15) {CalculateFourierDecomposition\\[-1pt]\tiny (Fitting)};
+  \node[dep] (CalcFourier) at (1.55,-12.85) {CalculateFourierDecomposition\\[-1pt]\tiny (Fitting)};
   \draw[uses] (CalcFourier.north) -- node[lbl, right]{makes} (Fourier.south);
 \end{tikzpicture}
 \end{document}
