@@ -85,7 +85,8 @@ namespace Datum
   for (const Histogram * h : histograms())
     {
     if (file.contains(h->name())) file.remove(h->name());
-    if (const Profile * prof = dynamic_cast<const Profile *>(h)) file.add(new Profile(*prof),h->name());
+    if (const MomentsProfile * mp = dynamic_cast<const MomentsProfile *>(h)) file.add(new MomentsProfile(*mp),h->name());
+    else if (const Profile * prof = dynamic_cast<const Profile *>(h)) file.add(new Profile(*prof),h->name());
     else                                                        file.add(new Histogram(*h),h->name());
     }
   }
@@ -139,6 +140,7 @@ namespace Datum
   {
   if (!h) throw Exception("Given histogram pointer is null",__FUNCTION__);
   // Store a profile with its own type, so that copies and files keep it a Profile.
+  if (MomentsProfile * m = dynamic_cast<MomentsProfile *>(h)) return add(m,m->name());
   if (Profile * p = dynamic_cast<Profile *>(h)) return add(p,p->name());
   return add(h,h->name());   // the folder takes ownership; it deletes h if the name is rejected
   }
@@ -260,6 +262,30 @@ namespace Datum
   for (const auto & entry : list)
     *entry.first = importHistogram(file,entry.second);
   return true;
+  }
+
+  HistogramFolder::MomentsProfile * HistogramFolder::createMomentsProfile(const String & name,
+                                                                        unsigned int n_x, double min_x, double max_x,
+                                                                        const String & title_x, const String & title_y)
+  {
+  MATH::Partition partition;
+  addAxis(partition,this->name(),name,n_x,min_x,max_x,title_x);
+  MomentsProfile * p = new MomentsProfile(partition);
+  p->setName(name);
+  p->setTitle(title_y);
+  append(p);
+  return p;
+  }
+
+  HistogramFolder::MomentsProfile * HistogramFolder::importMomentsProfileIfAny(const Folder & file, const String & name)
+  {
+  const MomentsProfile * source = file.get<MomentsProfile>(name);
+  if (!source) return nullptr;
+  std::unique_ptr<MomentsProfile> copy(new MomentsProfile(*source));
+  if (contains(name)) remove(name);
+  MomentsProfile * p = copy.get();
+  append(copy.release());
+  return p;
   }
 
   HistogramFolder::Profile * HistogramFolder::importProfile(const Folder & file, const String & name)

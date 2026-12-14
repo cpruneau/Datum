@@ -121,11 +121,12 @@ and likewise for $(\Delta y,\Delta\varphi)$. $R_2$ is thereby averaged over the 
 $\bar\eta=(\eta_1+\eta_2)/2$ of the pairs, and corrected for the acceptance, since the pair density and the product of
 the single densities are reduced the same way. $D_2(\Delta y,\Delta\varphi)$ is $A_2$ divided, in each $\Delta y$ bin,
 by the fraction $\Omega(\Delta y)$ of the acceptance in $\bar y$ available at that $\Delta y$ (for a uniform acceptance
-$|y|<Y$, $\Omega = 1-|\Delta y|/2Y$), that is, $A_2$ averaged over $\bar y$. The $\Delta\varphi$ axis covers
+$|y|<Y$, $\Omega = 1-|\Delta y|/2Y$), that is, $A_2$ averaged over $\bar y$; $D_2(\Delta\eta,\Delta\varphi)$ is
+obtained in the same way. The width of the acceptance is that of the rapidity (pseudorapidity) axis of the
+single-particle histograms, which is to match the range of the particle filters. The $\Delta\varphi$ axis covers
 $[0,2\pi)$; the versions \code{\_shft} of the histograms are shifted to $[-\pi/2,3\pi/2)$, where the near side
 ($\Delta\varphi\approx 0$) and the away side ($\Delta\varphi\approx\pi$) appear whole. Table~\ref{tab:pairs} lists the
 histograms.
-\todo{\code{C2O\_DetaDphi} ($D_2$ vs $\Delta\eta$) is created but not computed today; only $D_2(\Delta y,\Delta\varphi)$ is.}
 
 \begin{table*}[t]
   \centering
@@ -187,11 +188,34 @@ $\pT$-weighted single densities,
 \end{equation}
 with $S_p$ the single-particle densities weighted by $\pT$ (\code{spt\_phiEta}, \code{spt\_phiY}).
 
-The task \code{PtPtAnalyzer} is meant for the event-wise version of these correlators: the moments
-$Q_n=\sum_i p_{\mathrm{T},i}^n$ of the accepted particles of each event and the factorial moments of their multiplicity,
-accumulated as profiles versus an event variable, from which the cumulants of $\pT$ of orders 2 to 4 are derived.
-\todo{\code{PtPtAnalyzer} applies the filters but does not fill its histograms yet: describe it once it does, or leave
-it out of this version.}
+\paragraph{Event-by-event correlators.}
+The task \code{PtPtAnalyzer} measures the correlators of the transverse momenta of $n = 1$ to 4 distinct particles of
+the same events, as functions of an event variable. For an event of $M$ accepted particles of weights $w_i$ (1, or the
+inverse of their efficiency) and transverse momenta $p_i$, the sums over distinct tuples are obtained without nested
+loops by inclusion--exclusion on the power sums $W_a = \sum_i w_i^a$ and $Q_k = \sum_i w_i^k (p_i-\mu)^k$, as in the
+$Q$-cumulant method of flow analyses~\cite{Bilandzic:2010jr,Bilandzic:2013kga}: the weighted numbers of distinct
+$n$-tuples are
+\begin{align}
+  D_1 &= W_1, \qquad D_2 = W_1^2 - W_2, \qquad D_3 = W_1^3 - 3W_1W_2 + 2W_3, \nonumber\\
+  D_4 &= W_1^4 - 6W_1^2W_2 + 3W_2^2 + 8W_1W_3 - 6W_4,
+\end{align}
+and the sums of the products of the deviations over them, $N_n$, the same polynomials of the $Q_k$. With each $n$-tuple
+of the ensemble weighted equally, the correlators are
+\begin{equation}
+  \avg{\avg{\Delta p_{\mathrm{T},1}\cdots\Delta p_{\mathrm{T},n}}} = \frac{\sum_{\mathrm{ev}} N_n}{\sum_{\mathrm{ev}} D_n},
+\end{equation}
+$\mu = \avg{\avg{\pT}}$, and the cumulants are $\kappa_2 = C_2$, $\kappa_3 = C_3$ and $\kappa_4 = C_4 - 3C_2^2$, with
+$C_n$ the correlator of order $n$; an event with fewer than $n$ particles does not count at order $n$. Since $\mu$ is
+known only after all the events, each event is accumulated with the deviations from a fixed reference $r$
+(\code{PtReference}, best close to $\mu$), through the sums $\sum_i w_i^a (p_i-r)^b$, $0\le b\le a\le4$: $N_n$ is then
+a polynomial of degree $n$ in $\delta = \mu - r$, whose coefficients are averaged in profiles of the event variable,
+together with the $D_n$. The derived calculator computes $\delta$, the correlators and the cumulants, and the ratios
+$\sqrt{C_2}/\avg{\avg{\pT}}$, $C_3/C_2^{3/2}$, $C_3\avg{\avg{\pT}}/C_2^2$ and $\kappa_4/C_2^2$. The profiles of different
+jobs, sub-samples or bins of $\hat{p}_T$ merge exactly, and the reference, kept in a profile, must be the same for all.
+The task also accumulates the factorial moments of the multiplicity, $\avg{M(M-1)\cdots(M-k+1)}$ for $k\le4$, and their
+factorial cumulants $F_1$ to $F_4$ and $R_2$ to $R_4$. The test of the module compares the event sums and the
+correlators with explicit loops over the distinct tuples, and recovers vanishing correlators for independent momenta
+and the cumulants of an offset common to the particles of an event.
 
 % ---------------------------------------------------------------------------------------------------------------
 \subsection{Balance functions}
@@ -275,8 +299,10 @@ computed per trigger particle, from Eq.~(\ref{eq:BFdef}) integrated over the var
   B^{\alpha\bar\beta}(q) = \frac{\rho_2^{\alpha\bar\beta}(q)}{\avg{N_\alpha}} - \frac{\rho_2^{\bar\alpha\bar\beta}(q)}{\avg{N_{\bar\alpha}}},
 \end{equation}
 with $q = Q_{\mathrm{inv}}$, $(q_{\mathrm{side}},q_{\mathrm{out}},q_{\mathrm{long}})$ or one of its components.
-Table~\ref{tab:pair3d} lists the histograms.
-\todo{reference for balance functions in relative momentum.}
+Balance functions in $Q_{\mathrm{inv}}$ were proposed in Ref.~\cite{Pratt:2003gh}: they are less affected by radial
+flow than those in rapidity, and the decays of resonances appear in them as narrow peaks; they were measured by STAR for
+identified pions and kaons~\cite{Aggarwal:2010ya}, and their formulation in terms of the relative momentum in the
+centre-of-mass frame of the pair is discussed in Ref.~\cite{Pruneau:2023zhl}. Table~\ref{tab:pair3d} lists the histograms.
 
 \begin{table*}[t]
   \centering
@@ -328,8 +354,26 @@ and the dynamical fluctuations of the relative multiplicities~\cite{Pruneau:2002
 \begin{equation}
   \nudyn = R_2^{11} + R_2^{22} - 2R_2^{12},
 \end{equation}
-which vanishes for independently produced particles. The task has a folder per event filter and ordered pair of
-particle filters $(i,j)$; the folders with $j<i$ are filled. Table~\ref{tab:nudyn} lists the histograms.
+which vanishes for independently produced particles.
+
+The higher moments are accumulated, for $N_1$, $N_2$ and the net multiplicity $\Delta N = N_1 - N_2$, in profiles of
+moments (\code{MomentsProfile}): each bin of $m$ holds the number of events, the mean and the sums of the powers 2 to 4
+of the deviations from the mean, updated event by event as in Welford's algorithm (Section~\ref{sec:math}). They keep
+their precision when the multiplicities are large, where the cumulants of order 3 and 4, small differences of large
+moments, lose much of theirs when computed from sums of powers of $N$. The derived calculator computes from them the cumulants $K_1$ to $K_4$
+as k-statistics, unbiased estimators for a finite number of events $n$,
+\begin{align}
+  K_2 &= \frac{n}{n-1}\,\mu_2, \qquad K_3 = \frac{n^2}{(n-1)(n-2)}\,\mu_3, \\
+  K_4 &= \frac{n^2\left[(n+1)\mu_4 - 3(n-1)\mu_2^2\right]}{(n-1)(n-2)(n-3)},
+\end{align}
+with $\mu_k$ the central moments of the events of the bin, and the ratios $K_2/K_1$, $K_3/K_2 = S\sigma$ and
+$K_4/K_2 = \kappa\sigma^2$, independent of the volume of the system for independent sources. For Poisson multiplicities
+all the cumulants equal the mean, and for the difference of two independent Poisson multiplicities (a Skellam
+distribution) the odd cumulants are $\avg{N_1}-\avg{N_2}$ and the even ones $\avg{N_1}+\avg{N_2}$: the baselines of
+net-charge and net-baryon fluctuations. The moments of two sub-samples, or of two bins of $\hat{p}_T$, merge exactly
+(Section~\ref{sec:subsample}), and the statistical uncertainties of the cumulants are those of the sub-samples.
+The task has a folder per event filter and ordered pair of particle filters $(i,j)$; the folders with $j<i$ are
+filled. Table~\ref{tab:nudyn} lists the histograms.
 
 \begin{table*}[t]
   \centering
@@ -344,16 +388,17 @@ particle filters $(i,j)$; the folders with $j<i$ are filled. Table~\ref{tab:nudy
     \code{mult}                  & distribution of $m$ \\
     \code{f1\_1}, \code{f1\_2}     & $f_1^1$, $f_1^2$ (profiles) \\
     \code{f2\_11}, \code{f2\_12}, \code{f2\_22} & $f_2^{11}$, $f_2^{12}$, $f_2^{22}$ (profiles) \\
+    \code{moments\_}$q$          & moments of $q$ = \code{1} ($N_1$), \code{2} ($N_2$), \code{net} ($N_1-N_2$) \\
     \midrule
     \multicolumn{2}{@{}l}{\emph{Derived}} \\
     \code{F2\_11}, \code{F2\_12}, \code{F2\_22} & $F_2^{ij}$ \\
     \code{R2\_11}, \code{R2\_12}, \code{R2\_22} & $R_2^{ij}$ \\
     \code{Nu\_dyn}               & $\nudyn$ \\
+    \code{K1\_}$q$ to \code{K4\_}$q$ & cumulants $K_1$ to $K_4$ of $q$ \\
+    \code{K2K1\_}$q$, \code{K3K2\_}$q$, \code{K4K2\_}$q$ & $K_2/K_1$, $K_3/K_2$, $K_4/K_2$ of $q$ \\
     \bottomrule
   \end{tabular}
 \end{table*}
-\todo{the code computes moments up to second order; higher moments (orders 3 and 4) are announced in the documentation
-of the class but not implemented.}
 
 % ---------------------------------------------------------------------------------------------------------------
 \subsection{Anisotropic flow}
@@ -500,16 +545,15 @@ in each folder:
   \item per event: the number of jets accepted, the scalar sum of their $p_T$ (events without a jet included), and the
   number of cones of the underlying event;
   \item per jet: $p_T$, $\eta$, $\varphi$, the mass, the numbers of constituents in total and by charge sign
-  ($N$, $N_+$, $N_-$, $N_0$), the net charge, and the jet charge $Q_\kappa = \sum_i q_i\,(p_{T,i}/p_{T,{\rm jet}})^\kappa$;
-  \item the moments of the multiplicities within the jets, as averages per jet versus the jet $p_T$ and versus the number
-  of constituents $N$: the first moments $\avg{N_+}$, $\avg{N_-}$, $\avg{N_0}$ and the second factorial moments
-  $\avg{N_+(N_+-1)}$, $\avg{N_-(N_--1)}$, $\avg{N_0(N_0-1)}$, the mixed moment $\avg{N_+N_-}$; for the net charge $Q$, $\avg{Q}$ and
-  $\avg{Q(Q-1)}$; for the jet charge, $\avg{Q_\kappa}$ and $\avg{Q_\kappa^2}$; and versus $p_T$ only, $\avg{N}$,
-  $\avg{N(N-1)}$ and the average mass;
-  \item the underlying event, in cones of the radius of the jets: the multiplicities $\avg{N}$, $\avg{N_+}$,
-  $\avg{N_-}$, $\avg{N_0}$, the second factorial moments $\avg{N(N-1)}$, $\avg{N_+(N_+-1)}$, $\avg{N_-(N_--1)}$
-  and $\avg{N_+N_-}$,
-  averaged over the cones of the event of each jet, versus the $p_T$ and the $N$ of the jet;
+  ($N$, $N_+$, $N_-$, $N_0$), the net charge $Q = N_+ - N_-$, and the jet charge
+  $Q_\kappa = \sum_i q_i\,(p_{T,i}/p_{T,{\rm jet}})^\kappa$, the only one of these quantities weighted by the momenta;
+  \item the moments of the multiplicities, as averages per jet versus the jet $p_T$ and versus the number of
+  constituents $N$, the same within the jets and in the cones of the underlying event: the first moments $\avg{N}$,
+  $\avg{N_+}$, $\avg{N_-}$, $\avg{N_0}$; the second factorial moments $\avg{N(N-1)}$, $\avg{N_+(N_+-1)}$,
+  $\avg{N_-(N_--1)}$, $\avg{N_0(N_0-1)}$; the cross moments $\avg{N_+N_-}$, $\avg{N_+N_0}$, $\avg{N_-N_0}$; and the
+  first and second moments of the net charge, $\avg{Q}$ and $\avg{Q^2}$; within the jets only, $\avg{Q_\kappa}$,
+  $\avg{Q_\kappa^2}$ and the average mass. In the cones, they are averaged over the cones of the event of each jet,
+  versus the $p_T$ and the $N$ of the jet;
   \item per constituent, in total and by charge sign: the momentum fraction $z = p_{T,i}/p_{T,{\rm jet}}$, the
   momentum $j_T$ perpendicular to the jet axis, the angle $\theta$ to the axis, the distance $r$ to the axis in rapidity
   and azimuth, and the transverse momentum profile $\rho(r)$.
@@ -524,6 +568,17 @@ $|\eta| < \eta_{\max} - R$ ($\eta_{\max}$ = \code{UE:ETA\_MAX}, to be set to the
 not overlap any jet (its axis at least $2R$ from that of every jet). Its multiplicities fill the profiles versus the
 variables of each jet of the event, so that the underlying event of a bin of jet $p_T$ or $N$ is that of the events of
 its jets, to be compared with the multiplicities within the jets of the same bin.
+
+In the stage of the derived histograms, the task \code{JetDerivedCalculator}, which RunDatum.py adds for each
+\code{JetAnalyzer} (\code{SOURCE\_TASK}), reads the folders of the analyzer and computes from the profiles, versus the $p_T$ and the $N$ of the jets, within the jets, in the cones of the underlying event, and for
+the jets corrected for the underlying event: the variances of $N$, $N_\pm$, $N_0$ and $Q$; the second factorial
+cumulants $F_2^{ab} = \avg{N_aN_b} - \avg{N_a}\avg{N_b}$ ($\avg{N_a(N_a-1)}$ for $a=b$) of $N$, $N_+$, $N_-$, $N_0$
+and of the pairs $+-$, $+0$ and $-0$; the normalised cumulants $R_2^{++}$, $R_2^{--}$ and $R_2^{+-}$,
+$R_2^{ab} = F_2^{ab}/(\avg{N_a}\avg{N_b})$; and $\nudyn = R_2^{++} + R_2^{--} - 2R_2^{+-}$. The correction treats
+the particles of the underlying event as independent of those of the jet, so that the factorial cumulants and the
+means of the two add: the corrected $F_2^{ab}$ is that of the jets minus that of the cones, and the corrected $R_2^{ab}$
+and $\nudyn$ use the means of the jets minus those of the cones. A bin is left empty where a quantity is undefined
+(no cone, or a vanishing mean).
 
 The task \code{JetPairAnalyzer} studies pairs of jets. For each event filter, particle filter, jet settings and jet filter,
 it forms the pairs of the jets accepted, each pair once with its first jet of higher rank, and fills one folder per jet

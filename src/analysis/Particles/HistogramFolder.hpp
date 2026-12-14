@@ -18,6 +18,7 @@
 #include "Folder.hpp"
 #include "Histogram.hpp"
 #include "Profile.hpp"
+#include "MomentsProfile.hpp"
 #include <fstream>
 
 namespace Datum
@@ -53,6 +54,7 @@ namespace Datum
   //! @brief The histograms of the group (Datum::MATH::Histogram); also usable by derived classes.
   using Histogram = MATH::Histogram;
   using Profile   = MATH::Profile;
+  using MomentsProfile = MATH::MomentsProfile;
 
   protected:
 
@@ -201,6 +203,12 @@ namespace Datum
   Profile * createProfile(const String & name,
                           unsigned int n_x, double min_x, double max_x,
                           const String & title_x="", const String & title_y="");
+  //! @brief Create a rank 1 profile of moments (fill(x,value,weight); see MATH::MomentsProfile).
+  //! @param name name @param n_x,min_x,max_x binning of x @param title_x title of x @param title_y title of the value
+  //! @return profile
+  MomentsProfile * createMomentsProfile(const String & name,
+                                        unsigned int n_x, double min_x, double max_x,
+                                        const String & title_x="", const String & title_y="");
   //! @brief Create a rank 2 profile (fill(x,y,value,weight)).
   //! @param name name @param n_x,min_x,max_x binning of x @param n_y,min_y,max_y binning of y
   //! @param title_x title of x @param title_y title of y @param title_z title of the mean value @return profile
@@ -241,6 +249,13 @@ namespace Datum
   //! @throws FileException if the file has no profile with that name
   //!
   Profile * importProfile(const Folder & file, const String & name);
+
+  //!
+  //! @brief Copy a profile of moments from the current folder of a file into the group (replacing one with the same
+  //! name). @param file file @param name name of the profile @return the copy, owned by the group, or nullptr if the
+  //! file has none (files written before the class existed)
+  //!
+  MomentsProfile * importMomentsProfileIfAny(const Folder & file, const String & name);
 
   //!
   //! @brief Copy all the histograms and profiles of the current folder of a file into the group (replacing those with

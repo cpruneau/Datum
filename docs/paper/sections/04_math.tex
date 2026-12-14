@@ -1004,5 +1004,20 @@ Figure~\ref{fig:stattests} shows the functions of the folder and their dependenc
 \code{Vector3D}, \code{VectorND} and \code{VectorLorentz} the vectors and four-vectors of particle kinematics, with
 the $(+,-,-,-)$ metric and $c=1$.
 
-\todo{decide whether to add a short paragraph on Basic (robust moments) and a figure
-of a fit with an excluded region drawn by DatumGui.}
+\paragraph{Basic functions and statistics.}
+The folder \code{Basic} holds the elements used throughout the package: the mathematical constants ($\pi$ and its
+multiples, $e$, $\ln 2$, $\sqrt{2}$, the conversions between degrees and radians), defined as \code{constexpr}
+functions; elementary functions (factorials, powers, polynomials, tests of sign and parity, of finite and undefined
+values); the minimum and maximum of arrays and vectors and their positions, sorting and binary search; a template class
+of complex numbers, \code{Complex}; the geometry of three-vectors (scalar and vector products, normal to a plane, point
+inside a polygon); and the statistics of samples: arithmetic and geometric means, standard deviations, and moments and
+central moments of any order, of arrays, vectors or ranges of iterators, with or without weights. Standard deviations
+and central moments are computed in two passes, the mean first and the deviations from it next, which avoids the loss
+of precision of the one-pass expression $\avg{x^2}-\avg{x}^2$ when the mean is large compared to the width; negative
+weights, and a sum of weights that is not positive, raise exceptions. When the values cannot be kept, \code{RunningMoments} accumulates them in one pass:
+the sum of the weights, the mean and the sums of the powers 2 to 4 of the deviations from the mean, updated with each
+value by Welford's algorithm, extended to weights and to orders 3 and 4~\cite{Chan:1979,Pebay:2008}. It gives the
+variance, the uncertainty of the mean, the skewness, the kurtosis and the cumulants (k-statistics) up to order 4, with
+the same precision as the two-pass calculation, and two accumulators, filled with two parts of a sample, merge exactly
+into the accumulator of the whole sample, which suits sub-samples and parallel jobs. The Monte Carlo integrator uses it
+for the mean and uncertainty of the integrand.

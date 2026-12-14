@@ -40,7 +40,9 @@ payload (\code{uint}) followed by the payload compressed by zlib, and the versio
 Table~\ref{tab:histogramrecord} gives the payload of a histogram. The records of the classes derived from it begin
 with that payload. A \code{Profile} then writes the number of bins with entries (\code{uint}) and, for each, the gap in
 index (\code{uint}) and the number of entries (\code{int}), then, for these bins, the four arrays of the sums of $w$,
-$w^2$, $wv$ and $wv^2$ (\code{f64}). A \code{HistogramSyst} writes a \code{u8}, 0 without systematic uncertainties, 1 if
+$w^2$, $wv$ and $wv^2$ (\code{f64}). A \code{MomentsProfile} (\code{DTMC}) writes the bins with entries in the same
+way, then, for these bins, the arrays of the sums of $w$ and $w^2$, of the means, of the sums of the powers 2, 3 and 4
+of the deviations from the mean, and of the smallest and largest values (\code{f64}). A \code{HistogramSyst} writes a \code{u8}, 0 without systematic uncertainties, 1 if
 they are all symmetric, 2 otherwise, and, unless it is 0, the number of bins that have one (\code{uint}) and, for each,
 the gap in index (\code{uint}), the upper side and, for 2 only, the lower side, in the precision of the histogram.
 
@@ -107,5 +109,5 @@ lengths let a reader find the entries of a folder without decoding its objects.
 \paragraph{Versions.}
 The current versions are 7 for \code{Histogram}; 5 for \code{Profile} and \code{DataPointsVector}; 4 for
 \code{DataPointColumns}; 3 for \code{HistogramSyst} and \code{Table2D}; 2 for the data points and \code{ScalarField};
-and 1 for the other classes. A program reads the records of its version and of the earlier ones, and refuses those of a
+and 1 for the other classes, \code{MomentsProfile} included. A program reads the records of its version and of the earlier ones, and refuses those of a
 later one.

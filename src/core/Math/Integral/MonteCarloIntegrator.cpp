@@ -13,6 +13,7 @@
 #include <cmath>
 #include "MonteCarloIntegrator.hpp"
 #include "MersenneTwister.hpp"
+#include "RunningMoments.hpp"
 
 namespace Datum
 {
@@ -73,37 +74,32 @@ namespace Datum
   for (std::size_t k=0; k<rank; k++) volume *= high[k] - low[k];
   if (volume == 0.0) return result;
   std::vector<double> x(rank);
-  // running mean and sum of squared deviations (Welford), stable for any number of samples
-  double mean = 0.0, m2 = 0.0;
-  long n = 0;
+  // running mean and variance of the integrand (Welford), stable for any number of samples
+  RunningMoments<double> moments;
   auto draw = [&](long count)
     {
     for (long i=0; i<count; i++)
       {
       for (std::size_t k=0; k<rank; k++) x[k] = low[k] + (high[k] - low[k])*_generator->random();
-      double v = g(x);
-      n++;
-      double delta = v - mean;
-      mean += delta/double(n);
-      m2 += delta*(v - mean);
+      moments.fill(g(x));
       }
     };
-  auto error = [&]() { return n > 1 ? std::fabs(volume)*std::sqrt(m2/double(n - 1)/double(n)) : 0.0; };
+  auto error = [&]() { return moments.entries() > 1 ? std::fabs(volume)*moments.meanUncertainty() : 0.0; };
   if (_samples > 0)
     draw(_samples);
   else
     {
     draw(std::min(_initialSamples, _maxSamples));
-    result.converged = accepted(error(), volume*mean);
-    while (!result.converged && n < _maxSamples)
+    result.converged = accepted(error(), volume*moments.mean());
+    while (!result.converged && moments.entries() < _maxSamples)
       {
-      draw(std::min(n, _maxSamples - n));      // doubling
-      result.converged = accepted(error(), volume*mean);
+      draw(std::min(moments.entries(), _maxSamples - moments.entries()));      // doubling
+      result.converged = accepted(error(), volume*moments.mean());
       }
     }
-  result.value = volume*mean;
+  result.value = moments.entries() > 0 ? volume*moments.mean() : 0.0;
   result.error = error();
-  result.nEvaluations = n;
+  result.nEvaluations = moments.entries();
   if (_samples > 0) result.converged = true;
   return result;
   }

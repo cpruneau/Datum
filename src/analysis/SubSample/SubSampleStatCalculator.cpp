@@ -19,6 +19,7 @@
 #include "PrintHelpers.hpp"
 #include "Histogram.hpp"
 #include "Profile.hpp"
+#include "MomentsProfile.hpp"
 #include "StringParameter.hpp"
 #include "LongParameter.hpp"
 #include "HistogramFolder.hpp"
@@ -333,6 +334,20 @@ for (const String & path : histogramPaths(*bins[0]))
   {
   Histogram & out = *result.get<Histogram>(path);
   const unsigned int n = out.nBinsTotal();
+  if (MATH::MomentsProfile * moments = dynamic_cast<MATH::MomentsProfile*>(&out))
+    {
+    // moments: merged exactly, the entries of each bin weighted by w_k (the divisor does not apply to averages)
+    std::vector<const Histogram *> list;
+    for (size_t i = 0; i < bins.size(); i++)
+      {
+      const Histogram & h = matching(*bins[i], path, n, __FUNCTION__);
+      if (!dynamic_cast<const MATH::MomentsProfile*>(&h))
+        throw Exception(String("profile ") + path + String(" is not a profile of moments in a bin"), __FUNCTION__);
+      list.push_back(&h);
+      }
+    moments->setAsSumOf(list, weights);
+    continue;
+    }
   if (MATH::Profile * profile = dynamic_cast<MATH::Profile*>(&out))
     {
     // an average: its sums of weights and weighted values, each bin weighted by w_k

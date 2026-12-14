@@ -9,30 +9,28 @@
  * *********************************************************************/
 #ifndef DATUM__PtPtAnalyzer
 #define DATUM__PtPtAnalyzer
+#include <vector>
 #include "EventProcessorHistos.hpp"
 #include "PtPtHistos.hpp"
 
 namespace Datum
 {
+
 //!
-//! @brief Task for the analysis of transverse momentum correlations from event-wise pT moments (sums of powers of pT
-//! of the accepted particles, see EventProcessor::moments()), as a function of an event variable.
+//! @brief Task measuring event-by-event transverse-momentum correlators of orders 1 to 4 and multiplicity factorial
+//! moments, as functions of an event variable (see PtPtHistos for the method).
 //!
-//! @warning In development: execute() applies the filters but fills no histograms.
-//!
-//!Task used for the determination of multiplicity moments of second, third, and fourth order. These moments
-//!can then be used, in a "derived" stage, to compute cumulants of 2nd, 3rd, and 4th order, as well as other
-//!variables such as the nu-dynamic variable.
-//!As for other task classes of this package, the computation can be carried out for one or  several event class types (selected by the
-//!user supplied event filters) and for one or several particle filters (selected by the user as particle filters). It is then possible to calculate
-//!moments, cumulants, and various combinations of these for specific kinematic ranges or specific particle types or both.
+//! The task has a folder (PtPtHistos) per event filter e and particle filter p, at index e*nPF + p. For each accepted
+//! event filter and particle filter, execute() passes the transverse momenta of the particles accepted by the particle
+//! filter, with their weights (the inverse of their efficiency when particle efficiencies are configured, 1 otherwise),
+//! to the folder, as a function of the event class variable (see EventProcessor::getEvtClassValue()). The correlators
+//! and cumulants are computed in a later job by PtPtDerivedCalculator.
 //!
 class PtPtAnalyzer
 :
 public EventProcessorHistos<PtPtHistos,1>
 {
 public:
-  
   //! @brief Default constructor.
   PtPtAnalyzer();
   //! @brief Copy constructor. @param task task to copy
@@ -41,11 +39,15 @@ public:
   virtual ~PtPtAnalyzer() {}
   //! @brief Copy assignment. @param task task to copy @return this task
   PtPtAnalyzer & operator=(const PtPtAnalyzer & task);
-  //! @brief Add the default configuration: that of EventProcessorHistos and the histogram binning.
+  //! @brief Add the default configuration: that of EventProcessorHistos, the histogram binning and the pT reference.
   virtual void setDefaultConfiguration() override;
-  //! @brief Analyze the current event (applies the filters only, see the class description).
+  //! @brief Analyze the current event (see the class description).
+  //! @throws Exception if there are fewer folders than combinations of filters
   virtual void execute() override;
 
+protected:
+  std::vector<double> _pt;       //!< transverse momenta of the accepted particles (reused)
+  std::vector<double> _weights;  //!< their weights (reused)
 };
 
 } // namespace Datum

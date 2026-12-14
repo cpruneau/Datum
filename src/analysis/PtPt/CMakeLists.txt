@@ -16,3 +16,10 @@ target_include_directories(PtPt  PUBLIC Base  Particles  PtPt ${EXTRA_INCLUDES} 
 
 datum_install(PtPt LIBRARY "$ENV{DATUM_LIB_PATH}")
 
+
+################################################################################################
+# Tests (run with ctest in the build directory; not installed)
+################################################################################################
+add_executable(TestPtPt tests/TestPtPt.cpp)
+target_link_libraries(TestPtPt PtPt Particles Base Math)
+add_test(NAME PtPt COMMAND TestPtPt)

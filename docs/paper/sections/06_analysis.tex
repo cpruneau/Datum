@@ -105,14 +105,16 @@ longer depends on another task, such as \code{GlobalAnalyzer}, having run before
 A particle efficiency (\code{ParticleEfficiency}) is a histogram of the detection efficiency as a function of
 pseudorapidity and $\pT$. It is used in two ways: to simulate detection losses, by accepting each particle with the
 probability given by the efficiency, and to correct for them, by weighting each particle by the inverse of the
-efficiency. The single-particle analyzer weights the particles it counts in this way. A task uses one efficiency for
-all particles, one per particle filter, or one per event filter and particle filter (the event class and the particle
-type). The particle efficiencies and smearers are made and edited in DatumGui (Detector Maps) and saved in a maps file;
-RunDatum does not define them: it names that file, lists its objects (\code{Datum --maps-list}), and lets each task choose
-among them by name. An event efficiency (\code{EventEfficiency}) has the same role for events, as a
-function of their multiplicity.
-\todo{the pair analyzers do not weight pairs by the product of the particle efficiencies, and \code{EventEfficiency}
-always accepts events (efficiency 1): implement both, or describe them as planned.}
+efficiency. The single-particle analyzer weights the particles it counts in this way, and the pair analyzers weight each pair
+by the product of the inverse efficiencies of its two particles, $1/(\epsilon_1\epsilon_2)$, which corrects the pair
+densities, and hence $R_2$, $P_2$ and the balance functions, for losses that do not correlate the two particles. \code{PtPtAnalyzer} uses the
+inverse efficiencies as the weights of the particles of its correlators (Section~\ref{sec:ptcorr}). A
+task uses one efficiency for all particles, one per particle filter, or one per event filter and particle filter (the
+event class and the particle type). The particle efficiencies and smearers are made and edited in DatumGui (Detector
+Maps) and saved in a maps file; RunDatum does not define them: it names that file, lists its objects
+(\code{Datum --maps-list}), and lets each task choose among them by name. An event efficiency (\code{EventEfficiency})
+has the same role for events, as a function of their multiplicity: an event is accepted with the probability it gives,
+to simulate the losses of a trigger, or weighted by its inverse to correct for them.
 
 \paragraph{Smearing.}
 A particle smearer (\code{ParticleSmear}) simulates the resolution of a detector: it draws the $\pT$, the

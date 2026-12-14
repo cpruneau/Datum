@@ -20,7 +20,9 @@ namespace Datum
 //!
 //! @brief Multiplicity moments of two particle selections (1 and 2) as a function of an event variable: profiles of
 //! the first-order moments f1_1, f1_2 and of the second-order factorial moments f2_11 = n1(n1-1), f2_12 = n1 n2,
-//! f2_22 = n2(n2-1), and the distribution of the event variable.
+//! f2_22 = n2(n2-1), the distribution of the event variable, and profiles of the moments (MATH::MomentsProfile) of
+//! n1, n2 and of the net multiplicity n1 - n2, from which the derived stage computes their cumulants of orders 1 to 4
+//! (k-statistics) and the ratios K2/K1, K3/K2 and K4/K2.
 //!
 //! Calculate lowest moments up to order 4
 //! The calculation is carried out for N distinct types (species) of particles (N distinct filters)
@@ -81,6 +83,13 @@ public:
   virtual void createDerived();
   //! @brief Whether the derived histograms exist (created or loaded). @return true if they do
   bool hasDerived() const { return h_F2_11_evt!=nullptr; }
+  //! @brief Whether the folder has the profiles of moments (files written before they were added do not).
+  //! @return true if it has them
+  bool hasMoments() const { return h_moments[0]!=nullptr; }
+  //! @brief Names of the multiplicities whose cumulants are computed: "1", "2" and "net" (n1 - n2).
+  static const char * const * momentNames();
+  //! @brief Number of derived histograms of cumulants per multiplicity: K1 to K4, K2/K1, K3/K2, K4/K2.
+  static constexpr int nCumulantHistograms = 7;
   //! @brief Load the derived histograms from a folder of a file, if it has all of them (they are there once a derived
   //! calculator computed them); otherwise none is loaded, and no exception is thrown. @param inputFile folder
   virtual void loadDerivedFrom(const Folder & inputFile);
@@ -116,6 +125,8 @@ protected:
   //! Average of n2(n2-1) vs event variable.
   Profile* h_f2_22_evt;
 
+  //! Moments of n1, n2 and n1 - n2 vs event variable (null when loaded from a file written without them).
+  MomentsProfile * h_moments[3];
   //! Name of the event variable.
   String evtName;
   int evt_nbins;  ///< number of bins of the event variable axis
@@ -139,6 +150,13 @@ protected:
   Histogram * h_R2_22_evt;
   //! nu_dyn vs event variable.
   Histogram * h_nudyn_evt;
+  //! Cumulants vs event variable, for n1, n2 and n1 - n2: K1, K2, K3, K4, K2/K1, K3/K2, K4/K2.
+  Histogram * h_cumulants[3][nCumulantHistograms];
+  //! @brief Name of a histogram of cumulants. @param q multiplicity (0: 1, 1: 2, 2: net) @param c histogram (0 to 6)
+  //! @return name
+  String cumulantName(int q, int c) const;
+  //! @brief Compute the cumulants of one multiplicity from its moments. @param q multiplicity (0, 1 or 2)
+  void calculateCumulants(int q);
 
 };
 

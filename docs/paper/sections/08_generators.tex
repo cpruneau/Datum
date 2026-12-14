@@ -177,8 +177,16 @@ THERMINATOR~2. The hydrodynamic hypersurfaces are read from the XML files of THE
 fluid velocity as functions of the angles, together with the temperature, chemical potentials and initial proper time
 of the calculation, which override those of the configuration. The derivatives of the distance are read when the file
 provides them, and computed otherwise.
-\todo{the shear and bulk viscous corrections ($\delta f$, class \code{Viscosity}) and the negative-binomial
-fluctuations of the multiplicities are not finished; describe them when they are.}
+
+\paragraph{Limitations of the present version.}
+\Datum{}~1.0 emits hadrons with the distribution function of an ideal fluid. The class \code{Viscosity}, inherited
+from THERMINATOR~2, holds the bulk pressure $\Pi$ and the shear tensor $\pi^{\mu\nu}$ on the hypersurface and computes
+the contraction $p_\mu p_\nu \pi^{\mu\nu}$, but the viscous correction $\delta f$ to $f(x,p)$, with its bulk and shear
+terms, is not yet applied: the hydrodynamic hypersurfaces are read without their viscous fields, and the emission of
+viscous hydrodynamics is not reproduced. The number of hadrons of each type is drawn from a Poisson distribution
+(\code{FluctuationType} 0, the default), a Gaussian of variance equal to its mean (2), or a Poisson distribution
+below a mean of 20 and a Gaussian above (3); the negative-binomial distribution (1) is reserved for a later version
+and is not implemented.
 
 \paragraph{Validation and the thermal model.}
 The tests of Therminator3 compare its mean multiplicities of pions, kaons, protons and $\Lambda$ for the blast wave
@@ -192,7 +200,6 @@ The densities are the series
 $n = \frac{g\,m^2T}{2\pi^2}\sum_{k\ge1}(\mp1)^{k+1}\lambda^k K_2(km/T)/k$, with the fugacity $\lambda = e^{\mu/T}$ and the
 upper sign for fermions, truncated at five terms. The feed-down to a stable hadron follows the decay chains of the
 particle database, with the branching ratios normalized to one, as the decayer draws them.
-\todo{$\mu_Q$ is not used by \code{ThermalHadron::calculateAllProperties}: add it or remove the key.}
 
 % ---------------------------------------------------------------------------------------------------------------
 \subsection{Pythia8}
@@ -289,8 +296,11 @@ end of the job.
   event-plane angles and eccentricities of orders 2 to 5, followed by the PDG codes, charges, momenta and energies of
   the particles; the particles keep the energies of the file, since PHSD particles may be off their mass shell.
 \end{itemize}
-\todo{the program writing the Pythia ROOT trees read by \code{PythiaEventReader} is not part of \Datum{}: say where
-it comes from.}
+The ROOT trees read by \code{PythiaEventReader} are produced outside \Datum{}: each entry of the tree is an event,
+with a branch \code{tracks} holding a \code{TClonesArray} of \code{TParticle}, the form in which ROOT's interface to
+Pythia~8 (\code{TPythia8::ImportParticles}) returns the particles of an event, so that a short ROOT program running
+Pythia~8 can write them. The reader serves productions made earlier, or elsewhere, in that format; new Pythia events
+are best generated in the job by \code{PythiaEventGenerator}, which needs neither ROOT nor intermediate files.
 
 % ---------------------------------------------------------------------------------------------------------------
 \subsection{Glauber model}
@@ -315,4 +325,53 @@ participants (\code{GlauberEventMoments}) and fills the histograms of \code{Glau
   \label{fig:glauber}
 \end{figure*}
 
-\todo{to come later: event generation and analysis.}
+\paragraph{Event generation.}
+The generation follows TGlauberMC~3.2~\cite{Alver:2008aq,Loizides:2014vua,Loizides:2017ack}. Each of the two nuclei
+(\code{NUCLEUS\_A}, \code{NUCLEUS\_B}, lead by default) is a type of the database of nuclei, with its radial density
+(three-parameter Fermi or Woods--Saxon, possibly deformed with the parameters $\beta_2$ and $\beta_4$, Gaussian and
+harmonic-oscillator densities of light nuclei, Hulth\'en for the deuteron, separate densities of protons and neutrons,
+or configurations of nucleons read from a file). For each event, the
+nucleons of each nucleus are drawn from the density, protons and neutrons in a random order, each at a minimum
+distance (\code{MIN\_INTER}, 0.4~fm) from those already placed unless overlaps are allowed, or on the nodes of a
+lattice; deformed nuclei and configurations are given a random orientation, and the nucleus is recentred. The impact
+parameter $b$ is drawn with the density $2b\,db$ between \code{IMPACT\_MIN} and \code{IMPACT\_MAX} (0 and 20~fm), the two
+nuclei are shifted by $\mp b/2$ along $x$, and the reaction plane is rotated by a random angle on request
+(\code{RANDOMIZE\_EP}).
+
+Two nucleons, one of each nucleus, collide with a probability given by their distance $d$ in the transverse plane and
+the inelastic nucleon--nucleon cross section $\sigma_{NN}$, set directly (\code{xSECT\_OPTION} 2) or from its energy
+dependence fitted in Ref.~\cite{Loizides:2017ack} at the energy \code{SQRT\_S} (option 1). With the profile
+parameter $\omega = 0$ the nucleons are black disks, which collide when $d < \sqrt{\sigma_{NN}/\pi}$; with
+$0 < \omega \le 1$ the probability is the gamma profile of TGlauberMC,
+\begin{equation}
+  P(d) = G\left[1 - P\!\left(\frac{1}{\omega},\,\frac{G\,d^2}{\omega\,\sigma_{NN}/\pi}\right)\right],
+\end{equation}
+with $P(a,x)$ the regularised incomplete gamma function, whose integral over the transverse plane gives $\sigma_{NN}$
+for $G = 1$. The cross section can also fluctuate (\code{NNCOLLISION\_OPTION}): fixed (1), drawn once per event from the
+distribution of Ref.~\cite{Alvioli:2013vk}, of mean $\sigma_{NN}$ and width parameter \code{xSECTION\_SIGMA}, and used for
+all the pairs of the event (2), or drawn for each nucleon, two nucleons colliding when $d$ is below the radius of the
+disk of their mean cross section (3, the AAGG mode of TGlauberMC). A collision is hard when $d$ is below
+$\sqrt{f_h\sigma_{NN}/\pi}$, with $f_h$ = \code{HARD\_FRACTION} (0.65), or below \code{HARD\_DISTANCE\_MAX} when it is
+set. A nucleon that collides at least once is a participant (wounded); the event counts the participants and spectators
+of each nucleus, separately for protons and neutrons, the binary collisions, of which hard, $pp$, $pn$, $np$ and $nn$,
+and keeps the transverse position of each collision, at the midpoint of the two nucleons.
+
+\paragraph{Analysis.}
+\code{GlauberAnalyzer} skips the events without participants and, for each event filter, which selects on the impact
+parameter, the number of participants, of binary collisions or of spectators, fills the histograms of
+\code{GlauberHistos}: the distributions of $b$, $N_{\mathrm{part}}$, $N_{\mathrm{coll}}$ (all, hard, and by type of
+pair) and $N_{\mathrm{spec}}$, for each nucleus and for protons and neutrons, their correlations with $b$ and their
+averages as functions of $b$, and the geometry of the participants. The geometry is computed in two passes over the
+transverse positions $(x,y)$ of the participants: the first gives their centre, the second the moments about it,
+$\sigma_x^2$, $\sigma_y^2$ and $\sigma_{xy}$, the eccentricity of the participants
+\begin{equation}
+  \varepsilon_{\mathrm{part}} = \frac{\sqrt{(\sigma_y^2-\sigma_x^2)^2 + 4\sigma_{xy}^2}}{\sigma_x^2+\sigma_y^2},
+\end{equation}
+and its plane, and, for $n = 1$ to 4, the eccentricities and participant-plane angles
+\begin{equation}
+  \varepsilon_n\,e^{in\Psi_n} = -\frac{\avg{r^{k}e^{in\phi}}}{\avg{r^{k}}}, \qquad k = n \ (n \ge 2),\ k = 3\ (n = 1),
+\end{equation}
+with $(r,\phi)$ the polar coordinates of the participants about their centre. The histograms are divided by the
+number of events accepted by each filter. The centrality classes of a measurement, defined by percentiles of the
+distribution of $N_{\mathrm{part}}$, $N_{\mathrm{coll}}$ or $b$, are then selected by event filters with the
+corresponding ranges.

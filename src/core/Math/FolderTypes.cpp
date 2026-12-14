@@ -14,6 +14,7 @@
 #include "Folder.hpp"
 #include "Histogram.hpp"
 #include "Profile.hpp"
+#include "MomentsProfile.hpp"
 #include "HistogramSyst.hpp"
 #include "DataPoint2D.hpp"
 #include "DataPointsVector.hpp"
@@ -39,6 +40,7 @@ namespace Datum
   {
   Folder::registerType<Histogram>();
   Folder::registerType<Profile>();
+  Folder::registerType<MomentsProfile>();
   Folder::registerType<HistogramSyst>();
   Folder::registerType<DataPointsVector>();
   Folder::registerType<DataPointColumns>();

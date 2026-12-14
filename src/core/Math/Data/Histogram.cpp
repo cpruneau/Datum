@@ -4477,8 +4477,8 @@ namespace Datum
     F2_12     = f2_12 - f1_1*f1_2;
     ref1_1    = ef1_1/f1_1;
     ref1_2    = ef1_2/f1_2;
-    ref2_12   = ef2_12/f2_12;
-    eF2_12    = std::sqrt(f1_1*f1_2*f1_1*f1_2*(ref1_1*ref1_1 + ref1_2*ref1_2) + eF2_12*eF2_12);
+    ref2_12   = f2_12!=0.0 ? ef2_12/f2_12 : 0.0;
+    eF2_12    = std::sqrt(f1_1*f1_2*f1_1*f1_2*(ref1_1*ref1_1 + ref1_2*ref1_2) + ef2_12*ef2_12);   // uncorrelated errors
     R2_12     = F2_12/(f1_1*f1_2);
     eR2_12    = R2_12*std::sqrt(ref1_1*ref1_1 + ref1_2*ref1_2 + ref2_12*ref2_12);
     }
@@ -4535,7 +4535,7 @@ namespace Datum
     {
     f1_1   = binContent(h_f1_1,iBin);    ef1_1 =   binError(h_f1_1,iBin);
     f1_2   = binContent(h_f1_2,iBin);    ef1_2  =  binError(h_f1_2,iBin);
-    f1_3   = binContent(h_f1_3,iBin);    ef1_3  =  binError(h_f1_2,iBin);
+    f1_3   = binContent(h_f1_3,iBin);    ef1_3  =  binError(h_f1_3,iBin);
     f2_12  = binContent(h_f2_12,iBin);   ef2_12 =  binError(h_f2_12,iBin);
     f2_13  = binContent(h_f2_13,iBin);   ef2_13 =  binError(h_f2_13,iBin);
     f2_23  = binContent(h_f2_23,iBin);   ef2_23 =  binError(h_f2_23,iBin);
@@ -4572,16 +4572,16 @@ namespace Datum
     ref1_1    = ef1_1/f1_1;
     ref1_2    = ef1_2/f1_2;
     ref1_3    = ef1_3/f1_3;
-    ref2_12   = ef2_12/f2_12;
-    ref2_13   = ef2_13/f2_13;
-    ref2_23   = ef2_23/f2_23;
+    ref2_12   = f2_12!=0.0 ? ef2_12/f2_12 : 0.0;
+    ref2_13   = f2_13!=0.0 ? ef2_13/f2_13 : 0.0;
+    ref2_23   = f2_23!=0.0 ? ef2_23/f2_23 : 0.0;
     eF3_123   = ef3_123*ef3_123;
     eF3_123   += f2_12*f2_12*f1_3*f1_3*(ref2_12*ref2_12 + ref1_3*ref1_3);
     eF3_123   += f2_13*f2_13*f1_2*f1_2*(ref2_13*ref2_13 + ref1_2*ref1_2);
     eF3_123   += f2_23*f2_23*f1_1*f1_1*(ref2_23*ref2_23 + ref1_1*ref1_1);
-    eF3_123   += 4.0*f1_1*f1_1*f1_2*f1_2*f1_3*f1_3*std::sqrt(ref1_1*ref1_1+ref1_2*ref1_2+ref1_3*ref1_3);
+    eF3_123   += 4.0*f1_1*f1_1*f1_2*f1_2*f1_3*f1_3*(ref1_1*ref1_1+ref1_2*ref1_2+ref1_3*ref1_3);
     eF3_123   = std::sqrt(eF3_123);
-    reF3_123   = eF3_123/F3_123;
+    reF3_123   = F3_123!=0.0 ? eF3_123/F3_123 : 0.0;
     R3_123     = F3_123/(f1_1*f1_2*f1_3);
     eR3_123    = R3_123*reF3_123;
     }
@@ -4643,9 +4643,6 @@ namespace Datum
                      double f4_1234, double ef4_1234,
                      double & F4_1234,double & eF4_1234, double & R4_1234,double & eR4_1234)
   {
-  double ref1_1,  ref1_2,  ref1_3; //,  ref1_4;
-  double ref2_12, ref2_13, ref2_14;
-  double ref3_123, ref3_124, ref3_134, ref3_234;
   if (f1_1<1E-20 || f1_2<1E-20 || f1_3<1E-20 || f1_4<1E-20)
     {
     F4_1234   = 0.0;
@@ -4658,37 +4655,30 @@ namespace Datum
 
     F4_1234   = f4_1234 - f3_123*f1_4 - f3_124*f1_3 - f3_134*f1_2 - f3_234*f1_1
     - f2_12*f2_34 - f2_13*f2_24 - f2_14*f2_23
-    + 4.0*(f2_12*f1_3*f1_4 + f2_13*f1_2*f1_4 + f2_14*f1_2*f1_3)
+    + 2.0*(f2_12*f1_3*f1_4 + f2_13*f1_2*f1_4 + f2_14*f1_2*f1_3 + f2_23*f1_1*f1_4 + f2_24*f1_1*f1_3 + f2_34*f1_1*f1_2)
     - 6.0*f1_1*f1_2*f1_3*f1_4;
-    ref1_1    = ef1_1/f1_1;
-    ref1_2    = ef1_2/f1_2;
-    ref1_3    = ef1_3/f1_3;
-    //ref1_4    = ef1_4/f1_4;
-    ref2_12   = ef2_12/f2_12;
-    ref2_13   = ef2_13/f2_13;
-    ref2_14   = ef2_14/f2_14;
-    //ref2_23   = ef2_23/f2_23;
-    //ref2_24   = ef2_24/f2_24;
-    //ref2_34   = ef2_34/f2_34;
-    ref3_123  = ef3_123/f3_123;
-    ref3_124  = ef3_124/f3_124;
-    ref3_134  = ef3_134/f3_134;
-    ref3_234  = ef3_234/f3_234;
-    //ref4_1234 = ef4_1234/f4_1234;
-
+    // uncorrelated errors of the leading terms (the f1 f1 f2 and f1^4 terms are neglected); relative errors are 0
+    // where the moment vanishes
+    auto relative = [](double error, double value) { return value!=0.0 ? error/value : 0.0; };
+    const double ref1_1 = relative(ef1_1,f1_1), ref1_2 = relative(ef1_2,f1_2);
+    const double ref1_3 = relative(ef1_3,f1_3), ref1_4 = relative(ef1_4,f1_4);
+    const double ref2_12 = relative(ef2_12,f2_12), ref2_13 = relative(ef2_13,f2_13), ref2_14 = relative(ef2_14,f2_14);
+    const double ref2_23 = relative(ef2_23,f2_23), ref2_24 = relative(ef2_24,f2_24), ref2_34 = relative(ef2_34,f2_34);
+    const double ref3_123 = relative(ef3_123,f3_123), ref3_124 = relative(ef3_124,f3_124);
+    const double ref3_134 = relative(ef3_134,f3_134), ref3_234 = relative(ef3_234,f3_234);
     eF4_1234   = ef4_1234*ef4_1234
-    + f3_123*f3_123*f1_4*f1_4*(ref3_123*ref3_123 + ef1_4*ef1_4)
+    + f3_123*f3_123*f1_4*f1_4*(ref3_123*ref3_123 + ref1_4*ref1_4)
     + f3_124*f3_124*f1_3*f1_3*(ref3_124*ref3_124 + ref1_3*ref1_3)
     + f3_134*f3_134*f1_2*f1_2*(ref3_134*ref3_134 + ref1_2*ref1_2)
     + f3_234*f3_234*f1_1*f1_1*(ref3_234*ref3_234 + ref1_1*ref1_1)
-    + 16.0*f2_12*f2_12*f2_34*f2_34*(ref2_12*ref2_12 + ef2_34*ef2_34)
-    + 16.0*f2_13*f2_13*f2_24*f2_24*(ref2_13*ref2_13 + ef2_24*ef2_24)
-    + 16.0*f2_14*f2_14*f2_23*f2_23*(ref2_14*ref2_14 + ef2_23*ef2_23);
+    + f2_12*f2_12*f2_34*f2_34*(ref2_12*ref2_12 + ref2_34*ref2_34)
+    + f2_13*f2_13*f2_24*f2_24*(ref2_13*ref2_13 + ref2_24*ref2_24)
+    + f2_14*f2_14*f2_23*f2_23*(ref2_14*ref2_14 + ref2_23*ref2_23);
     // neglect singles term for now..
     eF4_1234   = std::sqrt(eF4_1234);
-    //reF4_1234  = 0.0; //eF4_1234/F4_1234;
     R4_1234    = F4_1234/(f1_1*f1_2*f1_3*f1_4);
-    eR4_1234   = 0.0; //R4_1234*reF4_1234;
+    eR4_1234   = std::fabs(R4_1234)*std::sqrt(relative(eF4_1234,F4_1234)*relative(eF4_1234,F4_1234)
+                                              + ref1_1*ref1_1 + ref1_2*ref1_2 + ref1_3*ref1_3 + ref1_4*ref1_4);
     }
   }
 

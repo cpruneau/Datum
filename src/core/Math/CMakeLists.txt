@@ -109,6 +109,7 @@ Data/DataPointsVector.cpp
 Data/Histogram.cpp
 Data/Partition.cpp
 Data/Profile.cpp
+Data/MomentsProfile.cpp
 Data/HistogramSyst.cpp
 Data/Table2D.cpp
 Data/TableConversion.cpp
@@ -229,6 +230,9 @@ add_test(NAME HistogramStorage COMMAND TestHistogramStorage WORKING_DIRECTORY ${
 add_executable(TestTableConversion Data/tests/TestTableConversion.cpp)
 target_link_libraries(TestTableConversion Math Base)
 add_test(NAME TableConversion COMMAND TestTableConversion)
+add_executable(TestMomentsProfile Data/tests/TestMomentsProfile.cpp)
+target_link_libraries(TestMomentsProfile Math Base)
+add_test(NAME MomentsProfile COMMAND TestMomentsProfile WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
 add_executable(TestRebin Data/tests/TestRebin.cpp)
 target_link_libraries(TestRebin Math Base)
 add_test(NAME Rebin COMMAND TestRebin)
@@ -244,6 +248,9 @@ add_test(NAME HistogramSyst COMMAND TestHistogramSyst)
 add_executable(TestInterpolation Interpolation/tests/TestInterpolation.cpp)
 target_link_libraries(TestInterpolation Math Base)
 add_test(NAME Interpolation COMMAND TestInterpolation)
+add_executable(TestRunningMoments Basic/tests/TestRunningMoments.cpp)
+target_link_libraries(TestRunningMoments Math Base)
+add_test(NAME RunningMoments COMMAND TestRunningMoments)
 add_executable(TestIntegral Integral/tests/TestIntegral.cpp)
 target_link_libraries(TestIntegral Math Base)
 add_test(NAME Integral COMMAND TestIntegral)

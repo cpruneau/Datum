@@ -16,3 +16,10 @@ target_include_directories(NuDyn  PUBLIC Base  Particles  NuDyn ${EXTRA_INCLUDES
 
 datum_install(NuDyn LIBRARY "$ENV{DATUM_LIB_PATH}")
 
+
+################################################################################################
+# Tests (run with ctest in the build directory; not installed)
+################################################################################################
+add_executable(TestNuDyn tests/TestNuDyn.cpp)
+target_link_libraries(TestNuDyn NuDyn Particles Base Math)
+add_test(NAME NuDyn COMMAND TestNuDyn)
