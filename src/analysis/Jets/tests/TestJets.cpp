@@ -494,25 +494,24 @@ int main()
         && near(pt(H::kF2,20),9.0,1.0E-6), "second factorial moments vs pT: (2 + 0)/2, (0 + 2)/2, 0, (6 + 12)/2", __LINE__);
   check(near(pt(H::kPosNeg,20),(2.0+2.0)/2.0,1.0E-6) && near(mult(H::kPosNeg,4),2.0,1.0E-6) && near(pt(H::kPosNeg,40),0.0,1.0E-6),
         "<N+ N-> vs pT and vs N", __LINE__);
-  check(near(pt(H::kNetQ,20),0.0,1.0E-6) && near(pt(H::kNetQF2,20),1.0,1.0E-6), "<Q> = (1 - 1)/2, <Q(Q-1)> = (0 + 2)/2",
+  check(near(pt(H::kNetQ,20),0.0,1.0E-6) && near(pt(H::kNetQ2,20),1.0,1.0E-6), "<Q> = (1 - 1)/2, <Q^2> = (1 + 1)/2",
         __LINE__);
-  check(near(pt(H::kMultPos,40),3.0,1.0E-6) && near(pt(H::kF2Pos,40),6.0,1.0E-6) && near(pt(H::kNetQF2,40),6.0,1.0E-6),
+  check(near(pt(H::kMultPos,40),3.0,1.0E-6) && near(pt(H::kF2Pos,40),6.0,1.0E-6) && near(pt(H::kNetQ2,40),9.0,1.0E-6),
         "jet C at 40 GeV", __LINE__);
   // versus N: A (N 3), B and C... C has N 3 too: bin 3 holds A and C, bin 4 holds B
   check(near(mult(H::kMultPos,3),2.5,1.0E-6) && near(mult(H::kF2Pos,3),4.0,1.0E-6) && near(mult(H::kMultNeg,4),2.0,1.0E-6)
         && near(mult(H::kF2Neg,4),2.0,1.0E-6) && near(mult(H::kMult0,4),1.0,1.0E-6), "moments vs N", __LINE__);
-  check(histos.profile(H::kMult,H::kVsMult)==nullptr && histos.profile(H::kF2,H::kVsMult)==nullptr
-        && histos.profile(H::kMass,H::kVsMult)==nullptr && histos.profile(H::kMass,H::kVsPt)!=nullptr,
-        "no trivial profiles vs N", __LINE__);
+  check(near(pt(H::kPos0,20),0.5,1.0E-6) && near(pt(H::kNeg0,20),1.0,1.0E-6) && near(mult(H::kMult,3),3.0,1.0E-6),
+        "<N+ N0>, <N- N0> vs pT; <N> vs N", __LINE__);
   // the jet charge of jet C alone at 40 GeV: the second moment is the square of the first
   double q1 = pt(H::kJetCharge,40), q2 = pt(H::kJetCharge2,40);
   check(q1>0.0 && near(q2,q1*q1,1.0E-6), "<Q_kappa^2> = <Q_kappa>^2 for one jet", __LINE__);
   // underlying event: the two cones, for each of the jets A and B; none for C
   auto ue = [&](unsigned int m, unsigned int axis, unsigned int bin) { return histos.ueProfile(m,axis)->binValueAtGlobal(bin); };
-  check(near(ue(H::kUeMult,H::kVsPt,20),1.0,1.0E-6) && near(ue(H::kUeMultPos,H::kVsPt,20),0.5,1.0E-6)
-        && near(ue(H::kUeMult0,H::kVsPt,20),0.5,1.0E-6) && near(ue(H::kUeMultNeg,H::kVsPt,20),0.0,1.0E-6),
+  check(near(ue(H::kMult,H::kVsPt,20),1.0,1.0E-6) && near(ue(H::kMultPos,H::kVsPt,20),0.5,1.0E-6)
+        && near(ue(H::kMult0,H::kVsPt,20),0.5,1.0E-6) && near(ue(H::kMultNeg,H::kVsPt,20),0.0,1.0E-6),
         "UE multiplicities per cone vs pT", __LINE__);
-  check(histos.ueProfile(H::kUeMult,H::kVsPt)->binEntriesAtGlobal(40)==0, "no cone: the bin of C empty", __LINE__);
+  check(histos.ueProfile(H::kMult,H::kVsPt)->binEntriesAtGlobal(40)==0, "no cone: the bin of C empty", __LINE__);
   // second factorial moments of the cones: add a cone with N+ 2, N- 1 to an event of jet A: F2 (3 x 2, 2 x 1, 0)
   {
   JetHistos one;
@@ -522,12 +521,12 @@ int main()
   big.add(1.0);  big.add(1.0);  big.add(-1.0);
   one.fill({&a},{big, coneP});
   auto u = [&](unsigned int m) { return one.ueProfile(m,H::kVsPt)->binValueAtGlobal(20); };
-  check(near(u(H::kUeF2),(6.0+0.0)/2.0,1.0E-6) && near(u(H::kUeF2Pos),(2.0+0.0)/2.0,1.0E-6) && near(u(H::kUeF2Neg),0.0,1.0E-6)
-        && near(one.ueProfile(H::kUeF2Pos,H::kVsMult)->binValueAtGlobal(3),1.0,1.0E-6),
+  check(near(u(H::kF2),(6.0+0.0)/2.0,1.0E-6) && near(u(H::kF2Pos),(2.0+0.0)/2.0,1.0E-6) && near(u(H::kF2Neg),0.0,1.0E-6)
+        && near(one.ueProfile(H::kF2Pos,H::kVsMult)->binValueAtGlobal(3),1.0,1.0E-6),
         "UE second factorial moments per cone, vs pT and vs N", __LINE__);
-  check(near(u(H::kUePosNeg),(2.0+0.0)/2.0,1.0E-6), "UE <N+ N-> per cone", __LINE__);
+  check(near(u(H::kPosNeg),(2.0+0.0)/2.0,1.0E-6), "UE <N+ N-> per cone", __LINE__);
   }
-  check(near(ue(H::kUeMultPos,H::kVsMult,4),0.5,1.0E-6) && near(ue(H::kUeMultPos,H::kVsMult,3),0.5,1.0E-6),
+  check(near(ue(H::kMultPos,H::kVsMult,4),0.5,1.0E-6) && near(ue(H::kMultPos,H::kVsMult,3),0.5,1.0E-6),
         "UE vs N: the cones of A (N 3) and B (N 4)", __LINE__);
   auto h = [&](const char * name) { return histos.histogram(createName("Jet",name)); };
   check(near(h("nCones")->binValueAtGlobal(2),1.0) && near(h("nCones")->binValueAtGlobal(0),1.0), "cones: 2 and 0",
@@ -536,9 +535,37 @@ int main()
   check(near(sum(h("nCones")),1.0,1.0E-6) && near(pt(H::kMultPos,20),1.5,1.0E-6), "nCones per event, profiles not scaled",
         __LINE__);
   check(histos.histogram(createName("Jet","f2Pos_vsMult"))!=nullptr && histos.histogram(createName("Jet","ue_mult0_vsPt"))!=nullptr
-        && histos.histogram(createName("Jet","netQf2_vsPt"))!=nullptr, "names", __LINE__);
+        && histos.histogram(createName("Jet","netQ2_vsPt"))!=nullptr && histos.histogram(createName("Jet","ue_neg0_vsMult"))!=nullptr,
+        "names", __LINE__);
+  // derived: bin of 20 GeV (jets A and B; per cone N+ 0.5, N0 0.5); bin of 40 GeV (jet C, no cone)
+  histos.createDerived();
+  histos.calculateDerived();
+  auto d = [&](unsigned int region, unsigned int q, unsigned int bin) { return histos.derived(region,q,H::kVsPt)->binValueAtGlobal(bin); };
+  auto empty = [&](unsigned int region, unsigned int q, unsigned int bin) { return histos.derived(region,q,H::kVsPt)->binEntriesAtGlobal(bin)==0; };
+  check(near(d(H::kJet,H::kVar,20),0.25,1.0E-9) && near(d(H::kJet,H::kVarNetQ,20),1.0,1.0E-9)
+        && near(d(H::kJet,H::kVarPos,20),0.25,1.0E-9), "variances of N (3, 4), Q (1, -1), N+ (2, 1)", __LINE__);
+  check(near(d(H::kJet,H::kDF2Pos,20),-1.25,1.0E-9) && near(d(H::kJet,H::kDF2PosNeg,20),-0.25,1.0E-9)
+        && near(d(H::kJet,H::kDF2Pos0,20),-0.25,1.0E-9) && near(d(H::kJet,H::kDF2,20),-3.25,1.0E-9), "jet factorial cumulants", __LINE__);
+  check(near(d(H::kJet,H::kR2PosPos,20),-1.25/2.25,1.0E-9) && near(d(H::kJet,H::kR2PosNeg,20),-0.25/2.25,1.0E-9)
+        && near(d(H::kJet,H::kNuDyn,20),-2.0/2.25,1.0E-9), "jet R2 and nu_dyn", __LINE__);
+  check(near(d(H::kUe,H::kDF2Pos,20),-0.25,1.0E-9) && near(d(H::kUe,H::kR2PosPos,20),-1.0,1.0E-9)
+        && empty(H::kUe,H::kR2NegNeg,20) && empty(H::kUe,H::kNuDyn,20), "UE: R2-- undefined without N-", __LINE__);
+  check(near(d(H::kCorrected,H::kDF2Pos,20),-1.0,1.0E-9) && near(d(H::kCorrected,H::kR2PosPos,20),-1.0,1.0E-9)
+        && near(d(H::kCorrected,H::kR2NegNeg,20),-1.25/2.25,1.0E-9) && near(d(H::kCorrected,H::kR2PosNeg,20),-0.25/1.5,1.0E-9)
+        && near(d(H::kCorrected,H::kNuDyn,20),-1.0-1.25/2.25+0.5/1.5,1.0E-9), "corrected for the UE", __LINE__);
+  check(!empty(H::kJet,H::kR2PosPos,40) && empty(H::kUe,H::kDF2,40) && empty(H::kCorrected,H::kDF2,40)
+        && histos.derived(H::kCorrected,H::kVar,H::kVsPt)==nullptr, "no cone: no UE, no correction", __LINE__);
+  {
+  Folder file("file");
+  histos.saveTo(file);
+  JetHistos back;
+  back.configure("T","HISTOGRAM",binning,0);
+  back.loadFrom(file);
+  check(back.hasDerived() && back.derived(H::kCorrected,H::kNuDyn,H::kVsMult)!=nullptr
+        && file.get<Histogram>(createName("Jet","corr_R2PosNeg_vsPt"))!=nullptr, "derived saved and read back", __LINE__);
+  }
   JetHistos copy(histos);
-  check(near(copy.profile(H::kF2Pos,H::kVsPt)->binValueAtGlobal(20),1.0,1.0E-6) && copy.ueProfile(H::kUeMult,H::kVsMult)!=nullptr,
+  check(near(copy.profile(H::kF2Pos,H::kVsPt)->binValueAtGlobal(20),1.0,1.0E-6) && copy.ueProfile(H::kMult,H::kVsMult)!=nullptr,
         "copy", __LINE__);
   }
 

@@ -190,8 +190,8 @@ public:
   {
   if (_import)
     {
-    Folder * folder = top.folder(name());
-    if (!folder) throw Exception(String("No folder ")+name()+" in the input file",__FUNCTION__);
+    Folder * folder = top.folder(histogramTaskName());
+    if (!folder) throw Exception(String("No folder ")+histogramTaskName()+" in the input file",__FUNCTION__);
     for (unsigned int k=0; k<_folders.size(); k++)
       {
       Folder * sub = folder->folder(folderName(k));
@@ -232,6 +232,9 @@ public:
   String folderName(unsigned int k) const { return k<_folderNames.size() ? _folderNames[k] : makeFolderName(k); }
   //! @brief Folders. @return folders
   const std::vector<HISTOS*> & folders() const { return _folders; }
+  //! @brief Name of the folder of the task in the files of the jobs: its own name (a calculator uses that of the
+  //! analyzer whose folders it completes). @return name
+  virtual String histogramTaskName() const { return name(); }
   //! @}
 
 protected:
@@ -270,8 +273,8 @@ protected:
   void saveFolders(Folder & top)
   {
   if (_folders.empty()) return;
-  Folder * folder = top.folder(name());
-  if (!folder) folder = top.addFolder(name());
+  Folder * folder = top.folder(histogramTaskName());
+  if (!folder) folder = top.addFolder(histogramTaskName());
   for (unsigned int k=0; k<_folders.size(); k++) _folders[k]->saveTo(*folder->addFolder(folderName(k)));
   }
 

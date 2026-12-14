@@ -18,6 +18,7 @@
 DATUM_REFLECTION(JetTasks)
 {
   Datum::registerTask<Datum::JetAnalyzer>("Datum::JetAnalyzer");
+  Datum::registerTask<Datum::JetDerivedCalculator>("Datum::JetDerivedCalculator");
   Datum::registerTask<Datum::JetSettingsCreator>("Datum::JetSettingsCreator");
   Datum::registerTask<Datum::JetFilterCreator>("Datum::JetFilterCreator");
   Datum::registerTask<Datum::JetPairAnalyzer>("Datum::JetPairAnalyzer");

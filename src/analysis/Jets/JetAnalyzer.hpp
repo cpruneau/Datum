@@ -55,6 +55,10 @@ public:
   virtual void setDefaultConfiguration() override;
   //! @brief Read the configuration. @param configuration configuration
   virtual void configure(const Configuration & configuration) override;
+  //! @brief Compute the derived histograms of every folder (variances, factorial cumulants, R2 and nu_dyn within the
+  //! jets, in the cones of the underlying event and corrected for it; see JetHistos), in a post-processing job
+  //! (HISTOGRAM:IMPORT true, the folders read from the input file).
+  virtual void calculateDerived() override;
   //! @brief Placement of the cones of the underlying event. @return mode
   UnderlyingEventCones::Mode mode() const { return _mode; }
   //! @brief |eta| range of the particles for the cones (UE:ETA_MAX). @return range
@@ -70,6 +74,45 @@ protected:
   UnderlyingEventCones::Mode _mode = UnderlyingEventCones::Transverse;   //!< placement of the cones
   double _coneEtaMax = 0.9;                                             //!< |eta| range of the particles (UE:ETA_MAX)
   std::vector<Multiplicities> _cones;                                   //!< work: multiplicities of the cones
+};
+
+//!
+//! @brief Derived histograms of the jet analysis (second phase, no event processing): the variances, factorial
+//! cumulants, R2 and nu_dyn within the jets, in the cones of the underlying event and corrected for it (see JetHistos).
+//!
+//! The task reads the folders of the JetAnalyzer named by \<name\>:SOURCE_TASK (JetAnalyzer by default) from the input
+//! file of the job, with the same event filters, particle filters, jet settings and jet filters as the analyzer (the
+//! folders are found by their names) and the same histogram settings, computes the derived histograms of every folder,
+//! and writes the completed folders to the output file of the job, in the folder of the analyzer.
+//!
+class JetDerivedCalculator : public JetTask<JetHistos>
+{
+public:
+  //! @brief Default constructor.
+  JetDerivedCalculator();
+  //! @brief Copy constructor. @param source task
+  JetDerivedCalculator(const JetDerivedCalculator & source) = default;
+  //! @brief Destructor.
+  virtual ~JetDerivedCalculator() { }
+  //! @brief Copy of this task. @return new task, owned by the caller
+  virtual Task * clone() override { return new JetDerivedCalculator(*this); }
+  //! @brief Add the default configuration: that of JetTask, the folders imported (HISTOGRAM:IMPORT true), no events
+  //! (EVENT:USE false), and SOURCE_TASK.
+  virtual void setDefaultConfiguration() override;
+  //! @brief Configure the task (see JetTask) and read SOURCE_TASK. @param configuration configuration
+  //! @throws ConfigurationException if HISTOGRAM:IMPORT is false
+  virtual void configure(const Configuration & configuration) override;
+  //! @brief Compute the derived histograms of every folder (once; no event).
+  virtual void execute() override;
+  //! @brief The derived histograms are computed by execute(): nothing more after the run.
+  virtual void calculateDerived() override { }
+  //! @brief Name of the folder of the analyzer in the files of the jobs (SOURCE_TASK). @return name
+  virtual String histogramTaskName() const override { return _sourceTask; }
+protected:
+  //! @brief Not used: no event. @throws Exception always
+  virtual void fill(unsigned int first, const std::vector<Jet> & jets, const std::vector<const Jet*> & accepted,
+                    const std::vector<Particle*> & particles, const JetSettings & settings) override;
+  String _sourceTask;   //!< name of the analyzer whose folders are completed
 };
 
 } // namespace Datum

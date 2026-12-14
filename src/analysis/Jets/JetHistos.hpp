@@ -30,21 +30,32 @@ namespace Datum
 //!  - nJets: number of jets accepted; sumPt: scalar sum of their pT; nCones: number of cones of the underlying event.
 //! Per jet:
 //!  - pt, eta, phi, etaPhi, mass; mult (N, constituents), multPos, multNeg, mult0 (N+, N-, N0, by charge sign); netQ
-//!    (net charge Q, the sum of the charges of the constituents); jetCharge (Q_kappa = sum q_i (pT_i/pT_jet)^kappa,
-//!    kappa = jetChargeKappa).
-//! Moments within the jets, profiles (averages per jet) versus the jet pT (suffix _vsPt) and versus the number of
-//! constituents N of the jet (suffix _vsMult):
-//!  - multPos, multNeg, mult0: first moments <N+>, <N->, <N0>; f2Pos, f2Neg, f20: second factorial moments
-//!    <N+(N+ - 1)>, <N-(N- - 1)>, <N0(N0 - 1)>; posNeg: the mixed moment <N+ N->;
-//!  - netQ, netQf2: <Q> and the second factorial moment <Q(Q - 1)>;
-//!  - jetCharge, jetCharge2: <Q_kappa> and <Q_kappa^2> (Q_kappa is not an integer: its second moment);
-//!  - versus pT only (versus N they are N and N(N - 1)): mult <N>, f2 <N(N - 1)>, and mass <m_jet>.
-//! Underlying event (prefix ue_): the multiplicities of the particles in the cones of the radius of the jets transverse
-//! to the leading jet of the same particle filter and jet settings (UnderlyingEventCones, set by JetAnalyzer), kept if
-//! within the acceptance and away from every jet: ue_mult, ue_multPos, ue_multNeg, ue_mult0 (first moments) and
-//! ue_f2, ue_f2Pos, ue_f2Neg (second factorial moments N(N - 1), N+(N+ - 1), N-(N- - 1)), ue_posNeg (the mixed
-//! moment N+ N-), averages per cone versus the
-//! pT and versus N of the jets of the event (a jet of an event without a cone does not fill them).
+//!    (net charge Q = N+ - N-, a count); jetCharge (Q_kappa = sum q_i (pT_i/pT_jet)^kappa, kappa = jetChargeKappa,
+//!    the only quantity weighted by the momenta).
+//! Moments, as profiles (averages per jet, or per cone) versus the jet pT (suffix _vsPt) and versus the number of
+//! constituents N of the jet (suffix _vsMult). The same moments are measured within the jets (no prefix) and in the
+//! cones of the underlying event (prefix ue_), one to one (the first kMatched quantities):
+//!  - mult, multPos, multNeg, mult0: first moments <N>, <N+>, <N->, <N0>;
+//!  - f2, f2Pos, f2Neg, f20: second factorial moments <N(N-1)>, <N+(N+-1)>, <N-(N--1)>, <N0(N0-1)>;
+//!  - posNeg, pos0, neg0: second-order cross moments <N+ N->, <N+ N0>, <N- N0>;
+//!  - netQ, netQ2: the first and second moments <Q>, <Q^2> of the net charge Q = N+ - N-.
+//! Within the jets only: jetCharge, jetCharge2 (<Q_kappa>, <Q_kappa^2>) and mass (<m_jet>).
+//! The underlying event is measured in the cones of the radius of the jets transverse to the leading jet of the same
+//! particle filter and jet settings (UnderlyingEventCones, set by JetAnalyzer), kept if within the acceptance and away
+//! from every jet; each cone of an event fills the profiles at the pT and N of each jet of the event (a jet of an event
+//! without a cone does not fill them).
+//!
+//! Derived histograms (createDerived(), calculateDerived(); computed by JetDerivedCalculator in the stage of the derived
+//! histograms, or by JetAnalyzer in a post-processing job with HISTOGRAM:IMPORT true), versus pT and N, within the jets (no prefix), in the cones (ue_) and for the jets corrected
+//! for the underlying event (corr_):
+//!  - var, varPos, varNeg, var0, varNetQ: variances of N, N+, N-, N0 and Q (jets and cones);
+//!  - F2, F2Pos, F2Neg, F20: second factorial cumulants <N(N-1)> - <N>^2, ...; F2PosNeg, F2Pos0, F2Neg0: cross
+//!    cumulants <Na Nb> - <Na><Nb>;
+//!  - R2PosPos, R2NegNeg, R2PosNeg: F2Pos/<N+>^2, F2Neg/<N->^2, F2PosNeg/(<N+><N->);
+//!  - nuDyn = R2PosPos + R2NegNeg - 2 R2PosNeg.
+//! The correction assumes the particles of the underlying event independent of those of the jet, so that their
+//! factorial cumulants add: corr_F2ab = F2ab(jet) - F2ab(UE), with the means <Na>(jet) - <Na>(UE) in the R2 and nu_dyn
+//! of corr_. A bin is left empty where a quantity is undefined; the uncertainties are those of sub-samples.
 //! Per constituent, all and by charge sign (prefix c_, cPos_, cNeg_): z = pT/pT_jet, jt (momentum perpendicular to the
 //! jet axis), theta (angle to the jet axis), r (distance to the axis in rapidity and azimuth); and the transverse
 //! momentum profile rho (r), each constituent weighted by pT/pT_jet.
@@ -65,10 +76,15 @@ class JetHistos : public HistogramFolder
 public:
 
   //! @brief Quantities of the profiles of the jets (see the class description): index in profiles().
-  enum Moment { kMult, kMultPos, kMultNeg, kMult0, kF2, kF2Pos, kF2Neg, kF20, kPosNeg, kNetQ, kNetQF2, kJetCharge, kJetCharge2,
-                kMass, kMoments };
-  //! @brief Quantities of the profiles of the underlying event: index in ueProfiles().
-  enum UeMoment { kUeMult, kUeMultPos, kUeMultNeg, kUeMult0, kUeF2, kUeF2Pos, kUeF2Neg, kUePosNeg, kUeMoments };
+  //! The first kMatched are measured both within the jets and in the cones of the underlying event.
+  enum Moment { kMult, kMultPos, kMultNeg, kMult0, kF2, kF2Pos, kF2Neg, kF20, kPosNeg, kPos0, kNeg0, kNetQ, kNetQ2,
+                kMatched, kJetCharge=kMatched, kJetCharge2, kMass, kMoments };
+  //! @brief Derived quantities (see the class description): the variances, then (from kDF2) those corrected for the
+  //! underlying event too.
+  enum Derived { kVar, kVarPos, kVarNeg, kVar0, kVarNetQ, kDF2, kDF2Pos, kDF2Neg, kDF20, kDF2PosNeg, kDF2Pos0, kDF2Neg0,
+                 kR2PosPos, kR2NegNeg, kR2PosNeg, kNuDyn, kDerived };
+  //! @brief Regions of the derived quantities: within the jets, in the cones, jets corrected for the cones.
+  enum Region { kJet, kUe, kCorrected, kRegions };
   //! @brief Axes of the profiles: the jet pT, the jet multiplicity N.
   enum Axis { kVsPt, kVsMult, kAxes };
 
@@ -94,6 +110,21 @@ public:
   //! @brief Fill the histograms with the jets of an event accepted by the jet filter and the cones of the underlying
   //! event of the event. @param jets jets accepted @param cones multiplicities of the cones (none: no underlying event)
   void fill(const std::vector<const Jet*> & jets, const std::vector<Multiplicities> & cones);
+  //! @brief Create the derived histograms, empty; see calculateDerived().
+  void createDerived();
+  //! @brief Whether the derived histograms exist (created or loaded). @return true if they do
+  bool hasDerived() const { return _derived[0]!=nullptr; }
+  //! @brief The derived histograms: the members pointing to them and their names. @return list
+  HistogramList derivedHistograms();
+  //! @brief Compute the derived histograms from the profiles (createDerived() first).
+  //! @throws Exception if the derived histograms were not created
+  void calculateDerived();
+  //! @brief Derived histogram. @param region region @param d quantity @param axis axis @return histogram, or null
+  //! (the variances are not corrected)
+  Histogram * derived(unsigned int region, unsigned int d, unsigned int axis) const
+  { return _derived[(region*kAxes+axis)*kDerived+d]; }
+  //! @brief Name of a derived quantity (e.g. "R2PosNeg"). @param d quantity @return name
+  static const char * derivedName(unsigned int d);
   //! @brief Fill the histograms with the jets of an event, without cones. @param jets jets accepted
   void fill(const std::vector<const Jet*> & jets) { fill(jets,std::vector<Multiplicities>()); }
   //! @brief Normalize: the per-event histograms by a factor (1/number of events), the per-jet and per-constituent
@@ -106,16 +137,14 @@ public:
   double jetCount() const { return _jetCount; }
   //! @brief Name of a quantity of the jets (e.g. "f2Pos"). @param m quantity @return name
   static const char * momentName(unsigned int m);
-  //! @brief Name of a quantity of the underlying event (e.g. "ue_multPos"). @param m quantity @return name
-  static const char * ueMomentName(unsigned int m);
-  //! @brief Whether a quantity of the jets has a profile versus an axis (not N and N(N - 1) and the mass versus N).
-  //! @param m quantity @param axis axis @return true if so
-  static bool hasProfile(unsigned int m, unsigned int axis) { return axis==kVsPt || !(m==kMult || m==kF2 || m==kMass); }
-  //! @brief Profile of a quantity of the jets versus an axis. @param m quantity @param axis axis @return profile, or
-  //! null if it has none
+  //! @brief Name of a quantity of the underlying event (e.g. "ue_multPos"). @param m quantity (below kMatched)
+  //! @return name
+  static String ueMomentName(unsigned int m);
+  //! @brief Profile of a quantity of the jets versus an axis. @param m quantity @param axis axis @return profile
   Profile * profile(unsigned int m, unsigned int axis) const { return _profiles[axis*kMoments+m]; }
-  //! @brief Profile of a quantity of the underlying event versus an axis. @param m quantity @param axis axis @return profile
-  Profile * ueProfile(unsigned int m, unsigned int axis) const { return _ueProfiles[axis*kUeMoments+m]; }
+  //! @brief Profile of a quantity of the underlying event versus an axis. @param m quantity (below kMatched)
+  //! @param axis axis @return profile
+  Profile * ueProfile(unsigned int m, unsigned int axis) const { return _ueProfiles[axis*kMatched+m]; }
 
 protected:
 
@@ -153,8 +182,11 @@ protected:
   Histogram * h_pt;  Histogram * h_eta;  Histogram * h_phi;  Histogram * h_etaPhi;  Histogram * h_mass;
   Histogram * h_mult;  Histogram * h_multPos;  Histogram * h_multNeg;  Histogram * h_mult0;
   Histogram * h_netQ;  Histogram * h_jetCharge;
-  std::vector<Profile*> _profiles;     //!< moments of the jets, [axis*kMoments + m] (null: no such profile)
-  std::vector<Profile*> _ueProfiles;   //!< multiplicities of the cones, [axis*kUeMoments + m]
+  std::vector<Profile*> _profiles;     //!< moments of the jets, [axis*kMoments + m]
+  std::vector<Profile*> _ueProfiles;   //!< moments of the cones, [axis*kMatched + m]
+  std::vector<Histogram*> _derived;    //!< derived histograms, [(region*kAxes + axis)*kDerived + d] (null: none)
+  //! @brief Name of a derived histogram. @param region region @param d quantity @param axis axis @return name
+  String derivedHistogramName(unsigned int region, unsigned int d, unsigned int axis) const;
   // per constituent: all, positive, negative
   std::vector<Histogram*> h_z, h_jt, h_theta, h_r, h_rho;
 };

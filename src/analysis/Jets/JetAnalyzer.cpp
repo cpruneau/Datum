@@ -53,4 +53,59 @@ void JetAnalyzer::fill(unsigned int first, const std::vector<Jet> & jets, const 
   _folders[first]->fill(accepted,_cones);
 }
 
+void JetAnalyzer::calculateDerived()
+{
+  for (JetHistos * folder : _folders)
+    {
+    if (!folder->hasDerived()) folder->createDerived();
+    folder->calculateDerived();
+    }
+}
+JetDerivedCalculator::JetDerivedCalculator()
+:
+JetTask<JetHistos>(),
+_sourceTask("JetAnalyzer")
+{
+  appendClassName("JetDerivedCalculator");
+  setMinimumReportLevel(Object::kInfo);
+  setName("JetDerivedCalculator");
+  setTitle("JetDerivedCalculator");
+}
+
+void JetDerivedCalculator::setDefaultConfiguration()
+{
+  JetTask<JetHistos>::setDefaultConfiguration();
+  _configuration.addProperty(createKey(name(),"HISTOGRAM","IMPORT"),true);
+  _configuration.addProperty(createKey(name(),"EVENT","USE"),false);
+  _configuration.addProperty(createKey(name(),"SOURCE_TASK"),String("JetAnalyzer"));
+}
+
+void JetDerivedCalculator::configure(const Configuration & configuration)
+{
+  JetTask<JetHistos>::configure(configuration);
+  _sourceTask = configuration.valueString(createKey(name(),"SOURCE_TASK"));
+  if (!_import)
+    throw ConfigurationException(createKey(name(),"HISTOGRAM","IMPORT"),
+                                 "a JetDerivedCalculator reads the folders of its analyzer: IMPORT must be true",__FUNCTION__);
+  if (reportInfo(__FUNCTION__)) printValue(createKey(name(),"SOURCE_TASK"),_sourceTask);
+}
+
+void JetDerivedCalculator::execute()
+{
+  _taskExecuted.increment();
+  for (JetHistos * folder : _folders)
+    {
+    if (!folder->hasDerived()) folder->createDerived();
+    folder->calculateDerived();
+    }
+}
+
+void JetDerivedCalculator::fill(unsigned int first __attribute__((unused)), const std::vector<Jet> & jets __attribute__((unused)),
+                                const std::vector<const Jet*> & accepted __attribute__((unused)),
+                                const std::vector<Particle*> & particles __attribute__((unused)),
+                                const JetSettings & settings __attribute__((unused)))
+{
+  throw Exception("JetDerivedCalculator processes no event",__FUNCTION__);
+}
+
 } // namespace Datum

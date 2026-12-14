@@ -9,6 +9,7 @@
  * *********************************************************************/
 #include "JetHistos.hpp"
 #include <cmath>
+#include <limits>
 #include "Exceptions.hpp"
 #include "NameHelpers.hpp"
 #include "PrintHelpers.hpp"
@@ -24,15 +25,31 @@ namespace
 const char * kClass[3] = {"c", "cPos", "cNeg"};
 const char * kClassTitle[3] = {"", "^{+}", "^{-}"};
 const char * kMomentName[JetHistos::kMoments] = {"mult", "multPos", "multNeg", "mult0", "f2", "f2Pos", "f2Neg", "f20",
-                                                  "posNeg", "netQ", "netQf2", "jetCharge", "jetCharge2", "mass"};
+                                                  "posNeg", "pos0", "neg0", "netQ", "netQ2",
+                                                  "jetCharge", "jetCharge2", "mass"};
 const char * kMomentTitle[JetHistos::kMoments] = {"<N>", "<N_{+}>", "<N_{-}>", "<N_{0}>", "<N(N-1)>",
-                                                   "<N_{+}(N_{+}-1)>", "<N_{-}(N_{-}-1)>", "<N_{0}(N_{0}-1)>", "<N_{+}N_{-}>", "<Q>",
-                                                   "<Q(Q-1)>", "<Q_{#kappa}>", "<Q_{#kappa}^{2}>", "<m_{jet}>"};
-const char * kUeName[JetHistos::kUeMoments] = {"ue_mult", "ue_multPos", "ue_multNeg", "ue_mult0", "ue_f2",
-                                                "ue_f2Pos", "ue_f2Neg", "ue_posNeg"};
-const char * kUeTitle[JetHistos::kUeMoments] = {"<N>_{UE}", "<N_{+}>_{UE}", "<N_{-}>_{UE}", "<N_{0}>_{UE}",
-                                                 "<N(N-1)>_{UE}", "<N_{+}(N_{+}-1)>_{UE}", "<N_{-}(N_{-}-1)>_{UE}",
-                                                 "<N_{+}N_{-}>_{UE}"};
+                                                   "<N_{+}(N_{+}-1)>", "<N_{-}(N_{-}-1)>", "<N_{0}(N_{0}-1)>",
+                                                   "<N_{+}N_{-}>", "<N_{+}N_{0}>", "<N_{-}N_{0}>", "<Q>", "<Q^{2}>",
+                                                   "<Q_{#kappa}>", "<Q_{#kappa}^{2}>", "<m_{jet}>"};
+const char * kDerivedName[JetHistos::kDerived] = {"var", "varPos", "varNeg", "var0", "varNetQ",
+                                                   "F2", "F2Pos", "F2Neg", "F20", "F2PosNeg", "F2Pos0", "F2Neg0",
+                                                   "R2PosPos", "R2NegNeg", "R2PosNeg", "nuDyn"};
+const char * kDerivedTitle[JetHistos::kDerived] = {"Var(N)", "Var(N_{+})", "Var(N_{-})", "Var(N_{0})", "Var(Q)",
+                                                    "F_{2}", "F_{2}^{++}", "F_{2}^{--}", "F_{2}^{00}", "F_{2}^{+-}",
+                                                    "F_{2}^{+0}", "F_{2}^{-0}", "R_{2}^{++}", "R_{2}^{--}", "R_{2}^{+-}",
+                                                    "#nu_{dyn}"};
+const char * kRegionPrefix[JetHistos::kRegions] = {"", "ue_", "corr_"};
+const char * kRegionTitle[JetHistos::kRegions] = {"", " (UE)", " (jet - UE)"};
+//! The moments of N+, N- and N0 (and of N, Q) of a jet or a cone, in the order of JetHistos::Moment.
+void matchedValues(double nPos, double nNeg, double n0, double v[JetHistos::kMatched])
+{
+  const double n = nPos + nNeg + n0, q = nPos - nNeg;
+  v[JetHistos::kMult] = n;            v[JetHistos::kMultPos] = nPos;             v[JetHistos::kMultNeg] = nNeg;
+  v[JetHistos::kMult0] = n0;          v[JetHistos::kF2] = n*(n-1.0);             v[JetHistos::kF2Pos] = nPos*(nPos-1.0);
+  v[JetHistos::kF2Neg] = nNeg*(nNeg-1.0);  v[JetHistos::kF20] = n0*(n0-1.0);    v[JetHistos::kPosNeg] = nPos*nNeg;
+  v[JetHistos::kPos0] = nPos*n0;      v[JetHistos::kNeg0] = nNeg*n0;             v[JetHistos::kNetQ] = q;
+  v[JetHistos::kNetQ2] = q*q;
+}
 const char * kAxisSuffix[JetHistos::kAxes] = {"_vsPt", "_vsMult"};
 } // namespace
 
@@ -59,7 +76,7 @@ h_nJets(nullptr), h_sumPt(nullptr), h_nCones(nullptr),
 h_pt(nullptr), h_eta(nullptr), h_phi(nullptr), h_etaPhi(nullptr), h_mass(nullptr),
 h_mult(nullptr), h_multPos(nullptr), h_multNeg(nullptr), h_mult0(nullptr),
 h_netQ(nullptr), h_jetCharge(nullptr),
-_profiles(kAxes*kMoments,nullptr), _ueProfiles(kAxes*kUeMoments,nullptr),
+_profiles(kAxes*kMoments,nullptr), _ueProfiles(kAxes*kMatched,nullptr), _derived(kRegions*kAxes*kDerived,nullptr),
 h_z(3,nullptr), h_jt(3,nullptr), h_theta(3,nullptr), h_r(3,nullptr), h_rho(3,nullptr)
 {
   appendClassName("JetHistos");
@@ -111,10 +128,12 @@ void JetHistos::cloneB(const JetHistos & source)
   h_mult0 = histogramLike(source.h_mult0);   h_netQ = histogramLike(source.h_netQ);
   h_jetCharge = histogramLike(source.h_jetCharge);
   _profiles.assign(kAxes*kMoments,nullptr);
-  _ueProfiles.assign(kAxes*kUeMoments,nullptr);
+  _ueProfiles.assign(kAxes*kMatched,nullptr);
+  _derived.assign(kRegions*kAxes*kDerived,nullptr);
   for (unsigned int k=0; k<source._profiles.size() && k<_profiles.size(); k++) _profiles[k] = histogramLike(source._profiles[k]);
   for (unsigned int k=0; k<source._ueProfiles.size() && k<_ueProfiles.size(); k++)
     _ueProfiles[k] = histogramLike(source._ueProfiles[k]);
+  for (unsigned int k=0; k<source._derived.size() && k<_derived.size(); k++) _derived[k] = histogramLike(source._derived[k]);
   h_z.resize(3); h_jt.resize(3); h_theta.resize(3); h_r.resize(3); h_rho.resize(3);
   for (unsigned int k=0; k<3; k++)
     {
@@ -166,7 +185,12 @@ void JetHistos::configure(const String & taskName, const String & objectType, co
 }
 
 const char * JetHistos::momentName(unsigned int m)   { return m<kMoments ? kMomentName[m] : ""; }
-const char * JetHistos::ueMomentName(unsigned int m) { return m<kUeMoments ? kUeName[m] : ""; }
+String JetHistos::ueMomentName(unsigned int m) { return m<kMatched ? String("ue_")+kMomentName[m] : String(""); }
+const char * JetHistos::derivedName(unsigned int d) { return d<kDerived ? kDerivedName[d] : ""; }
+String JetHistos::derivedHistogramName(unsigned int region, unsigned int d, unsigned int axis) const
+{
+  return createName(_histogramBaseName,profileName((String(kRegionPrefix[region])+kDerivedName[d]).data(),axis));
+}
 
 String JetHistos::profileName(const char * name, unsigned int axis)
 {
@@ -199,10 +223,10 @@ void JetHistos::create()
     const double low = vsPt ? pt_min : 0.0, high = vsPt ? pt_max : mult_max;
     const char * axisTitle = vsPt ? "p_{T,jet} (GeV/c)" : "N";
     for (unsigned int m=0; m<kMoments; m++)
-      _profiles[a*kMoments+m] = hasProfile(m,a)
-        ? createProfile(name(profileName(kMomentName[m],a).data()),nBins,low,high,axisTitle,kMomentTitle[m]) : nullptr;
-    for (unsigned int m=0; m<kUeMoments; m++)
-      _ueProfiles[a*kUeMoments+m] = createProfile(name(profileName(kUeName[m],a).data()),nBins,low,high,axisTitle,kUeTitle[m]);
+      _profiles[a*kMoments+m] = createProfile(name(profileName(kMomentName[m],a).data()),nBins,low,high,axisTitle,kMomentTitle[m]);
+    for (unsigned int m=0; m<kMatched; m++)
+      _ueProfiles[a*kMatched+m] = createProfile(name(profileName(ueMomentName(m).data(),a).data()),nBins,low,high,axisTitle,
+                                                String(kMomentTitle[m])+"_{UE}");
     }
   for (unsigned int k=0; k<3; k++)
     {
@@ -225,12 +249,12 @@ void JetHistos::loadFrom(const Folder & inputFile)
   h_mult = h("mult");  h_multPos = h("multPos");  h_multNeg = h("multNeg");  h_mult0 = h("mult0");
   h_netQ = h("netQ");  h_jetCharge = h("jetCharge");
   _profiles.assign(kAxes*kMoments,nullptr);
-  _ueProfiles.assign(kAxes*kUeMoments,nullptr);
+  _ueProfiles.assign(kAxes*kMatched,nullptr);
+  _derived.assign(kRegions*kAxes*kDerived,nullptr);
   for (unsigned int a=0; a<kAxes; a++)
     {
-    for (unsigned int m=0; m<kMoments; m++)
-      if (hasProfile(m,a)) _profiles[a*kMoments+m] = p(profileName(kMomentName[m],a));
-    for (unsigned int m=0; m<kUeMoments; m++) _ueProfiles[a*kUeMoments+m] = p(profileName(kUeName[m],a));
+    for (unsigned int m=0; m<kMoments; m++) _profiles[a*kMoments+m] = p(profileName(kMomentName[m],a));
+    for (unsigned int m=0; m<kMatched; m++) _ueProfiles[a*kMatched+m] = p(profileName(ueMomentName(m).data(),a));
     }
   for (unsigned int k=0; k<3; k++)
     {
@@ -241,6 +265,7 @@ void JetHistos::loadFrom(const Folder & inputFile)
     h_r[k]     = importHistogram(inputFile,createName(_histogramBaseName,c+"_r"));
     h_rho[k]   = importHistogram(inputFile,createName(_histogramBaseName,c+"_rho"));
     }
+  importAllOrNone(inputFile,derivedHistograms());   // the derived histograms, if the folder has them (all)
 }
 
 void JetHistos::fillConstituent(unsigned int k, double z, double jt, double theta, double r)
@@ -263,7 +288,7 @@ void JetHistos::fill(const std::vector<const Jet*> & jets, const std::vector<Mul
   for (const Jet * jet : jets)
     {
     const double pt = jet->pt(), eta = jet->eta(), phi = jet->phi(), mass = jet->mass();
-    double nPos = 0, nNeg = 0, n0 = 0, netQ = 0, jetCharge = 0;
+    double nPos = 0, nNeg = 0, n0 = 0, jetCharge = 0;
     for (const Particle * particle : jet->constituents)
       {
       const MATH::VectorLorentz & p = particle->momentum();
@@ -276,10 +301,10 @@ void JetHistos::fill(const std::vector<const Jet*> & jets, const std::vector<Mul
       if (q>0)      { nPos += 1.0; fillConstituent(1,z,jt,theta,r); }
       else if (q<0) { nNeg += 1.0; fillConstituent(2,z,jt,theta,r); }
       else            n0 += 1.0;
-      netQ += q;
       if (q!=0.0 && z>0.0) jetCharge += q*std::pow(z,jetChargeKappa);
       }
     const double n = jet->multiplicity();
+    const double netQ = nPos - nNeg;   // net charge: a count (the jet charge alone is weighted by the momenta)
     h_pt->fill(pt);
     h_eta->fill(eta);
     h_phi->fill(phi);
@@ -292,25 +317,21 @@ void JetHistos::fill(const std::vector<const Jet*> & jets, const std::vector<Mul
     h_netQ->fill(netQ);
     h_jetCharge->fill(jetCharge);
     double v[kMoments];
-    v[kMult] = n;           v[kMultPos] = nPos;              v[kMultNeg] = nNeg;              v[kMult0] = n0;
-    v[kF2] = n*(n-1.0);     v[kF2Pos] = nPos*(nPos-1.0);     v[kF2Neg] = nNeg*(nNeg-1.0);     v[kF20] = n0*(n0-1.0);
-    v[kPosNeg] = nPos*nNeg;
-    v[kNetQ] = netQ;        v[kNetQF2] = netQ*(netQ-1.0);    v[kJetCharge] = jetCharge;       v[kJetCharge2] = jetCharge*jetCharge;
-    v[kMass] = mass;
+    matchedValues(nPos,nNeg,n0,v);
+    v[kJetCharge] = jetCharge;  v[kJetCharge2] = jetCharge*jetCharge;  v[kMass] = mass;
     const double x[kAxes] = {pt, n};
     for (unsigned int a=0; a<kAxes; a++)
       {
-      for (unsigned int m=0; m<kMoments; m++) if (Profile * prof = _profiles[a*kMoments+m]) prof->fill(x[a],v[m]);
+      for (unsigned int m=0; m<kMoments; m++) _profiles[a*kMoments+m]->fill(x[a],v[m]);
       for (const Multiplicities & cone : cones)
         {
-        const double b[kUeMoments] = {cone.n, cone.nPos, cone.nNeg, cone.n0, cone.n*(cone.n-1.0),
-                                      cone.nPos*(cone.nPos-1.0), cone.nNeg*(cone.nNeg-1.0), cone.nPos*cone.nNeg};
-        for (unsigned int m=0; m<kUeMoments; m++) _ueProfiles[a*kUeMoments+m]->fill(x[a],b[m]);
+        double b[kMatched];
+        matchedValues(cone.nPos,cone.nNeg,cone.n0,b);
+        for (unsigned int m=0; m<kMatched; m++) _ueProfiles[a*kMatched+m]->fill(x[a],b[m]);
         }
       }
     }
 }
-
 void JetHistos::scaleObject(double factor)
 {
   for (Histogram * h : {h_nJets, h_sumPt, h_nCones}) if (h) h->scale(factor);
@@ -326,6 +347,96 @@ void JetHistos::normalize(double eventFactor)
   for (unsigned int k=0; k<3; k++)
     for (Histogram * h : {h_z[k], h_jt[k], h_theta[k], h_r[k], h_rho[k]}) jetHistograms.push_back(h);
   for (Histogram * h : jetHistograms) if (h) h->scale(perJet);
+}
+
+void JetHistos::createDerived()
+{
+  if (reportDebug(__FUNCTION__)) { printCR(); }
+  _derived.assign(kRegions*kAxes*kDerived,nullptr);
+  for (unsigned int r=0; r<kRegions; r++)
+    for (unsigned int a=0; a<kAxes; a++)
+      {
+      const bool vsPt = a==kVsPt;
+      const int nBins = vsPt ? pt_nbins : mult_nbins;
+      const double low = vsPt ? pt_min : 0.0, high = vsPt ? pt_max : mult_max;
+      const char * axisTitle = vsPt ? "p_{T,jet} (GeV/c)" : "N";
+      for (unsigned int d=(r==kCorrected ? kDF2 : 0); d<kDerived; d++)
+        _derived[(r*kAxes+a)*kDerived+d] = createHistogram(derivedHistogramName(r,d,a),nBins,low,high,axisTitle,
+                                                           String(kDerivedTitle[d])+kRegionTitle[r],2);
+      }
+}
+
+HistogramFolder::HistogramList JetHistos::derivedHistograms()
+{
+  HistogramList list;
+  for (unsigned int r=0; r<kRegions; r++)
+    for (unsigned int a=0; a<kAxes; a++)
+      for (unsigned int d=(r==kCorrected ? kDF2 : 0); d<kDerived; d++)
+        list.push_back({&_derived[(r*kAxes+a)*kDerived+d], derivedHistogramName(r,d,a)});
+  return list;
+}
+
+void JetHistos::calculateDerived()
+{
+  if (!hasDerived()) throw Exception("The derived histograms were not created (createDerived())",__FUNCTION__);
+  for (Histogram * h : _derived) if (h) h->reset();
+  auto set = [](Histogram * h, unsigned int k, double value) { if (h && std::isfinite(value)) h->setBinAtGlobal(k,1,value,0.0); };
+  auto ratio = [](double numerator, double denominator)
+    { return denominator!=0.0 ? numerator/denominator : std::numeric_limits<double>::quiet_NaN(); };
+  // the means, factorial cumulants and normalized cumulants of one region (jets or cones) in bin k of axis a
+  struct Cumulants { double f1[4]; double F2[kDerived]; double var[5]; bool ok; };
+  auto cumulants = [&](const std::vector<Profile*> & profiles, unsigned int stride, unsigned int a, unsigned int k)
+    {
+    Cumulants c;
+    const Profile * first = profiles[a*stride+kMult];
+    c.ok = first && first->nEntries(k)>0;
+    if (!c.ok) return c;
+    auto m = [&](unsigned int q) { return profiles[a*stride+q]->binValueAtGlobal(k); };
+    const double f1[4] = { m(kMult), m(kMultPos), m(kMultNeg), m(kMult0) };
+    const unsigned int f2[4] = { kF2, kF2Pos, kF2Neg, kF20 };
+    for (unsigned int i=0; i<4; i++)
+      {
+      c.f1[i] = f1[i];
+      c.F2[kDF2+i] = m(f2[i]) - f1[i]*f1[i];
+      c.var[i] = m(f2[i]) + f1[i] - f1[i]*f1[i];
+      }
+    c.var[4] = m(kNetQ2) - m(kNetQ)*m(kNetQ);
+    c.F2[kDF2PosNeg] = m(kPosNeg) - f1[1]*f1[2];
+    c.F2[kDF2Pos0]   = m(kPos0)   - f1[1]*f1[3];
+    c.F2[kDF2Neg0]   = m(kNeg0)   - f1[2]*f1[3];
+    return c;
+    };
+  // R2 and nu_dyn from the factorial cumulants and the means of N+ and N-
+  auto fillR2 = [&](unsigned int r, unsigned int a, unsigned int k, const double F2[kDerived], double fPos, double fNeg)
+    {
+    const double r2pp = ratio(F2[kDF2Pos],fPos*fPos), r2mm = ratio(F2[kDF2Neg],fNeg*fNeg), r2pm = ratio(F2[kDF2PosNeg],fPos*fNeg);
+    set(derived(r,kR2PosPos,a),k,r2pp);
+    set(derived(r,kR2NegNeg,a),k,r2mm);
+    set(derived(r,kR2PosNeg,a),k,r2pm);
+    set(derived(r,kNuDyn,a),k,r2pp + r2mm - 2.0*r2pm);
+    };
+  for (unsigned int a=0; a<kAxes; a++)
+    {
+    const unsigned int nBins = _profiles[a*kMoments+kMult]->nBinsTotal();
+    for (unsigned int k=0; k<nBins; k++)
+      {
+      const Cumulants jet = cumulants(_profiles,kMoments,a,k), ue = cumulants(_ueProfiles,kMatched,a,k);
+      const Cumulants * regions[2] = { &jet, &ue };
+      for (unsigned int r=kJet; r<=kUe; r++)
+        {
+        const Cumulants & c = *regions[r];
+        if (!c.ok) continue;
+        for (unsigned int i=0; i<5; i++) set(derived(r,kVar+i,a),k,c.var[i]);
+        for (unsigned int d=kDF2; d<=kDF2Neg0; d++) set(derived(r,d,a),k,c.F2[d]);
+        fillR2(r,a,k,c.F2,c.f1[1],c.f1[2]);
+        }
+      if (!(jet.ok && ue.ok)) continue;
+      // jets corrected for the underlying event: the factorial cumulants and the means of independent sources add
+      double F2[kDerived];
+      for (unsigned int d=kDF2; d<=kDF2Neg0; d++) { F2[d] = jet.F2[d] - ue.F2[d]; set(derived(kCorrected,d,a),k,F2[d]); }
+      fillR2(kCorrected,a,k,F2,jet.f1[1]-ue.f1[1],jet.f1[2]-ue.f1[2]);
+      }
+    }
 }
 
 } // namespace Datum

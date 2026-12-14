@@ -932,7 +932,9 @@ def derived_calculator(analyzer, templates):
     calculator.name = analyzer.name + "Derived"
     values = {p.key: p.value for p in analyzer.params}
     for p in calculator.params:
-        if p.key in values and p.key != "SOURCE_TASK":
+        # the calculator keeps its own source, imports and absence of events (a jet calculator shares these keys with
+        # its analyzer)
+        if p.key in values and p.key not in ("SOURCE_TASK", "HISTOGRAM:IMPORT", "EVENT:USE"):
             p.value = values[p.key]
     source = calculator.param("SOURCE_TASK")
     if source is not None:
@@ -947,9 +949,17 @@ def derived_calculator(analyzer, templates):
     return calculator
 
 
+def has_own_calculator(task, templates):
+    """Whether an analyzer whose histograms are not in folder lists (e.g. the jet analyzers, folders per jet settings
+    and jet filter) has a calculator of derived histograms of its own (a template of derived_calculator_class())."""
+    return histogram_layout(task, templates) is None and templates.get(derived_calculator_class(task.cls) or "") is not None
+
+
 def is_calculator(task, templates):
     """Whether a task computes histograms from those of an analyzer (a calculator: SOURCE_TASK, folders imported)."""
-    return histogram_layout(task, templates) == "folders" and task.param("SOURCE_TASK") is not None
+    if task.param("SOURCE_TASK") is None:
+        return False
+    return histogram_layout(task, templates) == "folders" or task.cls.endswith("DerivedCalculator")
 
 
 def derived_workflow(tasks, templates, TaskConfig):
@@ -960,11 +970,11 @@ def derived_workflow(tasks, templates, TaskConfig):
     (generators, ...) are left out. @return top-level tasks (copies)"""
     def convert(task):
         layout = histogram_layout(task, templates)
-        if layout == "folders":
+        if layout == "folders" or has_own_calculator(task, templates):
             calculator = derived_calculator(task, templates)
             return [calculator] if calculator is not None else []
         calculators = [derived_calculator(c, templates) for c in task.children
-                       if histogram_layout(c, templates) == "folders"]
+                       if histogram_layout(c, templates) == "folders" or has_own_calculator(c, templates)]
         calculators = [c for c in calculators if c is not None]
         analyzers = [_copy_task(c) for c in task.children if histogram_layout(c, templates) in ("single", "pair")]
         if layout is not None:
