@@ -2059,7 +2059,7 @@ def prepared_for_writing(tasks, library, templates, Param, TaskConfig):
 MAPS_KINDS = ("PARTICLE_EFFICIENCY", "PARTICLE_SMEARER")
 MAPS_LABELS = {"PARTICLE_EFFICIENCY": "Particle efficiency", "PARTICLE_SMEARER": "Particle smearer"}
 #: Program listing the objects of a maps file.
-DATUM_PROGRAM = os.path.join(os.path.dirname(os.path.abspath(__file__)), "bin", "Datum")
+DATUM_PROGRAM = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "bin", "Datum")
 #: How a task uses the efficiencies (or smearers) it chooses, by the number of names chosen (see EventProcessor::
 #: objectFor() in Datum): none, one for all the particles, or one per event filter and particle filter.
 NO_MAPS, ONE_FOR_ALL, PER_FILTERS = "none", "one", "per filters"
@@ -2227,7 +2227,7 @@ def check_maps_choices(task):
 
 
 #: Catalog of the functions of Datum (written by bin/Datum --function-catalog; see function_catalog()).
-FUNCTION_CATALOG_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "DB", "FunctionCatalog.xml")
+FUNCTION_CATALOG_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "DB", "FunctionCatalog.xml")
 
 
 class CatalogFunction:

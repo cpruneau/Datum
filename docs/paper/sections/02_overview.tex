@@ -37,9 +37,11 @@ The sources of the graphical interface DatumGui (Section~\ref{sec:capgui}).
 
 \paragraph{Other folders.}
 
-The top-level folder of \Datum{} also holds the Python front ends (\code{BuildDatum.py}, \code{RunDatum.py} and the editors of the databases of particles and of nuclei,
-\code{ParticleDbEditor.py} and \code{NucleusDbEditor.py}) and the script \code{SetupDatum.sh}, which sets the environment
-variables of \Datum{}; \code{DB}, the data that jobs read: the particle database (\code{DB/ParticleData}, an XML file
+The top-level folder of \Datum{} also holds \code{scripts}, the Python front ends (\code{BuildDatum.py},
+\code{RunDatum.py} and the editors of the databases of particles and of nuclei, \code{ParticleDbEditor.py} and
+\code{NucleusDbEditor.py}); the script \code{SetupDatum.sh}, which sets the environment variables of \Datum{} and
+defines the aliases \code{RunDatum}, \code{DatumParticleDb} and \code{DatumNucleusDb} of the last three, usable from
+any folder; \code{DB}, the data that jobs read: the particle database (\code{DB/ParticleData}, an XML file
 of the particles and their decay modes), the inputs of the thermal model (\code{DB/Therminator}), and the XML
 templates of the task classes (\code{DB/Templates}, Section~\ref{sec:xml}); \code{projects}, example workflows of
 the generators (Pythia, Therminator, Glauber, PHSD, and a Gaussian test); \code{external}, the sources of the

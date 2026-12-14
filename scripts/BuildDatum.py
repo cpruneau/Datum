@@ -9,9 +9,9 @@
 BuildDatum.py -- graphical front end to configure and build Datum.
 
 Usage (from anywhere; the script locates Datum from its own position):
-    python3 BuildDatum.py                  # open the GUI
-    python3 BuildDatum.py --print-commands # print the commands for the saved settings and exit (no GUI)
-    python3 BuildDatum.py --fix-autotools <source>  # put the autotools file times of a source tree in order
+    python3 scripts/BuildDatum.py                  # open the GUI
+    python3 scripts/BuildDatum.py --print-commands # print the commands for the saved settings and exit (no GUI)
+    python3 scripts/BuildDatum.py --fix-autotools <source>  # put the autotools file times of a source tree in order
 
 The window has three parts:
   * a toolbar (top): Build, Stop, Save output, Clear, the build directory name, the build type, the number of parallel
@@ -63,7 +63,7 @@ import sys
 import threading
 import time
 
-DATUM_DIR = os.path.dirname(os.path.abspath(__file__))
+DATUM_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # the Datum folder (this script is in its folder scripts)
 SRC_DIR = os.path.join(DATUM_DIR, "src")
 SETTINGS_FILE = os.path.join(DATUM_DIR, ".BuildDatum.json")
 #: Default directory of the configuration files (Save configuration, Load configuration), created when needed.

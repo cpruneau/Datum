@@ -11,7 +11,7 @@ import sys
 import unittest
 
 DATUM_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path.insert(0, DATUM_DIR)
+sys.path.insert(0, os.path.join(DATUM_DIR, "scripts"))
 
 import RunDatum                                   # noqa: E402
 import RunDatumFilters as F                       # noqa: E402

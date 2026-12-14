@@ -8,9 +8,10 @@
 """
 ParticleDbEditor.py -- view and edit the Datum particle database (DB/ParticleData/ParticleDb.xml).
 
-Usage (from anywhere; the script locates Datum from its own position):
-    python3 ParticleDbEditor.py [file.xml]      # open the GUI (default: <Datum>/DB/ParticleData/ParticleDb.xml)
-    python3 ParticleDbEditor.py --check FILE    # load FILE, report problems (unknown decay products, duplicate
+Usage (from anywhere; the script locates Datum from its own position; DatumParticleDb is the alias defined by
+SetupDatum.sh, otherwise: python3 <Datum>/scripts/ParticleDbEditor.py):
+    DatumParticleDb [file.xml]   # open the GUI (default: <Datum>/DB/ParticleData/ParticleDb.xml)
+    DatumParticleDb --check FILE # load FILE, report problems (unknown decay products, duplicate
                                                 # names or PDG codes) and exit
 
 The table shows one particle per row, with its decays as rows under it (click the triangle, or use Expand all).
@@ -41,7 +42,7 @@ import sys
 import xml.etree.ElementTree as ET
 from xml.sax.saxutils import escape
 
-DATUM_DIR = os.path.dirname(os.path.abspath(__file__))
+DATUM_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # the Datum folder (this script is in its folder scripts)
 DEFAULT_FILE = os.path.join(DATUM_DIR, "DB", "ParticleData", "ParticleDb.xml")
 
 #: Types of the known attributes (others are strings).

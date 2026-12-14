@@ -8,10 +8,11 @@
 """
 NucleusDbEditor.py -- view and edit the nuclei of the Glauber Monte Carlo (DB/Glauber/NucleusDb.xml).
 
-Usage (from anywhere; the script locates Datum from its own position):
-    python3 NucleusDbEditor.py [file.xml]      # open the GUI (default: <Datum>/DB/Glauber/NucleusDb.xml)
-    python3 NucleusDbEditor.py --check [FILE]  # load FILE, report problems and exit
-    python3 NucleusDbEditor.py --list [FILE]   # print the nuclei as a table and exit
+Usage (from anywhere; the script locates Datum from its own position; DatumNucleusDb is the alias defined by
+SetupDatum.sh, otherwise: python3 <Datum>/scripts/NucleusDbEditor.py):
+    DatumNucleusDb [file.xml]     # open the GUI (default: <Datum>/DB/Glauber/NucleusDb.xml)
+    DatumNucleusDb --check [FILE] # load FILE, report problems and exit
+    DatumNucleusDb --list [FILE]  # print the nuclei as a table and exit
 
 The table shows one nucleus per row; every attribute of the file is a column. Double-click a cell to edit it:
 Return or a click elsewhere keeps the new value, Escape cancels, Tab moves to the next cell. Values are checked
@@ -46,7 +47,7 @@ import sys
 import xml.etree.ElementTree as ET
 from xml.sax.saxutils import escape
 
-DATUM_DIR = os.path.dirname(os.path.abspath(__file__))
+DATUM_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # the Datum folder (this script is in its folder scripts)
 DEFAULT_FILE = os.path.join(DATUM_DIR, "DB", "Glauber", "NucleusDb.xml")
 
 #: Attributes of a nucleus, in the order of the file.

@@ -975,7 +975,7 @@ class MapsEditor:
 
     def choose(self):
         current = F.maps_file(self.library)
-        root = os.path.dirname(os.path.abspath(__file__))
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # the Datum folder
         options = dict(parent=self.panel, title="Maps file (efficiencies and smearers)",
                        initialdir=os.path.dirname(current) if current else root,
                        filetypes=[("Datum files", "*.datum *.root"), ("All files", "*")])
@@ -987,7 +987,7 @@ class MapsEditor:
 
     def open_capgui(self):
         """Open the maps file (or a new one) in the Detector Maps window of DatumGui (bin/DatumGui --maps)."""
-        root = os.path.dirname(os.path.abspath(__file__))
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # the Datum folder
         program = os.path.join(root, "bin", "DatumGui")
         if not os.path.isfile(program):
             messagebox.showerror("DatumGui", "bin/DatumGui not found: build Datum with the GUI first (BuildDatum).",

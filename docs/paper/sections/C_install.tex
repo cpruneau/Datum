@@ -18,7 +18,7 @@ cd Datum
 \end{verbatim}}
 
 \paragraph{Build.}
-\code{python3 BuildDatum.py} opens the build window (Section~\ref{sec:build}). From a shell, the same is done with
+\code{python3 scripts/BuildDatum.py} opens the build window (Section~\ref{sec:build}). From a shell, the same is done with
 {\small
 \begin{verbatim}
 source SetupDatum.sh
@@ -79,5 +79,5 @@ export DATUM_USER_DATA_EXPORT_PATH=<folder>
 \end{verbatim}}
 
 \paragraph{First run.}
-\code{python3 RunDatum.py} opens the workflow window, from which one of the workflows of \code{projects} is loaded and
+\code{RunDatum}, an alias defined by \code{SetupDatum.sh} for \code{python3 scripts/RunDatum.py}, opens the workflow window, from which one of the workflows of \code{projects} is loaded and
 run; its output is then opened with \code{bin/DatumGui <file>.datum}.

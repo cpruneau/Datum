@@ -9,9 +9,9 @@
 ImportHeavyFlavour.py -- add the charm and beauty hadrons of the PDG to the Datum particle database.
 
 Usage (from anywhere; the script locates Datum from its own position):
-    python3 ImportHeavyFlavour.py                         # DB/ParticleData/ParticleDb.xml, decays from PYTHIA 8
-    python3 ImportHeavyFlavour.py --database FILE.xml --output OUT.xml
-    python3 ImportHeavyFlavour.py --pythia-xml PATH/ParticleData.xml --max-partonic 0.1
+    python3 scripts/ImportHeavyFlavour.py                         # DB/ParticleData/ParticleDb.xml, decays from PYTHIA 8
+    python3 scripts/ImportHeavyFlavour.py --database FILE.xml --output OUT.xml
+    python3 scripts/ImportHeavyFlavour.py --pythia-xml PATH/ParticleData.xml --max-partonic 0.1
 
 Particles (PDG Python API, import pdg; https://pdg.lbl.gov/api): every meson and baryon of the PDG with a Monte Carlo
 code holding a charm or beauty quark, and its antiparticle, unless the database already has that code (a placeholder
@@ -41,7 +41,7 @@ import sys
 import warnings
 import xml.etree.ElementTree as ET
 
-DATUM_DIR = os.path.dirname(os.path.abspath(__file__))
+DATUM_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # the Datum folder (this script is in its folder scripts)
 DEFAULT_DB = os.path.join(DATUM_DIR, "DB", "ParticleData", "ParticleDb.xml")
 NARROW_WIDTH = 1.0e-10
 HBARC_GEV_MM = 1.973269804e-13

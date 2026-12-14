@@ -8,12 +8,13 @@
 """
 RunDatum.py -- graphical front end to compose, configure and run Datum jobs (workflows).
 
-Usage (from anywhere; the script locates Datum from its own position):
-    python3 RunDatum.py [workflow.xml]          # open the GUI (and load a workflow)
-    python3 RunDatum.py --print-command FILE    # print the command that runs the workflow FILE and exit (no GUI)
-    python3 RunDatum.py --check FILE            # load FILE, check its values against the templates and exit (no GUI)
-    python3 RunDatum.py --subsamples FILE [DIR] # write the sub-samples of FILE in DIR, print how to run them (no GUI)
-    python3 RunDatum.py --combine FILE [DIR]    # combine the sub-samples of DIR (e.g. run on a cluster) (no GUI)
+Usage (from anywhere; the script locates Datum from its own position; RunDatum is the alias defined by
+SetupDatum.sh, otherwise: python3 <Datum>/scripts/RunDatum.py):
+    RunDatum [workflow.xml]          # open the GUI (and load a workflow)
+    RunDatum --print-command FILE    # print the command that runs the workflow FILE and exit (no GUI)
+    RunDatum --check FILE            # load FILE, check its values against the templates and exit (no GUI)
+    RunDatum --subsamples FILE [DIR] # write the sub-samples of FILE in DIR, print how to run them (no GUI)
+    RunDatum --combine FILE [DIR]    # combine the sub-samples of DIR (e.g. run on a cluster) (no GUI)
 
 The window has four parts, from top to bottom:
   * a toolbar: Run (the stage shown), Run all stages, Save workflow, Load workflow, Clear workflow (a new, empty
@@ -101,7 +102,7 @@ import xml.etree.ElementTree as ET
 import RunDatumFilters as filters
 import RunDatumSubSamples as subsamples
 
-DATUM_DIR = os.path.dirname(os.path.abspath(__file__))
+DATUM_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # the Datum folder (this script is in its folder scripts)
 BIN_DIR = os.path.join(DATUM_DIR, "bin")
 DATUM_EXE = os.path.join(BIN_DIR, "Datum")
 TEMPLATES_DIR = os.path.join(DATUM_DIR, "DB", "Templates")

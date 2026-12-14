@@ -22,12 +22,18 @@ and never each other, so that a new generator works with every analysis, and a n
 
 | Program | Purpose |
 |---|---|
-| `BuildDatum.py` | Configures and runs the build (see [Download](../download.md#build-and-install)) |
-| `RunDatum.py` | Composes, checks and runs workflows ([Running analyses](workflows.md)) |
+| `scripts/BuildDatum.py` | Configures and runs the build (see [Download](../download.md#build-and-install)) |
+| `RunDatum` | Composes, checks and runs workflows ([Running analyses](workflows.md)); alias of `scripts/RunDatum.py` |
+| `DatumParticleDb` | Views and edits the particle database; alias of `scripts/ParticleDbEditor.py` |
+| `DatumNucleusDb` | Views and edits the nuclei of the Glauber model; alias of `scripts/NucleusDbEditor.py` |
 | `bin/Datum` | Runs one stage of a workflow, the job itself |
 | `bin/DatumGui` | The graphical interface ([DatumGui](datumgui.md)) |
 | `bin/PlotHistos` | Draws plot files without a window ([Plots in batch](batch-and-shell.md)) |
 | `bin/DatumShell` | The command language ([DatumShell](batch-and-shell.md#datumshell)) |
+
+The Python programs are in the folder `scripts`. `source SetupDatum.sh` defines the aliases `RunDatum`,
+`DatumParticleDb` and `DatumNucleusDb`, which work from any folder; the other scripts are run as
+`python3 scripts/<name>.py`.
 | `bin/DatumRootConvert` | Converts histograms between ROOT and Datum files (with ROOT) |
 
 The former names of CAP (`bin/CAP`, `bin/CapGui`, `RunCAP.py`, `CAP_...` variables) are no longer recognized.
@@ -45,7 +51,7 @@ export DATUM_USER_DATA_IMPORT_PATH=<folder>    DATUM_USER_DATA_EXPORT_PATH=<fold
 ## A first run
 
 1. Build Datum ([Download](../download.md)).
-2. Start `python3 RunDatum.py`, open one of the example workflows of `projects` (for instance the Gaussian test, or
+2. Start `RunDatum`, open one of the example workflows of `projects` (for instance the Gaussian test, or
    Pythia if it was built), and click **Run all stages**.
 3. Open the output file in DatumGui:
 

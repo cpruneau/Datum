@@ -34,7 +34,7 @@ a `RUNDATUM` element, and `~/.DatumGui.xml`.
 With the build GUI (Python 3 with tkinter):
 ```
 cd <your_datum_directory>
-python3 BuildDatum.py
+python3 scripts/BuildDatum.py
 ```
 Choose the optional modules (Therminator3, Latex, Jets, Epos, PHSD) and the event generators (Pythia8, Herwig), enter
 a build directory name (it is created in `<your_datum_directory>`; several build directories can coexist) and click
@@ -52,14 +52,19 @@ Spherocity, SubSample, Performance, BasicEventGen, Glauber) are always built. Py
 from `DATUM_PYTHIA8_DIR`, `DATUM_HERWIG_DIR`, `DATUM_FASTJET_DIR` if set, else from a copy in
 `<your_datum_directory>` (`pythia8*`, `Herwig*`, or under `external/`), the environment, or
 `pythia8-config`, `Herwig-config`, `fastjet-config`. FastJet is distributed with Datum: its source is in
-`external/fastjet/fastjet-X.Y.Z`, and `BuildDatum.py` builds and installs it in `external/fastjet` the first time the
+`external/fastjet/fastjet-X.Y.Z`, and `scripts/BuildDatum.py` builds and installs it in `external/fastjet` the first time the
 Jets module is built.
 
 # Run
 ```
-python3 RunDatum.py [workflow.xml]     # compose, check and run workflows
-bin/DatumGui [file.datum ...]            # histograms, plots and figures
+RunDatum [workflow.xml]         # compose, check and run workflows
+bin/DatumGui [file.datum ...]   # histograms, plots and figures
+DatumParticleDb                 # view and edit the particle database
+DatumNucleusDb                  # view and edit the nuclei of the Glauber model
 ```
+The Python scripts are in the folder `scripts`. `source SetupDatum.sh` defines the aliases `RunDatum`,
+`DatumParticleDb` and `DatumNucleusDb` (for `python3 scripts/RunDatum.py`, `scripts/ParticleDbEditor.py` and
+`scripts/NucleusDbEditor.py`), usable from any folder; the other scripts are run as `python3 scripts/<name>.py`.
 
 # HEPData YAML
 Datum reads and writes [HEPData](https://www.hepdata.net) submissions: histograms (with asymmetric systematic

@@ -45,7 +45,7 @@ The sources are on GitHub: [github.com/cpruneau/Datum](https://github.com/cprune
 Required:
 
 - `cmake` 3.14 or later, `make`, and a C++17 compiler (Clang on macOS, GCC on Linux);
-- Python 3.7 or later with tkinter, for the windows of `BuildDatum.py` and `RunDatum.py`.
+- Python 3.7 or later with tkinter, for the windows of `scripts/BuildDatum.py` and `RunDatum` (`scripts/RunDatum.py`).
 
 Optional, each enabled when building:
 
@@ -60,7 +60,7 @@ Optional, each enabled when building:
 Pythia 8, Herwig and FastJet are found from `DATUM_PYTHIA8_DIR`, `DATUM_HERWIG_DIR`, `DATUM_FASTJET_DIR` if set,
 otherwise from a copy in the Datum folder (`pythia8*`, `Herwig*`, or under `external/`), the environment,
 or `pythia8-config`, `Herwig-config`, `fastjet-config`. FastJet is distributed with Datum: its source is in
-`external/fastjet/fastjet-X.Y.Z`, and `BuildDatum.py` builds and installs it in `external/fastjet` the first time
+`external/fastjet/fastjet-X.Y.Z`, and `scripts/BuildDatum.py` builds and installs it in `external/fastjet` the first time
 the Jets module is built. Dear ImGui, GLFW, NanoSVG and yaml-cpp are distributed with
 Datum and built with it.
 
@@ -70,7 +70,7 @@ With the build window (Python 3 with tkinter):
 
 ```
 cd Datum
-python3 BuildDatum.py
+python3 scripts/BuildDatum.py
 ```
 
 Choose the optional modules and the generators, enter a build folder (several can coexist, for example with and

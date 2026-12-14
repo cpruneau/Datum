@@ -9,13 +9,13 @@
 VerifyParticleDb.py -- compare the Datum particle database with the Particle Data Group (PDG) database.
 
 Usage (from anywhere; the script locates Datum from its own position):
-    python3 VerifyParticleDb.py                        # check DB/ParticleData/ParticleDb.xml
-    python3 VerifyParticleDb.py FILE.xml               # check another Datum particle database
-    python3 VerifyParticleDb.py --no-decays            # properties only (faster)
-    python3 VerifyParticleDb.py --csv report.csv       # also write every comparison to a CSV file
-    python3 VerifyParticleDb.py --all                  # also list the values that agree
-    python3 VerifyParticleDb.py --sigma 3 --rel 1e-4   # tolerances (see below)
-    python3 VerifyParticleDb.py --update OUT.xml       # write a copy with the PDG values (see "Update" below)
+    python3 scripts/VerifyParticleDb.py                        # check DB/ParticleData/ParticleDb.xml
+    python3 scripts/VerifyParticleDb.py FILE.xml               # check another Datum particle database
+    python3 scripts/VerifyParticleDb.py --no-decays            # properties only (faster)
+    python3 scripts/VerifyParticleDb.py --csv report.csv       # also write every comparison to a CSV file
+    python3 scripts/VerifyParticleDb.py --all                  # also list the values that agree
+    python3 scripts/VerifyParticleDb.py --sigma 3 --rel 1e-4   # tolerances (see below)
+    python3 scripts/VerifyParticleDb.py --update OUT.xml       # write a copy with the PDG values (see "Update" below)
 
 For each particle of the Datum database (PARTICLE elements of the XML file), the PDG particle of the same Monte Carlo
 code (pdg attribute) is looked up with the PDG Python API (import pdg; api = pdg.connect(); see https://pdg.lbl.gov/api)
@@ -62,7 +62,7 @@ import warnings
 import xml.etree.ElementTree as ET
 from collections import defaultdict
 
-DATUM_DIR = os.path.dirname(os.path.abspath(__file__))
+DATUM_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # the Datum folder (this script is in its folder scripts)
 DEFAULT_DB = os.path.join(DATUM_DIR, "DB", "ParticleData", "ParticleDb.xml")
 #: Width below which a particle is stable for Datum's purposes (weak and electromagnetic decays): Datum sets 0 by convention.
 NARROW_WIDTH = 1.0e-10

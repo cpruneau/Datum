@@ -10,7 +10,7 @@ obsolete parameter is reported when the file is loaded.
 
 ## RunDatum.py
 
-`python3 RunDatum.py [workflow.xml]` opens a window in four parts:
+`RunDatum [workflow.xml]` opens a window in four parts:
 
 - **The workflow editor**: on the left the task classes of the current build, read from their templates; on the
   right the tasks of the workflow, added, removed, ordered and nested (a nested task is a subtask, such as a generator
@@ -52,8 +52,8 @@ Each stage runs as
 bin/Datum <stage task> <directory of the workflow>/ <workflow file> <output directory>/
 ```
 
-which `RunDatum.py --print-command` prints, to run the same job without the window (on a cluster, for instance);
-`RunDatum.py --check` checks a file against the templates.
+which `RunDatum --print-command` prints, to run the same job without the window (on a cluster, for instance);
+`RunDatum --check` checks a file against the templates.
 
 ## Sub-samples and clusters
 
