@@ -177,7 +177,7 @@ int main()
 
   // ---- DatumFile
   {
-    String path = top.join("run42.cap");
+    String path = top.join("run42.datum");
     {
       DatumFile out(path, File::kWriteOnly);
       out.setFolderName("run42");
@@ -207,11 +207,11 @@ int main()
     std::string bytes = fileBytes(path);
     std::string corrupted = bytes;
     corrupted[bytes.size()/4] ^= 0x55;
-    writeBytes(top.join("corrupted.cap"), corrupted);
-    writeBytes(top.join("truncated.cap"), bytes.substr(0, 20));          // inside the first record
-    writeBytes(top.join("text.cap"), "not a Datum file");
-    writeBytes(top.join("empty.cap"), "");
-    for (const char * name : {"corrupted.cap", "truncated.cap", "text.cap", "empty.cap"})
+    writeBytes(top.join("corrupted.datum"), corrupted);
+    writeBytes(top.join("truncated.datum"), bytes.substr(0, 20));          // inside the first record
+    writeBytes(top.join("text.datum"), "not a Datum file");
+    writeBytes(top.join("empty.datum"), "");
+    for (const char * name : {"corrupted.datum", "truncated.datum", "text.datum", "empty.datum"})
       {
       DatumFile file(top.join(name), File::kReadOnly);
       file.setFolderName("kept");
@@ -221,45 +221,12 @@ int main()
       }
   }
 
-  // ---- files of CAP (before Datum 1.0): records "CAP" + letter, extension .cap; still read
+  // ---- names: ".datum" appended to a name without it
   {
-    {
-      DatumFile out(top.join("current.datum"), File::kWriteOnly);
-      out.setFolderName("run");
-      out.add(new LongParameter("n", 11), "n");
-      out.exportParameter("events", 500);
-      out.save();
-    }
-    // the same file as CAP wrote it: each record retagged, the checksums of the payloads (which hold the records of
-    // the entries) computed again
-    std::ifstream in(top.join("current.datum").data(), std::ios::binary);
-    std::ofstream old(top.join("old.cap").data(), std::ios::binary);
-    std::string tag, payload;
-    unsigned int version = 0;
-    int records = 0;
-    while (readBinaryRecord(in, tag, version, payload, "current.datum"))
-      {
-      for (std::size_t k = payload.find("DTM"); k != std::string::npos; k = payload.find("DTM", k + 3)) payload.replace(k, 3, "CAP");
-      std::string oldTag = "CAP" + tag.substr(3);
-      writeBinaryRecord(old, oldTag.c_str(), version, payload, "old.cap");
-      records++;
-      }
-    old.close();
-    CHECK(records > 0 && fileBytes(top.join("old.cap")).compare(0, 3, "CAP") == 0);
-    DatumFile cap(top.join("old.cap"), File::kReadOnly);
-    cap.load();
-    CHECK(cap.isLoaded() && parameter(cap, "n")==11 && parameter(cap, "events")==500);
-    // names: .datum appended, and a missing x.datum read as x.cap (and the reverse)
     CHECK(DatumFile::makeFileName("dir", "run").equalTo("dir/run.datum"));
-    CHECK(DatumFile::makeFileName("dir", "run.cap").equalTo("dir/run.cap"));
+    CHECK(DatumFile::makeFileName("dir", "run.datum").equalTo("dir/run.datum"));
     CHECK(DatumFile::makeFileName("", "/abs/run.datum").equalTo("/abs/run.datum"));
-    CHECK(DatumFile::isDatumFileName("a.datum") && DatumFile::isDatumFileName("a.cap") && !DatumFile::isDatumFileName("a.root"));
-    CHECK(DatumFile::existingFileName(top.path(), "old").equalTo(top.join("old.cap")));
-    CHECK(DatumFile::existingFileName(top.path(), "old.datum").equalTo(top.join("old.cap")));
-    CHECK(DatumFile::existingFileName(top.path(), "current.cap").equalTo(top.join("current.datum")));
-    CHECK(DatumFile::existingFileName(top.path(), "none").equalTo(top.join("none.datum")));
-    std::unique_ptr<DatumFile> opened(DatumFile::openOldDatumFile(top.path(), "old"));
-    CHECK(opened->path().equalTo(top.join("old.cap")) && parameter(*opened, "events")==500);
+    CHECK(DatumFile::isDatumFileName("a.datum") && !DatumFile::isDatumFileName("a.cap") && !DatumFile::isDatumFileName("a.root"));
   }
 
   top.remove(true);

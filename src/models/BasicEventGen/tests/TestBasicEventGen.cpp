@@ -265,7 +265,7 @@ int main()
   if (!::mkdtemp(directory)) { std::printf("FAILED: mkdtemp\n"); return 1; }
   String dir(directory);
   {
-  DatumFile file{FileSystem::join(dir,"mult.cap")};
+  DatumFile file{FileSystem::join(dir,"mult.datum")};
   Folder * folder = file.folder().addFolder("Ana");
   MATH::Histogram * unit = folder->add(new MATH::Histogram("n","n",5,-0.5,4.5),"n");   // bins centred on 0 ... 4
   for (int c=0; c<1; c++) unit->fill(1.0);

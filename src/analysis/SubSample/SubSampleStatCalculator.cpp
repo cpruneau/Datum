@@ -381,8 +381,8 @@ for (const String & path : histogramPaths(*bins[0]))
 bool SubSampleStatCalculator::crossSection(const Folder & folder, double & sigma, double & error, long & nAccepted,
                                            double & ptHatMin, double & ptHatMax)
 {
-// the parameters are named DATUM_..., or CAP_... in the files written before Datum 1.0
-for (const char * names : {"DATUM_", "CAP_"})
+// the parameters are named DATUM_...
+for (const char * names : {"DATUM_"})
   {
   const String key = String(names) + String("SIGMA_GEN");
   for (const String & path : folder.paths())
@@ -499,7 +499,6 @@ for (const auto & item : groups)
     {
     String leaf = FileSystem::name(path);
     if (leaf.beginsWith("DATUM_")) leaf = leaf.subString(6);
-    else if (leaf.beginsWith("CAP_")) leaf = leaf.subString(4);           // written before Datum 1.0
     else continue;
     if (leaf == "SIGMA_GEN" || leaf == "SIGMA_ERR" || leaf == "N_ACCEPTED" || leaf == "PTHAT_MIN" || leaf == "PTHAT_MAX")
       sum.remove(path);
@@ -583,7 +582,7 @@ for (const String & directory : directories)
   {
   if (!FileSystem::matches(directory, pattern)) continue;
   String path = FileSystem::join(_importPath, directory);
-  if (!FileSystem::isFile(FileSystem::expand(DatumFile::existingFileName(path, file))))
+  if (!FileSystem::isFile(FileSystem::expand(DatumFile::makeFileName(path, file))))
     {
     if (reportWarning(__FUNCTION__))
       std::cout << "No file " << file << " in " << path << ": directory skipped" << std::endl;

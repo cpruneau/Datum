@@ -344,11 +344,11 @@ int main()
 
   // ClosureIterator: the generator-level files of a directory, by their tags; a file that cannot be compared skipped
   {
-  CHECK(ClosureIterator::counterpart("pp_Gen.cap","_Reco") == "pp_Reco.cap");
-  CHECK(ClosureIterator::counterpart("pp_Gen_run1.cap","_Closure") == "pp_Closure_run1.cap");
-  CHECK(ClosureIterator::counterpart("pp_General_Gen.cap","_Reco") == "pp_General_Reco.cap");
-  CHECK(ClosureIterator::counterpart("pp_General.cap","_Reco") == "");
-  CHECK(ClosureIterator::counterpart("pp_Gen_Gen.cap","_Reco") == "");
+  CHECK(ClosureIterator::counterpart("pp_Gen.datum","_Reco") == "pp_Reco.datum");
+  CHECK(ClosureIterator::counterpart("pp_Gen_run1.datum","_Closure") == "pp_Closure_run1.datum");
+  CHECK(ClosureIterator::counterpart("pp_General_Gen.datum","_Reco") == "pp_General_Reco.datum");
+  CHECK(ClosureIterator::counterpart("pp_General.datum","_Reco") == "");
+  CHECK(ClosureIterator::counterpart("pp_Gen_Gen.datum","_Reco") == "");
   char pattern[] = "/tmp/TestClosureIteratorXXXXXX";
   if (mkdtemp(pattern))
     {
@@ -360,20 +360,20 @@ int main()
       file->folder().addFolder(folder)->add(histogram("n1_pt",values),"n1_pt");
       file->write();
       };
-    write("a_Gen.cap","Ana",{2.0,4.0,8.0});            write("a_Reco.cap","Ana",{1.0,3.0,8.0});            // compared
-    write("b_Gen.cap","Ana",{2.0,4.0,8.0});                                                                // no reco: skipped
-    write("c_General_Gen.cap","Ana",{2.0,4.0,8.0});    write("c_General_Reco.cap","Ana",{2.0,4.0,8.0});    // compared
-    write("d_Gen_Gen.cap","Ana",{2.0,4.0,8.0});        write("d_Reco_Reco.cap","Ana",{2.0,4.0,8.0});      // ambiguous: left out
-    write("e_General.cap","Ana",{2.0,4.0,8.0});                                                            // not a gen file
-    write("f_Gen.cap","Ana",{2.0,4.0,8.0});            write("f_Reco.cap","Other",{2.0,4.0,8.0});          // no folder: skipped
+    write("a_Gen.datum","Ana",{2.0,4.0,8.0});            write("a_Reco.datum","Ana",{1.0,3.0,8.0});            // compared
+    write("b_Gen.datum","Ana",{2.0,4.0,8.0});                                                                // no reco: skipped
+    write("c_General_Gen.datum","Ana",{2.0,4.0,8.0});    write("c_General_Reco.datum","Ana",{2.0,4.0,8.0});    // compared
+    write("d_Gen_Gen.datum","Ana",{2.0,4.0,8.0});        write("d_Reco_Reco.datum","Ana",{2.0,4.0,8.0});      // ambiguous: left out
+    write("e_General.datum","Ana",{2.0,4.0,8.0});                                                            // not a gen file
+    write("f_Gen.datum","Ana",{2.0,4.0,8.0});            write("f_Reco.datum","Other",{2.0,4.0,8.0});          // no folder: skipped
     ClosureIterator iterator;
     iterator.setMinimumReportLevel(Object::kError);
     ClosureIterator::Summary summary = iterator.run(0,ClosureCalculator::kChi2Test,in,"Ana","Ana",out,true);
-    CHECK(summary.compared.size() == 2 && summary.compared[0] == "a_Gen.cap" && summary.compared[1] == "c_General_Gen.cap");
-    CHECK(summary.skipped.size() == 2 && String(summary.skipped[0]).beginsWith("b_Gen.cap: no detector-level file")
-          && String(summary.skipped[1]).beginsWith("f_Gen.cap:"));
+    CHECK(summary.compared.size() == 2 && summary.compared[0] == "a_Gen.datum" && summary.compared[1] == "c_General_Gen.datum");
+    CHECK(summary.skipped.size() == 2 && String(summary.skipped[0]).beginsWith("b_Gen.datum: no detector-level file")
+          && String(summary.skipped[1]).beginsWith("f_Gen.datum:"));
     CHECK(summary.nHistograms == 2 && summary.nTested == 2 && summary.nRejected == 1);   // a differs, c is identical
-    CHECK(FileSystem::isFile(FileSystem::join(out,"a_Closure.cap")) && FileSystem::isFile(FileSystem::join(out,"c_General_Closure.cap")));
+    CHECK(FileSystem::isFile(FileSystem::join(out,"a_Closure.datum")) && FileSystem::isFile(FileSystem::join(out,"c_General_Closure.datum")));
     std::vector<String> included = { "a_" };
     CHECK(iterator.run(1,ClosureCalculator::kNoTest,in,"Ana","Ana",out,true,included).compared.size() == 1);
     bool thrown = false;                                  // closure files kept (no rewrite): every file skipped

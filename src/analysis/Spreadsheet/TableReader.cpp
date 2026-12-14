@@ -218,7 +218,7 @@ TableReader::Report TableReader::read(const String & fileName, MATH::Table2D & t
   if (in.bad()) throw FileException(fileName,"Error while reading the file","TableReader::read()");
   // a file that does not look like text may be a binary table
   std::string text = contents.str();
-  if (text.size()>=4 && (text.compare(0,4,"DTMB")==0 || text.compare(0,4,"DTMO")==0 || text.compare(0,3,"CAP")==0)
+  if (text.size()>=4 && (text.compare(0,4,"DTMB")==0 || text.compare(0,4,"DTMO")==0)
       && _options.format==TableFormat::kAuto)
     return readBinary(fileName,table);
   Report report = readText(text,format,table,fileName);
@@ -355,7 +355,7 @@ TableReader::Report TableReader::readBinary(const String & fileName, MATH::Table
   probe.read(tag,4);
   probe.close();
   MATH::Table2D result(table.name());
-  if (std::string(tag)=="DTMB" || std::string(tag)=="CAPB")
+  if (std::string(tag)=="DTMB")
     result.loadBinary(fileName,_options.name);   // records written by Table2D::saveBinary()
   else
     {

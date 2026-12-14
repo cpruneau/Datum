@@ -153,11 +153,10 @@ namespace FileSystem
   //! without '.'; empty to remove it) @return path
   String withExtension(const String & path, const String & extension);
   //! @brief Expand "~" (home directory) at the start, and environment variables written $NAME or ${NAME}. A variable
-  //! that is not defined is left as written (DATUM_X and CAP_X stand for one another, see environment()).
+  //! that is not defined is left as written.
   //! @param path path @return expanded path
   String expand(const String & path);
-  //! @brief Value of an environment variable. The variables of Datum were named CAP_... before version 1.0: a variable
-  //! DATUM_X that is not set is read as CAP_X, and CAP_X (written in older workflows) as DATUM_X.
+  //! @brief Value of an environment variable.
   //! @param name name of the variable @return value, or nullptr if the variable is not set
   const char * environment(const std::string & name);
   //! @brief Home directory of the user ($HOME). @return path, or "" if unknown

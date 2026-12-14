@@ -111,7 +111,7 @@ int main()
   // ---- copies from a lazily loaded file, then saved to a new file
   char buffer[] = "/tmp/DatumTestFolderEditing.XXXXXX";
   Directory top{String(mkdtemp(buffer))};
-  String inputPath = top.join("input.cap");
+  String inputPath = top.join("input.datum");
   {
     DatumFile out(inputPath, File::kWriteOnly);
     out.setFolderName("run");
@@ -121,7 +121,7 @@ int main()
     singles->addFolder("deep")->add(new LongParameter("k", 12), "k");
     out.save();
   }
-  String outputPath = top.join("edited.cap");
+  String outputPath = top.join("edited.datum");
   {
     DatumFile input(inputPath, File::kReadOnly);
     input.load(File::Loading::kLazy);

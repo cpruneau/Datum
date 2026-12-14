@@ -1123,7 +1123,7 @@ namespace Datum
                            [this](const String & path) { if (openDocument(path)) showTree(); });
   else if (c == "plot.fromData")
     _gui.fileDialog().open(FileDialog::kOpenFile, "Datum file or RunDatum workflow (.xml) whose histograms to plot",
-                           _configuration.directory, {DatumFile::extension(), DatumFile::formerExtension(), ".xml"}, "",
+                           _configuration.directory, {DatumFile::extension(), ".xml"}, "",
       [this](const String & path)
       {
       GRAPHICS::PlotTemplate catalog;
@@ -2543,7 +2543,7 @@ namespace Datum
         {
         int id = t.id;
         Path path = p;
-        _gui.fileDialog().open(FileDialog::kOpenFile, "Datum file of the input", d.directory(), {DatumFile::extension(), DatumFile::formerExtension()}, "",
+        _gui.fileDialog().open(FileDialog::kOpenFile, "Datum file of the input", d.directory(), {DatumFile::extension()}, "",
           [this, id, path](const String & f)
           {
           for (auto & tt : _documents)

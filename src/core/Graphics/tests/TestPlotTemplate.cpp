@@ -75,7 +75,7 @@ int main()
   fill(first, false);
   fill(second, true);
   PlotTemplate t;
-  int a = t.addInput("fill", "fill.cap"), b = t.addInput("derived", "derived.cap");
+  int a = t.addInput("fill", "fill.datum"), b = t.addInput("derived", "derived.datum");
   CHECK(t.addFolder(a, first) == 5);
   CHECK(t.addFolder(b, second) == 11);
   CHECK(t.entries().size() == 11);
@@ -143,7 +143,7 @@ int main()
     for (const char * n : {"n1_pt", "n1_eta", "mult", "ptAvg", "spt_phi"}) f->add(new MATH::Histogram(n, n, 10, 0.0, 1.0), n);
     f->add(new MATH::Histogram("n1_phiEta", "n1", 8, 0.0, 1.0, 8, 0.0, 1.0), "n1_phiEta");
     PlotTemplate u;
-    u.addFolder(u.addInput("s", "s.cap"), top);
+    u.addFolder(u.addInput("s", "s.datum"), top);
     XmlDocument d = u.makeSpec(PlotTemplate::Options());
     CHECK(count(d.root(), "Window") == 1);
     CHECK(count(d.root(), "Canvas") == 3);                   // n1 (1D), others 1D, n1_phiEta (2D)
@@ -183,11 +183,11 @@ int main()
   char buffer[] = "/tmp/DatumTestPlotTemplate.XXXXXX";
   String top(mkdtemp(buffer));
   {
-    DatumFile out(FileSystem::join(top, "derived.cap"), File::kWriteOnly);
+    DatumFile out(FileSystem::join(top, "derived.datum"), File::kWriteOnly);
     fill(out.folder(), true);
     out.save();
   }
-  t.setInputFile(b, FileSystem::join(top, "derived.cap"));
+  t.setInputFile(b, FileSystem::join(top, "derived.datum"));
   options = PlotTemplate::Options();
   options.grouping = PlotTemplate::Options::kByHistogram;
   String path = FileSystem::join(top, "plots.xml");
@@ -204,10 +204,10 @@ int main()
 
   // catalog of a Datum file read lazily
   {
-    DatumFile in(FileSystem::join(top, "derived.cap"), File::kReadOnly);
+    DatumFile in(FileSystem::join(top, "derived.datum"), File::kReadOnly);
     in.load(File::Loading::kLazy);
     PlotTemplate u;
-    CHECK(u.addFolder(u.addInput("d", "derived.cap"), in.folder()) == 11);
+    CHECK(u.addFolder(u.addInput("d", "derived.datum"), in.folder()) == 11);
     CHECK(u.rankOf("Pair", "R2_ptpt") == 2);
   }
 

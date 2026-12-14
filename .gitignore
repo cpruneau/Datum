@@ -7,8 +7,11 @@ bin*
 lib*
 # lib* above also matched the autotools sources of the bundled FastJet: keep them in the repository
 !**/m4/libtool.m4
-# FastJet built and installed by BuildDatum.py (from fastjet-X.Y.Z)
-external/fastjet/
+# FastJet built and installed by BuildDatum.py in external/fastjet (from its source, external/fastjet/fastjet-X.Y.Z)
+external/fastjet/bin/
+external/fastjet/include/
+external/fastjet/lib/
+external/fastjet/share/
 !src/**/Binary*
 !external/yaml-cpp/**/binary.*
 DOC
@@ -62,9 +65,7 @@ __pycache__/
 
 # build GUI: keep the script (matched by build*), ignore its per-user settings
 !BuildDatum.py
-!BuildCAP.py
 .BuildDatum.json
-.BuildCAP.json
 
 # local scratch/backup area
 .captmp/
@@ -76,51 +77,49 @@ _orig_*/
 # workflow GUI: per-user settings, generated task templates, default job output
 .RunDatum.json
 .RunDatum.crash.log
-.RunCAP.json
 DB/Templates/
 DB/FunctionCatalog.xml
 /output/
-.RunCAP.crash.log
 
 # videos (large files, kept out of git)
 docs/video/
 
 # FastJet build products (machine-specific; BuildDatum.py rebuilds them on each computer)
-fastjet-*/**/.deps/
-fastjet-*/**/.libs/
-fastjet-*/**/config.status
-fastjet-*/**/config.log
-fastjet-*/**/libtool
-fastjet-*/**/stamp-h[0-9]*
-fastjet-*/**/*.lo
-fastjet-*/**/*.la
-fastjet-*/fastjet-config
-fastjet-*/include/fastjet/config_auto.h
-fastjet-*/**/config_raw.h
-fastjet-*/plugins/SISCone/siscone/siscone/config.h
-fastjet-*/**/_configs.sed
-/fastjet-*/example/01-basic
-/fastjet-*/example/02-jetdef
-/fastjet-*/example/03-plugin
-/fastjet-*/example/04-constituents
-/fastjet-*/example/05-eplus_eminus
-/fastjet-*/example/06-area
-/fastjet-*/example/07-subtraction
-/fastjet-*/example/08-selector
-/fastjet-*/example/09-user_info
-/fastjet-*/example/10-subjets
-/fastjet-*/example/11-filter
-/fastjet-*/example/12-boosted_higgs
-/fastjet-*/example/13-boosted_top
-/fastjet-*/example/14-groomers
-/fastjet-*/example/fastjet_areas
-/fastjet-*/example/fastjet_example
-/fastjet-*/example/fastjet_timing_plugins
-/fastjet-*/plugins/SISCone/siscone/examples/sample
-/fastjet-*/plugins/SISCone/siscone/examples/siscone
-/fastjet-*/plugins/SISCone/siscone/examples/siscone_area
-/fastjet-*/plugins/SISCone/siscone/examples/spherical
-/fastjet-*/plugins/SISCone/siscone/examples/test
-/fastjet-*/plugins/SISCone/siscone/examples/times
+external/fastjet/fastjet-*/**/.deps/
+external/fastjet/fastjet-*/**/.libs/
+external/fastjet/fastjet-*/**/config.status
+external/fastjet/fastjet-*/**/config.log
+external/fastjet/fastjet-*/**/libtool
+external/fastjet/fastjet-*/**/stamp-h[0-9]*
+external/fastjet/fastjet-*/**/*.lo
+external/fastjet/fastjet-*/**/*.la
+external/fastjet/fastjet-*/fastjet-config
+external/fastjet/fastjet-*/include/fastjet/config_auto.h
+external/fastjet/fastjet-*/**/config_raw.h
+external/fastjet/fastjet-*/plugins/SISCone/siscone/siscone/config.h
+external/fastjet/fastjet-*/**/_configs.sed
+/external/fastjet/fastjet-*/example/01-basic
+/external/fastjet/fastjet-*/example/02-jetdef
+/external/fastjet/fastjet-*/example/03-plugin
+/external/fastjet/fastjet-*/example/04-constituents
+/external/fastjet/fastjet-*/example/05-eplus_eminus
+/external/fastjet/fastjet-*/example/06-area
+/external/fastjet/fastjet-*/example/07-subtraction
+/external/fastjet/fastjet-*/example/08-selector
+/external/fastjet/fastjet-*/example/09-user_info
+/external/fastjet/fastjet-*/example/10-subjets
+/external/fastjet/fastjet-*/example/11-filter
+/external/fastjet/fastjet-*/example/12-boosted_higgs
+/external/fastjet/fastjet-*/example/13-boosted_top
+/external/fastjet/fastjet-*/example/14-groomers
+/external/fastjet/fastjet-*/example/fastjet_areas
+/external/fastjet/fastjet-*/example/fastjet_example
+/external/fastjet/fastjet-*/example/fastjet_timing_plugins
+/external/fastjet/fastjet-*/plugins/SISCone/siscone/examples/sample
+/external/fastjet/fastjet-*/plugins/SISCone/siscone/examples/siscone
+/external/fastjet/fastjet-*/plugins/SISCone/siscone/examples/siscone_area
+/external/fastjet/fastjet-*/plugins/SISCone/siscone/examples/spherical
+/external/fastjet/fastjet-*/plugins/SISCone/siscone/examples/test
+/external/fastjet/fastjet-*/plugins/SISCone/siscone/examples/times
 # Outputs of Datum runs
 projects/**/*.datum

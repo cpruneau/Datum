@@ -121,7 +121,7 @@ std::unique_ptr<ParameterizedFunction> roundTrip(const ParameterizedFunction & f
 //! @brief Run the checks. @return number of failed checks (0: all passed)
 int main()
 {
-  const std::string path = "TestFunctionStorage.cap";
+  const std::string path = "TestFunctionStorage.datum";
 
   // ---- every registered class: write to a file in a folder, read back eagerly and lazily
   {
@@ -267,9 +267,9 @@ int main()
     Folder folder("f");
     folder.add(new Unregistered(), "u");
     thrown = false;
-    try { folder.saveBinary("TestFunctionStorage2.cap"); } catch (const std::exception &) { thrown = true; }
+    try { folder.saveBinary("TestFunctionStorage2.datum"); } catch (const std::exception &) { thrown = true; }
     CHECK(thrown);
-    std::remove("TestFunctionStorage2.cap");
+    std::remove("TestFunctionStorage2.datum");
   }
 
   // ---- invalid records

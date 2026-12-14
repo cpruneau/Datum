@@ -46,7 +46,7 @@ int main()
 {
   char buffer[] = "/tmp/DatumTestPlotDocument.XXXXXX";
   String top(mkdtemp(buffer));
-  String data = FileSystem::join(top, "data.cap");
+  String data = FileSystem::join(top, "data.datum");
   {
     DatumFile out(data, File::kWriteOnly);
     Folder * f = out.folder().addFolder("Pair")->addFolder("MB_PiP");
@@ -165,9 +165,9 @@ int main()
   FileSystem::createDirectory(FileSystem::join(top, "plots"));
   CHECK(d.write(FileSystem::join(top, "plots/one.xml"), error));
   CHECK(!d.isDirty() && d.displayName() == "one.xml");
-  CHECK(d.root().child(0).attribute("file") == "../data.cap");
+  CHECK(d.root().child(0).attribute("file") == "../data.datum");
   CHECK(d.write(FileSystem::join(top, "two.xml"), error));
-  CHECK(d.root().child(0).attribute("file") == "data.cap");
+  CHECK(d.root().child(0).attribute("file") == "data.datum");
   CHECK(d.root().child(1).attribute("directory") == "plots/figures");
   PlotDocument again;
   CHECK(again.read(FileSystem::join(top, "two.xml"), error));
@@ -280,9 +280,9 @@ int main()
   }
 
   // relative paths
-  CHECK(PlotDocument::relativePath("/a/b/c.cap", "/a/b") == "c.cap");
-  CHECK(PlotDocument::relativePath("/a/x/c.cap", "/a/b") == "../x/c.cap");
-  CHECK(PlotDocument::relativePath("/q/c.cap", "/a/b/c/d") == "/q/c.cap");
+  CHECK(PlotDocument::relativePath("/a/b/c.datum", "/a/b") == "c.datum");
+  CHECK(PlotDocument::relativePath("/a/x/c.datum", "/a/b") == "../x/c.datum");
+  CHECK(PlotDocument::relativePath("/q/c.datum", "/a/b/c/d") == "/q/c.datum");
 
   std::printf("TestPlotDocument: %d checks, %d failures\n", nChecks, nFailures);
   return nFailures == 0 ? 0 : 1;

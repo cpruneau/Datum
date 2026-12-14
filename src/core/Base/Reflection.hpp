@@ -237,7 +237,7 @@ namespace Datum
   public:
   //! @brief The registry. @return registry
   static Registry & instance();
-  //! @brief Class of a name. @param name full name (CAP::X, written before Datum 1.0, is Datum::X), or the name without
+  //! @brief Class of a name. @param name full name, or the name without
   //! namespaces if it is unique @return class, or null
   const ClassInfo * find(const std::string & name) const;
   //! @brief Class of a C++ type. @param type type @return class, or null

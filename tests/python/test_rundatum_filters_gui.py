@@ -259,7 +259,7 @@ class TestPanel(unittest.TestCase):
         F.list_maps = lambda path, program=None: list(listed)
         try:
             with tempfile.TemporaryDirectory() as d:
-                path = os.path.join(d, "Maps.cap")
+                path = os.path.join(d, "Maps.datum")
                 open(path, "w").close()
                 maps = self.panel.maps
                 maps.set_file(path)

@@ -61,7 +61,7 @@ struct HasLoadFromXml<T, std::void_t<decltype(std::declval<T&>().loadFromXml(std
   //! a folder per task and a sub-folder per object (saveToFolders()), and imports them (IMPORT) from one input file in
   //! the same way (loadFromFolders(); see Datum.cxx). Other types: for PARTICLE_DB, relative import paths are taken in
   //! $DATUM_DATABASE_PATH.
-  //! Files ending in .datum or .cap (or .root, read as .datum) are Datum files; a PARTICLE_DB is read from an XML file (.xml) holding
+  //! Files ending in .datum (or .root, read as .datum) are Datum files; a PARTICLE_DB is read from an XML file (.xml) holding
   //! the particles and their decay modes (see ParticleDbXml).
     //!
   //! @tparam MANAGED type of the managed objects (a ManagedObject)
@@ -174,8 +174,7 @@ struct HasLoadFromXml<T, std::void_t<decltype(std::declval<T&>().loadFromXml(std
   
   
   //!
-  //! @brief Whether a file name designates a Datum file: names ending with ".datum" or ".cap" (written by CAP, before
-  //! Datum 1.0), and names ending with ".root" (from
+  //! @brief Whether a file name designates a Datum file: names ending with ".datum", and names ending with ".root" (from
   //! configurations written for the ROOT version, read and written as Datum files, see datumFileName()).
   //! @param fileName file name @return true for a Datum file
   //!
@@ -608,7 +607,7 @@ struct HasLoadFromXml<T, std::void_t<decltype(std::declval<T&>().loadFromXml(std
     else
       {
       throw Exception(String("Cannot import ")+_typeName+" objects from "+importFileName
-                      +": a Datum file (.datum, .cap, .root) or, for PARTICLE_DB, an XML file (.xml) is expected",__FUNCTION__);
+                      +": a Datum file (.datum, .root) or, for PARTICLE_DB, an XML file (.xml) is expected",__FUNCTION__);
       }
     
     }

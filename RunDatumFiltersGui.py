@@ -978,7 +978,7 @@ class MapsEditor:
         root = os.path.dirname(os.path.abspath(__file__))
         options = dict(parent=self.panel, title="Maps file (efficiencies and smearers)",
                        initialdir=os.path.dirname(current) if current else root,
-                       filetypes=[("Datum files", "*.datum *.cap *.root"), ("All files", "*")])
+                       filetypes=[("Datum files", "*.datum *.root"), ("All files", "*")])
         if sys.platform == "darwin":
             options.pop("filetypes")
         name = filedialog.askopenfilename(**options)
@@ -989,8 +989,6 @@ class MapsEditor:
         """Open the maps file (or a new one) in the Detector Maps window of DatumGui (bin/DatumGui --maps)."""
         root = os.path.dirname(os.path.abspath(__file__))
         program = os.path.join(root, "bin", "DatumGui")
-        if not os.path.exists(program) and os.path.exists(os.path.join(root, "bin", "CapGui")):
-            program = os.path.join(root, "bin", "CapGui")              # built before it was named DatumGui
         if not os.path.isfile(program):
             messagebox.showerror("DatumGui", "bin/DatumGui not found: build Datum with the GUI first (BuildDatum).",
                                  parent=self.panel)

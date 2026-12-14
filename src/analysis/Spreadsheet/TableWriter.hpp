@@ -30,8 +30,8 @@ namespace Datum
 //! the header can be written as a comment line ("# a b c"; see commentHeader) so that programs reading only numbers
 //! (Table2D::readText()) still read the file. In kSemicolon files the decimal separator is kept a point.
 //!
-//! <b>Binary</b>: .dtb (or any extension but .datum and .cap): one Table2D record (Table2D::saveBinary(), exact,
-//! names included); .datum and .cap: a Datum file whose folder holds the table.
+//! <b>Binary</b>: .dtb (or any extension but .datum): one Table2D record (Table2D::saveBinary(), exact,
+//! names included); .datum: a Datum file whose folder holds the table.
 //!
 //! <b>Excel</b> (kXlsx): an Office Open XML workbook with one sheet named after the table, the header row in bold and
 //! frozen, numbers written exactly (17 significant digits), missing values as empty cells. The file is a zip archive

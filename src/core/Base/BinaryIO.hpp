@@ -238,7 +238,7 @@ inline std::vector<double> readDoubles(BinaryReader & r)
 //! @name Binary records and files
 //!
 //! Objects are saved as records, one after the other in a file or stream:
-//!   tag (4 bytes, "DTM" + one letter identifying the class; "CAP" + the letter in files written before Datum 1.0), format version (1 byte), payload length (varint),
+//!   tag (4 bytes, "DTM" + one letter identifying the class), format version (1 byte), payload length (varint),
 //!   payload, CRC-32 of the payload (4 bytes, little-endian).
 //! The payload always starts with the object's name (a string, empty if the class has no name).
 //! Records of other classes are skipped when reading, so one file can hold objects of several classes.
@@ -315,14 +315,12 @@ inline void expandBinaryPayload(unsigned int & version, std::string & payload, c
   catch (Exception &) { throw FileException(where,"Malformed compressed binary record","expandBinaryPayload()"); }
 }
 
-//! @brief Check the tag of a record and return it: "DTM" + one letter, or "CAP" + the letter in files written before
-//! Datum 1.0, returned as "DTM" + the letter. @param t first 4 bytes of the record @param tag output: the tag
+//! @brief Check the tag of a record and return it: "DTM" + one letter. @param t first 4 bytes of the record
+//! @param tag output: the tag
 //! @return false if the bytes are not the tag of a record
 inline bool readBinaryTag(const char * t, std::string & tag)
 {
-  bool current = t[0]=='D' && t[1]=='T' && t[2]=='M';
-  bool former  = t[0]=='C' && t[1]=='A' && t[2]=='P';
-  if (!current && !former) return false;
+  if (!(t[0]=='D' && t[1]=='T' && t[2]=='M')) return false;
   tag.assign("DTM");
   tag += t[3];
   return true;

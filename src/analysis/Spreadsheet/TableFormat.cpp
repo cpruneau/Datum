@@ -42,7 +42,7 @@ TableFormat::Type TableFormat::fromFileName(const String & fileName)
   if (e==".csv")                              return kCsv;
   if (e==".tsv" || e==".tab")                 return kTab;
   if (e==".ssv")                              return kSemicolon;
-  if (e==".dtb" || e==".datum" || e==".cap")  return kBinary;
+  if (e==".dtb" || e==".datum")  return kBinary;
   if (e==".xlsx")                             return kXlsx;
   return kAuto;
 }
@@ -83,7 +83,7 @@ char TableFormat::separator(Type type)
 
 std::vector<String> TableFormat::readableExtensions()
 {
-  return { ".csv", ".tsv", ".tab", ".ssv", ".txt", ".dat", ".dtb", ".datum", ".cap" };
+  return { ".csv", ".tsv", ".tab", ".ssv", ".txt", ".dat", ".dtb", ".datum" };
 }
 
 std::vector<String> TableFormat::writableExtensions()

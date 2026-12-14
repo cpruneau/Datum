@@ -7,23 +7,12 @@
 ################################################################################################
 
 ################################################################################################
-# Build options (set with -D<option>=ON|OFF, or with the BuildDatum.py GUI): DATUM_WITH_... and DATUM_..._DIR. The names
-# of CAP (CAP_WITH_..., CAP_..._DIR) are still accepted when the new ones are not given.
+# Build options (set with -D<option>=ON|OFF, or with the BuildDatum.py GUI): DATUM_WITH_... and DATUM_..._DIR.
 # The core modules (Base, Math, Particles, Global, ParticleSingle, ParticlePair, ParticlePair3D, PtPt, NuDyn,
 # ParticleFlow, Spherocity, SubSample, Performance, Spreadsheet, BasicEventGen) are always built.
 ################################################################################################
 cmake_minimum_required(VERSION 3.14)   # 3.14: generator expressions in install(CODE)
 
-foreach(module THERMINATOR3 LATEX GRAPHICS GUI ROOT JETS EPOS PHSD PYTHIA8 HERWIG GLAUBER SHERPA THERMALFIST)
-  if(DEFINED CAP_WITH_${module} AND NOT DEFINED DATUM_WITH_${module})
-    set(DATUM_WITH_${module} "${CAP_WITH_${module}}" CACHE BOOL "Set from CAP_WITH_${module}")
-  endif()
-endforeach()
-foreach(prefix PYTHIA8_DIR HERWIG_DIR FASTJET_DIR SHERPA_DIR THERMALFIST_DIR)
-  if(DEFINED CAP_${prefix} AND NOT DEFINED DATUM_${prefix})
-    set(DATUM_${prefix} "${CAP_${prefix}}" CACHE PATH "Set from CAP_${prefix}")
-  endif()
-endforeach()
 
 option(DATUM_WITH_THERMINATOR3 "Build the Therminator3 module (thermal model event generator)" ON)
 option(DATUM_WITH_LATEX        "Build the Latex module (LaTeX documents of results)"           ON)
@@ -103,14 +92,9 @@ add_compile_options(-Wall -Wextra -pedantic)
 get_filename_component(DATUM_TOP_DIR "${CMAKE_SOURCE_DIR}" DIRECTORY)   # the CAP8.0 directory
 
 ################################################################################################
-# Install directories: $DATUM_LIB_PATH and $DATUM_BIN_PATH (or CAP_..., their former names; see SetupDatum.sh), by default <Datum>/lib and
+# Install directories: $DATUM_LIB_PATH and $DATUM_BIN_PATH (see SetupDatum.sh), by default <Datum>/lib and
 # <Datum>/bin
 ################################################################################################
-foreach(variable LIB_PATH BIN_PATH)
-  if("$ENV{DATUM_${variable}}" STREQUAL "" AND NOT "$ENV{CAP_${variable}}" STREQUAL "")
-    set(ENV{DATUM_${variable}} "$ENV{CAP_${variable}}")
-  endif()
-endforeach()
 if("$ENV{DATUM_LIB_PATH}" STREQUAL "")
   set(ENV{DATUM_LIB_PATH} "${DATUM_TOP_DIR}/lib/")   # read by the install() commands of the modules
   message(WARNING "DATUM_LIB_PATH is not set (source SetupDatum.sh): the libraries will be installed in $ENV{DATUM_LIB_PATH}")
@@ -127,17 +111,6 @@ endif()
 # of the installed copy: a target linked and installed within the same second then makes the next install fail
 # ("install_name_tool: ... would duplicate path", "no LC_RPATH load command"). Removed first, it is always copied.
 ################################################################################################
-################################################################################################
-# datum_install_alias(<target> <old name> <destination>): the program installed under its former name too (a symbolic
-# link to it), so that scripts and habits using the names of CAP keep working (CAP -> Datum, CapShell -> DatumShell...).
-################################################################################################
-function(datum_install_alias target old destination)
-  install(CODE "
-    file(REMOVE \"${destination}/${old}\")
-    file(CREATE_LINK \"$<TARGET_FILE_NAME:${target}>\" \"${destination}/${old}\" SYMBOLIC)
-    message(STATUS \"Installing: ${destination}/${old} -> $<TARGET_FILE_NAME:${target}>\")")
-endfunction()
-
 function(datum_install target kind destination)
   if(kind STREQUAL "BUNDLE")
     set(installed "${destination}/$<TARGET_FILE_NAME:${target}>.app/Contents/MacOS/$<TARGET_FILE_NAME:${target}>")
@@ -318,7 +291,7 @@ endif()
 if(DATUM_WITH_JETS)
   # bin/fastjet-config: only an installed FastJet has it (the source tree also holds include/fastjet/ClusterSequence.hh)
   datum_resolve_prefix(DATUM_FASTJET_DIR "FastJet" "bin/fastjet-config"
-                     BUNDLED "external/fastjet" "../Fastjet/install" "fastjet*" "external/fastjet*" ENV DATUM_FASTJET_PATH CAP_FASTJET_PATH FASTJET TOOL fastjet-config)
+                     BUNDLED "external/fastjet" "../Fastjet/install" ENV DATUM_FASTJET_PATH FASTJET TOOL fastjet-config)
   find_library(DATUM_FASTJET_LIBRARY NAMES fastjet PATHS "${DATUM_FASTJET_DIR}/lib" NO_DEFAULT_PATH)
   if(NOT DATUM_FASTJET_LIBRARY)
     message(FATAL_ERROR "FastJet: no libfastjet in ${DATUM_FASTJET_DIR}/lib (is FastJet built and installed?)")
@@ -346,7 +319,7 @@ endif()
 ################################################################################################
 if(DATUM_WITH_PYTHIA8)
   datum_resolve_prefix(DATUM_PYTHIA8_DIR "Pythia8" "include/Pythia8/Pythia.h"
-                     BUNDLED "pythia8*" "external/pythia8*" ENV DATUM_PYTHIA8_PATH CAP_PYTHIA8_PATH PYTHIA8 TOOL pythia8-config)
+                     BUNDLED "pythia8*" "external/pythia8*" ENV DATUM_PYTHIA8_PATH PYTHIA8 TOOL pythia8-config)
   find_library(DATUM_PYTHIA8_LIBRARY NAMES pythia8 PATHS "${DATUM_PYTHIA8_DIR}/lib" NO_DEFAULT_PATH)
   if(NOT DATUM_PYTHIA8_LIBRARY)
     message(FATAL_ERROR "Pythia8: no libpythia8 in ${DATUM_PYTHIA8_DIR}/lib (is Pythia8 built?)")
@@ -363,7 +336,7 @@ endif()
 
 if(DATUM_WITH_HERWIG)
   datum_resolve_prefix(DATUM_HERWIG_DIR "Herwig" "include/Herwig/API/HerwigAPI.h"
-                     BUNDLED "../Herwig/install" "Herwig*" "herwig*" "external/Herwig*" "external/herwig*" ENV DATUM_HERWIG_PATH CAP_HERWIG_PATH HERWIG_DIR
+                     BUNDLED "../Herwig/install" "Herwig*" "herwig*" "external/Herwig*" "external/herwig*" ENV DATUM_HERWIG_PATH HERWIG_DIR
                      TOOL Herwig-config)
   if(EXISTS "${CMAKE_SOURCE_DIR}/models/Herwig/CMakeLists.txt")
     include_directories(SYSTEM "${DATUM_HERWIG_DIR}/include")   # external headers: their warnings are not shown
@@ -380,13 +353,13 @@ endif()
 if(DATUM_WITH_SHERPA)
   datum_resolve_prefix(DATUM_SHERPA_DIR "Sherpa" "include/SHERPA-MC/SHERPA/Main/Sherpa.H"
                      BUNDLED "../Sherpa/install" "Sherpa*" "sherpa*" "external/Sherpa*" "external/sherpa*"
-                     ENV DATUM_SHERPA_PATH CAP_SHERPA_PATH SHERPA_DIR TOOL Sherpa-config)
+                     ENV DATUM_SHERPA_PATH SHERPA_DIR TOOL Sherpa-config)
   message(WARNING "Sherpa was found in ${DATUM_SHERPA_DIR}, but Datum has no interface to Sherpa yet: nothing is built for it.")
 endif()
 
 if(DATUM_WITH_THERMALFIST)
   datum_resolve_prefix(DATUM_THERMALFIST_DIR "Thermal-FIST" "include/HRGBase.h"
-                     BUNDLED "../Thermal-FIST" "Thermal-FIST*" "external/Thermal-FIST*" ENV DATUM_THERMALFIST_PATH CAP_THERMALFIST_PATH THERMALFIST_DIR)
+                     BUNDLED "../Thermal-FIST" "Thermal-FIST*" "external/Thermal-FIST*" ENV DATUM_THERMALFIST_PATH THERMALFIST_DIR)
   message(WARNING "Thermal-FIST was found in ${DATUM_THERMALFIST_DIR}, but Datum has no interface to Thermal-FIST yet: "
                   "nothing is built for it.")
 endif()
@@ -395,11 +368,10 @@ endif()
 # Datum executable
 ################################################################################################
 add_executable(Datum Datum.cxx)
-set_target_properties(Datum PROPERTIES OUTPUT_NAME Datum)          # bin/Datum (bin/CAP: a link to it)
+set_target_properties(Datum PROPERTIES OUTPUT_NAME Datum)          # bin/Datum
 set_target_properties(Datum PROPERTIES INSTALL_RPATH "$ENV{DATUM_LIB_PATH}")   # runs without SetupDatum.sh (DYLD_LIBRARY_PATH)
 target_link_libraries(Datum PUBLIC ${DATUM_LINKED_MODULES})
 datum_install(Datum RUNTIME "${DATUM_INSTALL_BIN_DIR}")
-datum_install_alias(Datum CAP "${DATUM_INSTALL_BIN_DIR}")
 
 # DatumGui (File > New from Data), PlotEditor and PlotHistos (--template) configure the tasks of workflows (without
 # running them): they need all the task classes

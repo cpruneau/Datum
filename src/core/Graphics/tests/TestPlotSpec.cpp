@@ -38,7 +38,7 @@ void check(bool ok, const std::string & what, int line)
 
 const char * kSpec = R"XML(<?xml version="1.0"?>
 <PlotHistos version="1">
-  <Input id="data" file="input.cap"/>
+  <Input id="data" file="input.datum"/>
   <Output directory="out" pdf="book.pdf" pptx="slides.pptx" title="Test"/>
   <Window title="First" width="1000" height="700" columns="2" rows="1">
     <Canvas name="spectra" title="Spectra" width="800" height="400" columns="2" rows="1" file="spectra.pdf">
@@ -76,7 +76,7 @@ int main()
   char buffer[] = "/tmp/DatumTestPlotSpec.XXXXXX";
   String top(mkdtemp(buffer));
   {
-    DatumFile out(FileSystem::join(top, "input.cap"), File::kWriteOnly);
+    DatumFile out(FileSystem::join(top, "input.datum"), File::kWriteOnly);
     out.setFolderName("run");
     MATH::Histogram * gauss = new MATH::Histogram("gauss", "Gaussian", 60, -3.0, 3.0);
     MATH::Histogram * flat  = new MATH::Histogram("flat", "Flat", 10, 0.0, 1.0);
@@ -168,7 +168,7 @@ int main()
   {
   const char * rebinSpec = R"XML(<?xml version="1.0"?>
 <PlotHistos version="1">
-  <Input id="data" file="input.cap"/>
+  <Input id="data" file="input.datum"/>
   <Window title="Rebinned">
     <Canvas name="rebinned" columns="3" rows="1">
       <Graph><Histogram input="data" path="singles/flat" rebin="3"/></Graph>

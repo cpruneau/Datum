@@ -112,7 +112,7 @@ endif()
 # in src/CMakeLists.txt (File > New from Data configures workflows, see PlotCatalog.hpp)
 add_executable(DatumGui DatumGuiMain.cpp PlotCatalog.cpp)
 set_target_properties(DatumGui PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON
-                      OUTPUT_NAME DatumGui)                  # bin/DatumGui (bin/CapGui: a link to it)
+                      OUTPUT_NAME DatumGui)                  # bin/DatumGui
 target_link_libraries(DatumGui PRIVATE DatumGuiCore)
 
 # ---- PlotHistos: the outputs of a plot file in batch mode, or DatumGui on it (see PlotHistos.C)
@@ -132,8 +132,8 @@ datum_install(PlotEditor RUNTIME "${DATUM_INSTALL_BIN_DIR}")
 
 if(APPLE)
   # macOS: DatumGui.app, an application bundle that can be opened from the Finder or the Dock. Started that way it
-  # gets none of the environment of SetupDatum.sh, so it finds the libraries through its rpath. bin/DatumGui (and
-  # bin/CapGui, its former name) are symbolic links to the executable in the bundle, for use from a terminal.
+  # gets none of the environment of SetupDatum.sh, so it finds the libraries through its rpath. bin/DatumGui is a
+  # symbolic link to the executable in the bundle, for use from a terminal.
   set(MACOSX_BUNDLE_BUNDLE_NAME          "DatumGui")
   set(MACOSX_BUNDLE_GUI_IDENTIFIER       "Datum.DatumGui")
   set(DATUM_GUI_VERSION "${PROJECT_VERSION}")
@@ -147,14 +147,11 @@ if(APPLE)
     MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/Info.plist.in"
     INSTALL_RPATH            "$ENV{DATUM_LIB_PATH}")
   datum_install(DatumGui BUNDLE "${DATUM_INSTALL_BIN_DIR}")
-  foreach(link DatumGui CapGui)
-    install(CODE "
-      file(REMOVE \"${DATUM_INSTALL_BIN_DIR}/${link}\")
-      file(CREATE_LINK \"DatumGui.app/Contents/MacOS/DatumGui\" \"${DATUM_INSTALL_BIN_DIR}/${link}\" SYMBOLIC)
-      message(STATUS \"Installing: ${DATUM_INSTALL_BIN_DIR}/${link} -> DatumGui.app/Contents/MacOS/DatumGui\")")
-  endforeach()
+  install(CODE "
+    file(REMOVE \"${DATUM_INSTALL_BIN_DIR}/DatumGui\")
+    file(CREATE_LINK \"DatumGui.app/Contents/MacOS/DatumGui\" \"${DATUM_INSTALL_BIN_DIR}/DatumGui\" SYMBOLIC)
+    message(STATUS \"Installing: ${DATUM_INSTALL_BIN_DIR}/DatumGui -> DatumGui.app/Contents/MacOS/DatumGui\")")
 else()
   set_target_properties(DatumGui PROPERTIES INSTALL_RPATH "$ENV{DATUM_LIB_PATH}")
   datum_install(DatumGui RUNTIME "${DATUM_INSTALL_BIN_DIR}")
-  datum_install_alias(DatumGui CapGui "${DATUM_INSTALL_BIN_DIR}")
 endif()

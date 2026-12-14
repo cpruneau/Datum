@@ -112,7 +112,7 @@ int main()
   CHECK(tree.get<MATH::Histogram>("a")!=nullptr && tree.get<MATH::Profile>("singles/p")!=nullptr);
   CHECK(skipped.size()==1 && skipped[0].str().find("graph")!=std::string::npos);
   // saved as a Datum file, read back lazily, exported to ROOT
-  String datumPath = top.join("imported.cap");
+  String datumPath = top.join("imported.datum");
   {
     DatumFile out(datumPath, File::kWriteOnly);
     out = tree;

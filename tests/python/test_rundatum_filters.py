@@ -50,7 +50,7 @@ def library():
     lib.add(F.FilterDef("PARTICLE_FILTER", "PiM", "pi-", [F.Condition("PDG", F.VALUE, -211)]))
     lib.add(F.FilterDef("PARTICLE_FILTER", "Unused", "", [F.Condition("CHARGE", F.VALUE, 1)]))
     lib.add(F.FilterDef("PARTICLE_EFFICIENCY", "Eff", "", parameters={"pt_nbins": "50"}))   # parameters ignored
-    F.set_maps_file(lib, "/data/maps/Maps.cap")
+    F.set_maps_file(lib, "/data/maps/Maps.datum")
     return lib
 
 
@@ -155,7 +155,7 @@ class TestKeys(unittest.TestCase):
         self.assertEqual((e["PARTICLE_EFFICIENCY:IMPORT"], e["PARTICLE_EFFICIENCY:CREATE"], e["PARTICLE_EFFICIENCY:EXPORT"]),
                          ("true", "false", "false"))
         self.assertEqual((e["PARTICLE_EFFICIENCY:IMPORT:PATH"], e["PARTICLE_EFFICIENCY:IMPORT:FILE_NAME"]),
-                         ("/data/maps", "Maps.cap"))
+                         ("/data/maps", "Maps.datum"))
         self.assertEqual(subs["Datum::ParticleSmearerCreator"]["PARTICLE_SMEARER:IMPORT"], "false")   # none: not opened
 
     def test_settings(self):
@@ -595,7 +595,7 @@ class TestKeys(unittest.TestCase):
         F.default_event_settings(gen, TEMPLATES)
         F.default_event_settings(single, TEMPLATES)
         gen.param("EVENT:EXPORT").value = "true"
-        gen.param("EVENT:EXPORT:FILE_NAME").value = "events.cap"
+        gen.param("EVENT:EXPORT:FILE_NAME").value = "events.datum"
         copies = F.prepared_for_writing(tasks, library(), TEMPLATES, RunDatum.Param, RunDatum.TaskConfig)
         g, s = values(copies[1].children[0]), values(copies[1].children[1])
         self.assertEqual((g["EVENT:CREATE"], g["EVENT:USE"], g["EVENT:EXPORT"]), ("true", "false", "true"))
@@ -614,21 +614,21 @@ class TestKeys(unittest.TestCase):
     def test_job_files(self):
         """The files of the job: keys of the task Datum runs, in the RUNDATUM element too; read back."""
         lib = library()
-        lib.job.update({"OUTPUT_FILE": "fill.cap"})
+        lib.job.update({"OUTPUT_FILE": "fill.datum"})
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "w.xml")
             RunDatum.write_workflow(path, workflow(), lib, TEMPLATES)
             top = ET.parse(path).getroot().find("TASK")
             keys = {p.get("name"): p.text for g in top.findall("GROUP") if g.get("name") == "JOB"
                     for p in g.findall("PARAMETER")}
-            self.assertEqual(keys, {"OUTPUT_FILE": "fill.cap"})
+            self.assertEqual(keys, {"OUTPUT_FILE": "fill.datum"})
             _, lib2, warnings = RunDatum.load_workflow_with_filters(path, TEMPLATES)
-            self.assertEqual(lib2.job, {"OUTPUT_FILE": "fill.cap", "INPUT_FILE": "", "INPUT_PATH": ""})
+            self.assertEqual(lib2.job, {"OUTPUT_FILE": "fill.datum", "INPUT_FILE": "", "INPUT_PATH": ""})
             tree = ET.parse(path)
             tree.getroot().remove(tree.getroot().find("RUNDATUM"))     # from the keys alone
             tree.write(path)
             _, lib3, warnings = RunDatum.load_workflow_with_filters(path, TEMPLATES)
-            self.assertEqual(lib3.job["OUTPUT_FILE"], "fill.cap")
+            self.assertEqual(lib3.job["OUTPUT_FILE"], "fill.datum")
             self.assertEqual(warnings, [])
 
     def test_check_job(self):
@@ -637,9 +637,9 @@ class TestKeys(unittest.TestCase):
         F.set_histogram_mode(single, TEMPLATES, F.DERIVED)
         lib = library()
         self.assertIn("Single imports histograms: name the input file", "\n".join(F.check_job(tasks, lib, TEMPLATES)))
-        lib.job.update({"INPUT_FILE": "a.cap", "OUTPUT_FILE": "a.cap"})
+        lib.job.update({"INPUT_FILE": "a.datum", "OUTPUT_FILE": "a.datum"})
         self.assertIn("are the same file", "\n".join(F.check_job(tasks, lib, TEMPLATES)))
-        lib.job["OUTPUT_FILE"] = "b.cap"
+        lib.job["OUTPUT_FILE"] = "b.datum"
         self.assertEqual(F.check_job(tasks, lib, TEMPLATES), [])
 
     def test_obsolete_keys(self):
@@ -648,7 +648,7 @@ class TestKeys(unittest.TestCase):
         a = task("LegacySingleAnalyzer", "PSA")
         it.children = [a]
         a.params += [RunDatum.Param("HISTOGRAM_1:EXPORT", "bool", "true"),
-                     RunDatum.Param("HISTOGRAM_1:EXPORT:FILE_NAME", "string", "x.cap")]
+                     RunDatum.Param("HISTOGRAM_1:EXPORT:FILE_NAME", "string", "x.datum")]
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "old.xml")
             RunDatum.write_workflow(path, [it])
@@ -1103,7 +1103,7 @@ class TestMaps(unittest.TestCase):
         self.assertEqual(removed, {"PARTICLE_EFFICIENCY": ["Eff"], "PARTICLE_SMEARER": []})
         self.assertEqual((lib.names("PARTICLE_EFFICIENCY"), lib.names("PARTICLE_SMEARER")), (["EffPi"], ["Smear"]))
         with self.assertRaises(RuntimeError):
-            F.list_maps("/no/such/Maps.cap")
+            F.list_maps("/no/such/Maps.datum")
 
     def test_modes_and_grids(self):
         lib = library()

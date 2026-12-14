@@ -48,7 +48,7 @@ namespace Datum
   //!     <Canvases columns="1" rows="1" toolbars="true"/>          <!-- n x m canvas panes -->
   //!     <Graphs columns="1" rows="1" legend="true" logX="false" logY="false" mode="add" keepShapes="true"
   //!             colorPalette="default" markerPalette="default" shadingPalette="viridis"/>  <!-- per new canvas -->
-  //!     <Files directory="" extensions=".datum .cap .root .xml"/>
+  //!     <Files directory="" extensions=".datum .root .xml"/>
   //!     <Browser visible="true" docked="true"/>                   <!-- docked: in the main window -->
   //!     <Demo enabled="false"/>                                <!-- true: demonstration objects at startup -->
   //!     <Latex enabled="true" bin="" preamble="\usepackage{amsmath,amssymb}" rootSyntax="true"/>  <!-- bin: "" to search -->
@@ -73,7 +73,7 @@ namespace Datum
   String directory;   //!< folder where the file dialogs start (empty: the current folder)
   String dataDirectory;          //!< Data I/O default folder: shown by the file browsers at startup (empty: the current folder)
   String calibrationDirectory;   //!< Calibration I/O default folder: where calibration files are read and written (empty: the current folder)
-  std::vector<String> extensions{".datum", ".cap", ".root"};   // .root: only when DatumGui is built with ROOT files   //!< types listed by the Open dialog (only those DatumGui can open are used)
+  std::vector<String> extensions{".datum", ".root"};   // .root: only when DatumGui is built with ROOT files   //!< types listed by the Open dialog (only those DatumGui can open are used)
   bool   demo         = false;  //!< show the demonstration objects at startup (otherwise the canvases start empty)
   bool   latex        = true;   //!< typeset the texts with '$' or '\' by LaTeX (see GRAPHICS::LatexRenderer)
   String latexBin;              //!< directory of latex and dvisvgm (empty: looked for)
@@ -95,8 +95,7 @@ namespace Datum
   //! (functions, data points, and later the contents of the files opened) and keeps the undo/redo history.
   //!
   //! Command line: DatumGui [--config file.xml] [file ...]
-  //! Without --config, the configuration is $HOME/.DatumGui.xml if it exists ($HOME/.CapGui.xml, that of CapGui, if it
-  //! exists), otherwise \<Datum\>/config/DatumGui.xml.
+  //! Without --config, the configuration is $HOME/.DatumGui.xml if it exists, otherwise \<Datum\>/config/DatumGui.xml.
   //!
   class DatumApp : public ActionListener
   {
@@ -197,9 +196,9 @@ namespace Datum
   //! converted from a ROOT file). @param target file or tree @param folderPath folder ("" for the whole file)
   void saveCopy(int target, const String & folderPath);
   //! @brief Write a copy of a file or folder to a new Datum file. @param target file or tree @param folderPath folder
-  //! @param fileName Datum file (".datum" added if it has neither ".datum" nor ".cap") @return true on success
+  //! @param fileName Datum file (".datum" added if missing) @return true on success
   bool saveCopyTo(int target, const String & folderPath, const String & fileName);
-  //! @brief Save an editable tree to a Datum file (".datum" added if it has neither ".datum" nor ".cap"); the tree then takes its name.
+  //! @brief Save an editable tree to a Datum file (".datum" added if missing); the tree then takes its name.
   //! @param target tree @param fileName file @return false if it cannot be saved (an open file, a write error)
   bool saveTreeTo(int target, const String & fileName);
   //! @brief Show an object of an open file in the current graph (added or replacing, see CanvasPane::Mode).

@@ -102,8 +102,8 @@ def lists_of_kind(kind):
     """Kinds of the lists choosing objects of a kind of the library: the kind and its aliases."""
     return [kind] + [alias for alias, target in ALIAS_KINDS.items() if target == kind]
 SELECTIONS_ROOT = "DatumSelections"
-SELECTIONS_ROOTS = (SELECTIONS_ROOT, "CapSelections")     # CapSelections: selection files written by CAP (before Datum 1.0)
-WORKFLOW_ROOTS = ("Datum", "CAP")                         # CAP: workflows written before Datum 1.0
+SELECTIONS_ROOTS = (SELECTIONS_ROOT,)
+WORKFLOW_ROOTS = ("Datum",)
 #: Kinds defined by conditions (the others by parameters).
 CONDITION_KINDS = ("EVENT_FILTER", "PARTICLE_FILTER", "JET_FILTER", "JET_PAIR_FILTER")
 #: Kinds of the optional modules: their creator is written only when the library has objects of the kind (the jet
@@ -1772,9 +1772,8 @@ def check_choices(tasks, library, templates):
 # ------------------------------------------------------------------------------------------------------------------
 
 def find_rundatum_element(root):
-    """The RUNDATUM element of a workflow (RUNCAP in the workflows written before Datum 1.0), or None."""
-    element = root.find("RUNDATUM")
-    return element if element is not None else root.find("RUNCAP")
+    """The RUNDATUM element of a workflow, or None."""
+    return root.find("RUNDATUM")
 
 
 def object_element(o):
@@ -2051,8 +2050,6 @@ MAPS_KINDS = ("PARTICLE_EFFICIENCY", "PARTICLE_SMEARER")
 MAPS_LABELS = {"PARTICLE_EFFICIENCY": "Particle efficiency", "PARTICLE_SMEARER": "Particle smearer"}
 #: Program listing the objects of a maps file.
 DATUM_PROGRAM = os.path.join(os.path.dirname(os.path.abspath(__file__)), "bin", "Datum")
-if not os.path.exists(DATUM_PROGRAM) and os.path.exists(os.path.join(os.path.dirname(DATUM_PROGRAM), "CAP")):
-    DATUM_PROGRAM = os.path.join(os.path.dirname(DATUM_PROGRAM), "CAP")      # built before the program was named Datum
 #: How a task uses the efficiencies (or smearers) it chooses, by the number of names chosen (see EventProcessor::
 #: objectFor() in Datum): none, one for all the particles, or one per event filter and particle filter.
 NO_MAPS, ONE_FOR_ALL, PER_FILTERS = "none", "one", "per filters"

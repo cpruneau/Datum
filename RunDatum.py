@@ -78,7 +78,7 @@ of their filters. write_workflow() writes their keys in the tasks (the first tas
 library in a RUNDATUM element next to the TASK element; load_workflow_with_filters() reads them back, also from files
 without RUNDATUM element.
 
-The settings are saved in <Datum>/.RunDatum.json (those of RunCAP.py, .RunCAP.json, are read when it does not exist). Requires Python 3.7+ with tkinter (on macOS with Homebrew Python:
+The settings are saved in <Datum>/.RunDatum.json. Requires Python 3.7+ with tkinter (on macOS with Homebrew Python:
 brew install python-tk).
 """
 
@@ -104,13 +104,10 @@ import RunDatumSubSamples as subsamples
 DATUM_DIR = os.path.dirname(os.path.abspath(__file__))
 BIN_DIR = os.path.join(DATUM_DIR, "bin")
 DATUM_EXE = os.path.join(BIN_DIR, "Datum")
-if not os.path.exists(DATUM_EXE) and os.path.exists(os.path.join(BIN_DIR, "CAP")):
-    DATUM_EXE = os.path.join(BIN_DIR, "CAP")      # built before the program was named Datum
 TEMPLATES_DIR = os.path.join(DATUM_DIR, "DB", "Templates")
 TEMPLATES_STAMP = os.path.join(TEMPLATES_DIR, ".generated")
 TEMPLATES_STAGING = os.path.join(TEMPLATES_DIR, ".new")     # bin/Datum writes the templates here first
 SETTINGS_FILE = os.path.join(DATUM_DIR, ".RunDatum.json")
-LEGACY_SETTINGS_FILE = os.path.join(DATUM_DIR, ".RunCAP.json")     # of RunCAP.py, read if the new one does not exist
 
 #: Report levels of a task (Datum::Object).
 SEVERITIES = ["TRACE", "DEBUG0", "DEBUG1", "DEBUG2", "INFO", "WARNING", "ERROR", "FATAL"]
@@ -190,14 +187,9 @@ class TaskConfig:
         return None
 
 
-def normalize_class(cls):
-    """Class name with the namespace of Datum: CAP::X, as written in the files of CAP (before Datum 1.0), is Datum::X."""
-    return "Datum::" + cls[5:] if cls and cls.startswith("CAP::") else cls
-
-
 def short_class_name(cls):
     """Class name without namespace, as in Datum::Task::xmlTemplateName() (e.g. Datum::PtPtAnalyzer -> PtPtAnalyzer)."""
-    s = normalize_class(cls).replace("Datum::", "").replace("::", "_").replace("<", "_").replace(",", "_")
+    s = cls.replace("Datum::", "").replace("::", "_").replace("<", "_").replace(",", "_")
     return s.replace(">", "").replace(" ", "")
 
 
@@ -263,7 +255,7 @@ def load_templates(directory=TEMPLATES_DIR):
         except (ET.ParseError, OSError):
             continue
         for element in root.iter("TASK"):
-            cls = normalize_class(element.get("class"))
+            cls = element.get("class")
             if not cls:
                 continue
             binning = element.get("ptHatBinning")
@@ -294,7 +286,7 @@ def new_task(cls, templates, used_names):
 
 def task_from_element(element, templates, warnings):
     """TaskConfig (with subtasks) from a TASK element: template defaults updated with the values of the element."""
-    cls = normalize_class(element.get("class", ""))
+    cls = element.get("class", "")
     name = element.get("name", "") or short_class_name(cls)
     if cls in templates:
         t = templates[cls].clone()
@@ -997,7 +989,7 @@ def shell_text(cmd):
 
 def default_settings():
     return {
-        "output_dir": os.environ.get("DATUM_USER_HISTO_EXPORT_PATH") or os.environ.get("CAP_USER_HISTO_EXPORT_PATH") or os.path.join(DATUM_DIR, "output"),
+        "output_dir": os.environ.get("DATUM_USER_HISTO_EXPORT_PATH") or os.path.join(DATUM_DIR, "output"),
         "last_workflow": "",
         "workflow_dir": os.path.join(DATUM_DIR, "projects"),
         "geometry": "1280x960",
@@ -1007,8 +999,7 @@ def default_settings():
 def load_settings():
     s = default_settings()
     try:
-        with open(SETTINGS_FILE if os.path.exists(SETTINGS_FILE) or not os.path.exists(LEGACY_SETTINGS_FILE)
-                  else LEGACY_SETTINGS_FILE) as f:
+        with open(SETTINGS_FILE) as f:
             s.update(json.load(f))
     except (OSError, ValueError):
         pass

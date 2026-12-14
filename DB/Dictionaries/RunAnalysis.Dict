@@ -5,5 +5,5 @@ RunAnalysis:HistogramsImportFile                             : STRING     : Defa
 RunAnalysis:HistogramsExportPath                             : STRING     : Default
 RunAnalysis:HistogramsExportFile                             : STRING     : Default
 RunAnalysis:TaskName                                         : STRING     : RunAnalysis
-RunAnalysis:TaskClassName                                    : STRING     : CAP::RunAnalysis
+RunAnalysis:TaskClassName                                    : STRING     : Datum::RunAnalysis
 RunAnalysis:Severity                                         : STRING     : Info

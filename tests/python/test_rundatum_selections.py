@@ -41,7 +41,7 @@ class TestSelectionConditions(unittest.TestCase):
         events = events_stage(lib)
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "w.xml")
-            RunDatum.write_stages(path, {RunDatum.EVENTS: events}, lib, TEMPLATES, {RunDatum.EVENTS: {"OUTPUT_FILE": "a.cap"}})
+            RunDatum.write_stages(path, {RunDatum.EVENTS: events}, lib, TEMPLATES, {RunDatum.EVENTS: {"OUTPUT_FILE": "a.datum"}})
             groups = []
             for e in ET.parse(path).iter("GROUP"):
                 if e.get("name", "").startswith("CONDITION_"):

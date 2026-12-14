@@ -45,7 +45,7 @@ void usage()
 }
 
 //!
-//! Name of a file of the job: a Datum file (".datum", or ".cap" for those of CAP; a name ending with ".root" is read and written as ".datum") in the
+//! Name of a file of the job: a Datum file (".datum"; a name ending with ".root" is read and written as ".datum") in the
 //! histogram directory, unless absolute.
 //!
 Datum::String jobFile(const Datum::String & name, const Datum::String & histogramPath, Datum::String & path)

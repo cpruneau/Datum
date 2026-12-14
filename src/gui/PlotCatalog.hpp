@@ -23,7 +23,7 @@ namespace Datum
   //!
   //! @brief Catalog the histograms of sources: Datum files (their contents), or workflow files of RunDatum.py (the
   //! histograms their stages write, made empty without running them; one input per stage, its output file, in
-  //! dataDirectory). @param sources files (.datum or .cap, or .xml workflows) @param dataDirectory directory of the output files
+  //! dataDirectory). @param sources files (.datum, or .xml workflows) @param dataDirectory directory of the output files
   //! of the workflows ("": as written in them) @param catalog catalog filled @param problems what could not be read
   //! @return false if nothing could be catalogued
   //!

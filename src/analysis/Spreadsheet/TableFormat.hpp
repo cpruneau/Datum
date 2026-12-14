@@ -27,7 +27,7 @@ namespace Datum
 //! | kComma     |                     | yes  | yes   | fields separated by commas, no quoting                       |
 //! | kCsv       | .csv                | yes  | yes   | RFC 4180 CSV: commas, fields quoted with " when needed       |
 //! | kSemicolon | .ssv                | yes  | yes   | as kCsv with ';' (CSV of locales with a decimal comma)       |
-//! | kBinary    | .dtb .datum .cap    | yes  | yes   | Datum binary format (Table2D records, exact; see BinaryIO)   |
+//! | kBinary    | .dtb .datum         | yes  | yes   | Datum binary format (Table2D records, exact; see BinaryIO)   |
 //! | kXlsx      | .xlsx               | no   | yes   | Excel workbook (Office Open XML), one sheet                  |
 //!
 //! kAuto, when reading, takes the format from the extension and, for text files whose extension says nothing about

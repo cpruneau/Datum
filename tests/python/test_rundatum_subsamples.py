@@ -40,8 +40,8 @@ def workflow(n_events=100):
     events[0].param("EVENT:REQUESTED:N").value = str(n_events)
     derived = F.derived_workflow(events, TEMPLATES, RunDatum.TaskConfig)
     stages = {RunDatum.EVENTS: events, RunDatum.DERIVED: derived, RunDatum.BF: []}
-    jobs = {RunDatum.EVENTS: {"OUTPUT_FILE": "fill.cap", "INPUT_FILE": ""},
-            RunDatum.DERIVED: {"OUTPUT_FILE": "fillDerived.cap", "INPUT_FILE": "fill.cap"}, RunDatum.BF: {}}
+    jobs = {RunDatum.EVENTS: {"OUTPUT_FILE": "fill.datum", "INPUT_FILE": ""},
+            RunDatum.DERIVED: {"OUTPUT_FILE": "fillDerived.datum", "INPUT_FILE": "fill.datum"}, RunDatum.BF: {}}
     return stages, lib, jobs
 
 
@@ -153,21 +153,21 @@ class TestProduction(unittest.TestCase):
             self.assertEqual([os.path.basename(f) for f in p.files], ["sub_000.xml", "sub_001.xml", "sub_002.xml"])
             self.assertEqual(p.stages, [RunDatum.EVENTS])
             self.assertEqual(p.seeds, ["Gen:Random:Seed"])
-            self.assertEqual(p.outputs, ["fill.cap"])
+            self.assertEqual(p.outputs, ["fill.datum"])
             seeds = []
             for k, f in enumerate(p.files):
                 tops = ET.parse(f).getroot().findall("TASK")
                 self.assertEqual([t.get("stage") for t in tops], [RunDatum.EVENTS])       # event processing only
                 keys = parameters(f)
                 self.assertEqual(keys["JOB:SEED"], str(s.seed + k))
-                self.assertEqual(keys["JOB:OUTPUT_FILE"], "fill.cap")
+                self.assertEqual(keys["JOB:OUTPUT_FILE"], "fill.datum")
                 seeds.append(next(e.text for e in ET.parse(f).iter("PARAMETER") if e.get("name") == "Seed"))
             self.assertEqual(len(set(seeds)), 3)
             c = parameters(p.combine)
             self.assertEqual(c["MODE"], "JACKKNIFE")
             self.assertEqual(c["JACKKNIFE:STAGES"], "DerivedHistos")
             self.assertEqual(c["JACKKNIFE:WORKFLOW"], p.base)
-            self.assertEqual(c["HISTOGRAM:IMPORT:FILE_NAME"], "fill.cap")
+            self.assertEqual(c["HISTOGRAM:IMPORT:FILE_NAME"], "fill.datum")
             self.assertEqual(c["HISTOGRAM:EXPORT:FILE_NAME"], "fillDerived_Jackknife.datum")
             self.assertEqual(c["SUBSAMPLE:PATTERN"], "sub_*")
             self.assertEqual(c["JOB:OUTPUT_FILE"], "NONE")
@@ -188,7 +188,7 @@ class TestProduction(unittest.TestCase):
             c = parameters(p.combine)
             self.assertEqual((c["MODE"], c["JACKKNIFE:STAGES"], c["HISTOGRAM:IMPORT:FILE_NAME"],
                               c["HISTOGRAM:EXPORT:FILE_NAME"]),
-                             ("SUBSAMPLE", "NONE", "fillDerived.cap", "fillDerived_SubSample.datum"))
+                             ("SUBSAMPLE", "NONE", "fillDerived.datum", "fillDerived_SubSample.datum"))
 
     def test_pthat_bins(self):
         """pT-hat bins: one job per sub-sample and bin (<prefix>sss_pthat<kk>), each with the edges of its bin in the
@@ -271,7 +271,7 @@ class TestProduction(unittest.TestCase):
             for line in ("#SBATCH --array=0-19", "#SBATCH --partition=primary", "#SBATCH --time=04:00:00",
                          "#SBATCH --mem=4G", "#SBATCH --output=/wsu/prod/run1/logs/sub_%03a.log",
                          "module load root", "module load pythia", "export DATUM_ROOT_PATH=/wsu/CAP8.0",
-                         "DATUM=$DATUM_ROOT_PATH/bin/Datum", '[ -x "$DATUM" ] || DATUM=$DATUM_ROOT_PATH/bin/CAP',
+                         "DATUM=$DATUM_ROOT_PATH/bin/Datum",
                          "$DATUM Workflow $WORK/ sub_$K.xml $OUT/", "$DATUM DerivedHistos $WORK/ sub_$K.xml $OUT/"):
                 self.assertIn(line, text)
             self.assertNotIn("#SBATCH --account", text)
@@ -280,7 +280,7 @@ class TestProduction(unittest.TestCase):
             self.assertEqual(submit[1][1][-1], "me@grid:/wsu/prod/run1/")
             self.assertIn("sbatch submit.sbatch", submit[2][1][-1])
             self.assertIn("squeue", S.status_commands(p, s)[0][1][-1])
-            self.assertIn("/wsu/prod/run1/sub_*/fillDerived.cap", S.status_commands(p, s)[0][1][-1])
+            self.assertIn("/wsu/prod/run1/sub_*/fillDerived.datum", S.status_commands(p, s)[0][1][-1])
             fetch = S.fetch_commands(p, s)[0][1]
             self.assertEqual(fetch[-2:], ["me@grid:/wsu/prod/run1/", d + "/"])
 
@@ -311,7 +311,7 @@ class TestProductionDirectory(unittest.TestCase):
         E, D = RunDatum.EVENTS, RunDatum.DERIVED
         self.assertEqual(RunDatum.production_directory("/out", {E: {}, D: {}}),
                          os.path.join("/out", RunDatum.WRAPPER_NAME))
-        jobs = {E: {"OUTPUT_FILE": "PythiaJets.cap"}, D: {"OUTPUT_FILE": "PythiaJetsDerived.cap"}}
+        jobs = {E: {"OUTPUT_FILE": "PythiaJets.datum"}, D: {"OUTPUT_FILE": "PythiaJetsDerived.datum"}}
         self.assertEqual(RunDatum.production_directory("/out", jobs), os.path.join("/out", "PythiaJets"))
         jobs[E] = {"OUTPUT_FILE": "sub/Run.root"}
         self.assertEqual(RunDatum.production_directory("/out", jobs), os.path.join("/out", "Run"))
@@ -497,7 +497,7 @@ class TestRealRun(unittest.TestCase):
                 q = queue.Queue()
                 ok, message = S.ParallelRunner(sequences, s.parallel, env, q.put, [S.combine_command(p, RunDatum)]).run()
                 self.assertTrue(ok, message)
-                outputs = [os.path.join(d, "sub_%03d" % k, "fill.cap") for k in range(3)]
+                outputs = [os.path.join(d, "sub_%03d" % k, "fill.datum") for k in range(3)]
                 contents = set()
                 for f in outputs:
                     with open(f, "rb") as h:

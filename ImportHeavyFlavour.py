@@ -62,7 +62,7 @@ def find_pythia_xml():
     for env in ("PYTHIA8DATA",):
         if os.environ.get(env):
             candidates.append(os.path.join(os.environ[env], "ParticleData.xml"))
-    for env in ("DATUM_PYTHIA8_PATH", "CAP_PYTHIA8_PATH", "PYTHIA8"):
+    for env in ("DATUM_PYTHIA8_PATH", "PYTHIA8"):
         if os.environ.get(env):
             candidates.append(os.path.join(os.environ[env], "share", "Pythia8", "xmldoc", "ParticleData.xml"))
     candidates += ["/usr/local/opt/pythia/share/Pythia8/xmldoc/ParticleData.xml",

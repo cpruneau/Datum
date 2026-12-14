@@ -74,7 +74,7 @@ A file is a sequence of records, one per object. Each record is
     \toprule
     Field & Size & Content \\
     \midrule
-    tag & 4 bytes & \code{DTM} followed by one letter identifying the class (\code{CAP} in the files of CAP) \\
+    tag & 4 bytes & \code{DTM} followed by one letter identifying the class \\
     version & 1 byte & format version of the payload; its high bit is set when the payload is compressed \\
     length & varint & number of bytes of the payload \\
     payload & length & the name of the object, then the data of its class \\

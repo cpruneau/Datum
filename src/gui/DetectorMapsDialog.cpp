@@ -248,7 +248,7 @@ namespace Datum
     }
   ImGui::SameLine();
   if (ImGui::Button("Open...") && fileDialog)
-    fileDialog->open(FileDialog::kOpenFile,"Open a maps file",FileSystem::current(),{DatumFile::extension(),DatumFile::formerExtension()},"",
+    fileDialog->open(FileDialog::kOpenFile,"Open a maps file",FileSystem::current(),{DatumFile::extension()},"",
                      [this](const String & path) { String e; if (!load(path,e)) _error = e.str(); });
   ImGui::SameLine();
   bool saveAs = ImGui::Button("Save As...");
@@ -261,7 +261,7 @@ namespace Datum
     }
   ImGui::EndDisabled();
   if (saveAs && fileDialog)
-    fileDialog->open(FileDialog::kSaveFile,"Save the maps file",FileSystem::current(),{DatumFile::extension(),DatumFile::formerExtension()},
+    fileDialog->open(FileDialog::kSaveFile,"Save the maps file",FileSystem::current(),{DatumFile::extension()},
                      _fileName.isNull() ? String("maps.datum") : FileSystem::name(_fileName),
                      [this](const String & path) { String e; if (!save(path,e)) _error = e.str(); });
   ImGui::SameLine();

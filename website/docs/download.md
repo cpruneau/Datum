@@ -13,8 +13,9 @@ Correlation Analysis Package. It is a redesign around its own object model, data
   PowerPoint presentations and LaTeX documents;
 - HEPData YAML import and export; a command language (DatumShell).
 
-The programs, the C++ namespace and the files were renamed from CAP to Datum; the former names still work, and files
-written by CAP (`.cap` data files, workflows naming `CAP::` classes) are still read.
+The programs, the environment variables, the C++ namespace and the files were renamed from CAP to Datum; the
+former names are no longer recognized, and files written by CAP (`.cap` data files, workflows naming `CAP::` classes)
+are not read.
 
 | Version | Date | Notes |
 |---|---|---|
@@ -57,8 +58,10 @@ Optional, each enabled when building:
 | LaTeX with `dvisvgm` | typeset labels in figures; compiled presentations | &mdash; | on the `PATH` |
 
 Pythia 8, Herwig and FastJet are found from `DATUM_PYTHIA8_DIR`, `DATUM_HERWIG_DIR`, `DATUM_FASTJET_DIR` if set,
-otherwise from a copy in the Datum folder (`pythia8*`, `Herwig*`, `fastjet*`, or under `external/`), the environment,
-or `pythia8-config`, `Herwig-config`, `fastjet-config`. Dear ImGui, GLFW, NanoSVG and yaml-cpp are distributed with
+otherwise from a copy in the Datum folder (`pythia8*`, `Herwig*`, or under `external/`), the environment,
+or `pythia8-config`, `Herwig-config`, `fastjet-config`. FastJet is distributed with Datum: its source is in
+`external/fastjet/fastjet-X.Y.Z`, and `BuildDatum.py` builds and installs it in `external/fastjet` the first time
+the Jets module is built. Dear ImGui, GLFW, NanoSVG and yaml-cpp are distributed with
 Datum and built with it.
 
 ## Build and install

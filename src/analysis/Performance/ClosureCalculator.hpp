@@ -48,7 +48,7 @@ namespace Datum
 //! Keys \<name\>:HISTOGRAM:METHOD, HISTOGRAM:TEST, IMPORT:PATH, IMPORT:GEN_FILE_NAME, IMPORT:GEN_FOLDER,
 //! IMPORT:REC_FILE_NAME, IMPORT:REC_FOLDER, EXPORT:PATH, EXPORT:CLOSURE_FILE_NAME, EXPORT:FORCE_REWRITE. The paths DEFAULT (or empty) are
 //! $DATUM_HISTOS_IMPORT_PATH and $DATUM_HISTOS_EXPORT_PATH; relative paths are relative to them (see
-//! FileSystem::configuredPath()). File names are Datum files (the .datum extension may be omitted; .cap files of CAP are read too).
+//! FileSystem::configuredPath()). File names are Datum files (the .datum extension may be omitted).
 //!
 namespace MATH { class Histogram; }
 

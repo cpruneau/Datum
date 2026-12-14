@@ -1,27 +1,13 @@
 # Datum
 Datum 1.0, formerly CAP (the Correlation Analysis Package).
 
-The programs were renamed with Datum 1.0; their former names still work:
+The programs, scripts, environment variables (`DATUM_...`), CMake options (`DATUM_WITH_...`) and the C++ namespace
+(`Datum`) were renamed with Datum 1.0; the former names of CAP are no longer recognized.
 
-| Datum 1.0          | Former name (CAP) |
-|--------------------|-------------------|
-| `bin/Datum`        | `bin/CAP`         |
-| `bin/DatumGui`     | `bin/CapGui`      |
-| `bin/DatumShell`   | `bin/CapShell`    |
-| `bin/DatumRootConvert` | `bin/CapRootConvert` |
-| `RunDatum.py`      | `RunCAP.py`       |
-| `BuildDatum.py`    | `BuildCAP.py`     |
-| `SetupDatum.sh`    | `SetupCAP.sh`     |
-| `DATUM_...` environment variables | `CAP_...` (both are defined by `SetupDatum.sh`; the programs read `CAP_...` when `DATUM_...` is not set) |
-| `-DDATUM_WITH_...` CMake options | `-DCAP_WITH_...` |
-| C++ namespace `Datum` (`DatumFile`, `DatumGui`, ...) | namespace `CAP` (`CapFile`, `CapGui`, ...) |
-| data files `*.datum` (records `DTMH`, `DTMO`, ...) | `*.cap` (records `CAPH`, `CAPO`, ...) |
-| workflow files `<Datum>`, classes `Datum::...`, element `RUNDATUM` | `<CAP>`, `CAP::...`, `RUNCAP` |
-| `~/.DatumGui.xml` (root `DatumGui`) | `~/.CapGui.xml` (root `CapGui`) |
-
-Files written by CAP are still read: `.cap` data files (and files given as `x.datum` are looked for as `x.cap` when
-`x.datum` does not exist), workflows with `CAP::` class names and a `RUNCAP` element, selection files `<CapSelections>`.
-Files written from now on use the new names.
+Files written by CAP are not read: `.cap` data files (records `CAPH`, `CAPO`, ...), workflows with a `<CAP>` root,
+`CAP::` class names or a `RUNCAP` element, selection files `<CapSelections>`, `~/.CapGui.xml` and `.RunCAP.json`.
+Datum reads and writes `.datum` files (records `DTMH`, `DTMO`, ...), workflows `<Datum>` with classes `Datum::...` and
+a `RUNDATUM` element, and `~/.DatumGui.xml`.
 
 # Prerequisites
 - `cmake` (3.14 or later), `make` and a C++17 compiler. Datum does not need ROOT.
@@ -63,9 +49,11 @@ make -C build -j8 install
 ```
 The core modules (Base, Math, Particles, Global, ParticleSingle, ParticlePair, ParticlePair3D, PtPt, NuDyn,
 Spherocity, SubSample, Performance, BasicEventGen, Glauber) are always built. Pythia8, Herwig and FastJet are found
-from `DATUM_PYTHIA8_DIR`, `DATUM_HERWIG_DIR`, `DATUM_FASTJET_DIR` (or `CAP_...`) if set, else from a copy in
-`<your_datum_directory>` (`pythia8*`, `Herwig*`, `fastjet*`, or under `external/`), the environment, or
-`pythia8-config`, `Herwig-config`, `fastjet-config`.
+from `DATUM_PYTHIA8_DIR`, `DATUM_HERWIG_DIR`, `DATUM_FASTJET_DIR` if set, else from a copy in
+`<your_datum_directory>` (`pythia8*`, `Herwig*`, or under `external/`), the environment, or
+`pythia8-config`, `Herwig-config`, `fastjet-config`. FastJet is distributed with Datum: its source is in
+`external/fastjet/fastjet-X.Y.Z`, and `BuildDatum.py` builds and installs it in `external/fastjet` the first time the
+Jets module is built.
 
 # Run
 ```

@@ -72,7 +72,7 @@ namespace Datum
   //! @brief Read a maps file (replacing the list). @param fileName file @param error set to the reason of a failure
   //! @return false if it cannot be read
   bool load(const String & fileName, String & error);
-  //! @brief Write the list to a maps file. @param fileName file (".datum" added if it has neither ".datum" nor ".cap") @param error set to the reason
+  //! @brief Write the list to a maps file. @param fileName file (".datum" added if missing) @param error set to the reason
   //! of a failure @return false if it cannot be written
   bool save(const String & fileName, String & error);
   //! @brief Objects of the list. @return objects

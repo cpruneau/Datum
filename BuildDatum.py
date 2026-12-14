@@ -6,7 +6,7 @@
 # For the licensing terms see LICENSE.
 # **********************************************************************
 """
-BuildDatum.py -- graphical front end to configure and build Datum (formerly BuildCAP.py).
+BuildDatum.py -- graphical front end to configure and build Datum.
 
 Usage (from anywhere; the script locates Datum from its own position):
     python3 BuildDatum.py                  # open the GUI
@@ -23,7 +23,8 @@ The window has three parts:
 
 Build steps (each command is printed in the output pane before it runs):
     FastJet, once: with Jets selected and the FastJet location empty, the FastJet distributed with Datum
-    (<Datum>/fastjet-X.Y.Z) is configured, built and installed in <Datum>/external/fastjet (the first place searched)
+    (<Datum>/external/fastjet/fastjet-X.Y.Z) is configured, built and installed in <Datum>/external/fastjet (the first
+    place searched)
     if it is not installed there yet; later builds of Datum use it without building it again
     cmake -S <Datum>/src -B <Datum>/<build directory> -DDATUM_WITH_<MODULE>=ON|OFF ... [-DDATUM_PYTHIA8_DIR=...]
     make -C <Datum>/<build directory> -j<N>
@@ -65,7 +66,6 @@ import time
 DATUM_DIR = os.path.dirname(os.path.abspath(__file__))
 SRC_DIR = os.path.join(DATUM_DIR, "src")
 SETTINGS_FILE = os.path.join(DATUM_DIR, ".BuildDatum.json")
-LEGACY_SETTINGS_FILE = os.path.join(DATUM_DIR, ".BuildCAP.json")   # of BuildCAP.py, read if the new one does not exist
 #: Default directory of the configuration files (Save configuration, Load configuration), created when needed.
 CONFIGURATIONS_DIR = os.path.join(DATUM_DIR, "configurations")
 
@@ -101,19 +101,19 @@ OPTIONAL_MODULES = [
 #: the Datum directory; "../X" is a sibling folder of Datum, e.g. ~/Developer/X), environment variables, configuration tool.
 EXTERNALS = {
     "PYTHIA8": dict(label="Pythia8", var="DATUM_PYTHIA8_DIR", file="include/Pythia8/Pythia.h",
-                    bundled=["pythia8*", "external/pythia8*"], env=["DATUM_PYTHIA8_PATH", "CAP_PYTHIA8_PATH", "PYTHIA8"],
+                    bundled=["pythia8*", "external/pythia8*"], env=["DATUM_PYTHIA8_PATH", "PYTHIA8"],
                     tool="pythia8-config"),
     "HERWIG":  dict(label="Herwig", var="DATUM_HERWIG_DIR", file="include/Herwig/API/HerwigAPI.h",
                     bundled=["../Herwig/install", "Herwig*", "herwig*", "external/Herwig*", "external/herwig*"],
-                    env=["DATUM_HERWIG_PATH", "CAP_HERWIG_PATH", "HERWIG_DIR"], tool="Herwig-config"),
+                    env=["DATUM_HERWIG_PATH", "HERWIG_DIR"], tool="Herwig-config"),
     "SHERPA":  dict(label="Sherpa", var="DATUM_SHERPA_DIR", file="include/SHERPA-MC/SHERPA/Main/Sherpa.H",
                     bundled=["../Sherpa/install", "Sherpa*", "sherpa*", "external/Sherpa*", "external/sherpa*"],
-                    env=["DATUM_SHERPA_PATH", "CAP_SHERPA_PATH", "SHERPA_DIR"], tool="Sherpa-config"),
+                    env=["DATUM_SHERPA_PATH", "SHERPA_DIR"], tool="Sherpa-config"),
     "THERMALFIST": dict(label="Thermal-FIST", var="DATUM_THERMALFIST_DIR", file="include/HRGBase.h",
                     bundled=["../Thermal-FIST", "Thermal-FIST*", "external/Thermal-FIST*"],
-                    env=["DATUM_THERMALFIST_PATH", "CAP_THERMALFIST_PATH", "THERMALFIST_DIR"], tool=None),
+                    env=["DATUM_THERMALFIST_PATH", "THERMALFIST_DIR"], tool=None),
     "FASTJET": dict(label="FastJet", var="DATUM_FASTJET_DIR", file="bin/fastjet-config",   # installed only (not in the source tree)
-                    bundled=["external/fastjet", "../Fastjet/install", "fastjet*", "external/fastjet*"], env=["DATUM_FASTJET_PATH", "CAP_FASTJET_PATH", "FASTJET"],
+                    bundled=["external/fastjet", "../Fastjet/install"], env=["DATUM_FASTJET_PATH", "FASTJET"],
                     tool="fastjet-config"),
 }
 
@@ -153,9 +153,6 @@ def read_settings(filename):
         saved = json.load(f)
     if not isinstance(saved, dict):
         raise ValueError("not a BuildDatum configuration")
-    if isinstance(saved.get("options"), dict):           # CAP_WITH_...: the names of the options before Datum 1.0
-        saved["options"] = {("DATUM_" + k[len("CAP_"):] if k.startswith("CAP_") else k): v
-                            for k, v in saved["options"].items()}
     for k, v in saved.items():
         if isinstance(v, dict) and isinstance(s.get(k), dict):
             s[k].update(v)
@@ -166,8 +163,7 @@ def read_settings(filename):
 
 def load_settings():
     try:
-        return read_settings(SETTINGS_FILE if os.path.exists(SETTINGS_FILE) or not os.path.exists(LEGACY_SETTINGS_FILE)
-                             else LEGACY_SETTINGS_FILE)
+        return read_settings(SETTINGS_FILE)
     except (OSError, ValueError):
         return default_settings()
 
@@ -263,11 +259,11 @@ FASTJET_PREFIX = os.path.join(DATUM_DIR, "external", "fastjet")
 
 
 def fastjet_source():
-    """Source tree of FastJet distributed with Datum (<Datum>/fastjet-X.Y.Z or <Datum>/external/fastjet-X.Y.Z), or None."""
-    for pattern in ("fastjet-[0-9]*", os.path.join("external", "fastjet-[0-9]*")):
-        for path in sorted(glob.glob(os.path.join(DATUM_DIR, pattern)), reverse=True):
-            if os.path.isfile(os.path.join(path, "configure")):
-                return path
+    """Source tree of FastJet distributed with Datum (<Datum>/external/fastjet/fastjet-X.Y.Z, the latest version if there
+    are several), or None."""
+    for path in sorted(glob.glob(os.path.join(FASTJET_PREFIX, "fastjet-[0-9]*")), reverse=True):
+        if os.path.isfile(os.path.join(path, "configure")):
+            return path
     return None
 
 
@@ -412,8 +408,6 @@ def build_environment(s):
     path += [p for p in EXTRA_PATHS if p not in path]
     env["PATH"] = os.pathsep.join(path)
     library_path_environment(env, lib)
-    for var in [v for v in env if v.startswith("DATUM_")]:   # their former names (CAP_...), for the scripts of CAP
-        env["CAP_" + var[len("DATUM_"):]] = env[var]
     return env
 
 

@@ -20,7 +20,7 @@ Objects are organised in **folders**, as in a file system.
 
 Datum files (`.datum`) hold folders of objects in a versioned binary format: each object is a record tagged by its
 type (for example `DTMH` for a histogram), so that later versions of Datum still read the files of earlier ones. Files
-are read lazily: an object is read when it is used. The files written by CAP (`.cap`) are still read.
+are read lazily: an object is read when it is used. The files written by CAP (`.cap`) are not read.
 
 Files are compact:
 

@@ -45,7 +45,7 @@ namespace Datum
   FileDialog();
 
   //! @brief Show the dialog. @param mode what is chosen @param title window title @param directory starting folder
-  //! @param extensions file name endings shown (e.g. {".datum", ".cap", ".root"}; empty: all files)
+  //! @param extensions file name endings shown (e.g. {".datum", ".root"}; empty: all files)
   //! @param fileName initial file name (kSaveFile) @param callback called with the chosen path
   void open(Mode mode, const String & title, const String & directory, const std::vector<String> & extensions,
             const String & fileName, const Callback & callback);

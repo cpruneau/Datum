@@ -292,7 +292,7 @@ int main()
     {
     String path = FileSystem::join(input, String("job_") + String(std::to_string(i)));
     FileSystem::createDirectory(path);
-    DatumFile file{FileSystem::join(path, "Histos.cap")};          // files of CAP (.cap): read for the name Histos
+    DatumFile file{FileSystem::join(path, "Histos.datum")};
     file.folder() = samples[i];
     Accountant executed("Executed", 1);
     executed.setValueAt(0, long(w[i]));
@@ -302,7 +302,7 @@ int main()
   FileSystem::createDirectory(FileSystem::join(input, "job_9"));     // no file: skipped
   FileSystem::createDirectory(FileSystem::join(input, "other"));     // not matching the pattern
   {
-  DatumFile file{FileSystem::join(FileSystem::join(input, "other"), "Histos.cap")};
+  DatumFile file{FileSystem::join(FileSystem::join(input, "other"), "Histos.datum")};
   file.folder() = samples[0];
   file.write();
   }
@@ -400,7 +400,7 @@ int main()
     std::snprintf(name, sizeof(name), "sub_%03u_pthat%02u", r.s, r.k);
     String path = FileSystem::join(bins, name);
     FileSystem::createDirectory(path);
-    DatumFile file{FileSystem::join(path, "Histos.cap")};
+    DatumFile file{FileSystem::join(path, "Histos.datum")};
     Folder & top = file.folder();
     Histogram * h = top.addFolder("Ana")->add(new Histogram("h", "h", 4, 0.0, 4.0), "h");
     for (unsigned int b = 0; b < 4; b++) for (int c = 0; c < int(r.counts[b]); c++) h->fill(b + 0.5);
@@ -417,19 +417,10 @@ int main()
   double sigma = 0.0, error = 0.0, lo = 0.0, hi = 0.0;
   long accepted = 0;
   {
-  DatumFile file{FileSystem::join(FileSystem::join(bins, "sub_001_pthat00"), "Histos.cap")};
+  DatumFile file{FileSystem::join(FileSystem::join(bins, "sub_001_pthat00"), "Histos.datum")};
   file.load();
   CHECK(SubSampleStatCalculator::crossSection(file.folder(), sigma, error, accepted, lo, hi));
   CHECK(sigma == 12.0 && accepted == 100 && lo == 5.0 && hi == 20.0);
-  }
-  {
-  Folder old;                                    // the names written by CAP (before Datum 1.0)
-  Folder * generator = old.addFolder("Pythia");
-  generator->add(new StringParameter("CAP_SIGMA_GEN", String("3.5")), "CAP_SIGMA_GEN");
-  generator->add(new StringParameter("CAP_PTHAT_MIN", String("7")), "CAP_PTHAT_MIN");
-  generator->add(new LongParameter("CAP_N_ACCEPTED", 40), "CAP_N_ACCEPTED");
-  CHECK(SubSampleStatCalculator::crossSection(old, sigma, error, accepted, lo, hi));
-  CHECK(sigma == 3.5 && accepted == 40 && lo == 7.0 && hi == -1.0);
   }
   auto runBins = [&](const char * normalization, const char * output)
   {

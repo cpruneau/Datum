@@ -91,7 +91,7 @@ int main()
 
   char buffer[] = "/tmp/DatumTestLazyLoading.XXXXXX";
   Directory top{String(mkdtemp(buffer))};
-  String path = top.join("run.cap");
+  String path = top.join("run.datum");
   // run: a=1, b=2, singles/{n=10, m=11}, singles/deep/{k=12}, empty/
   {
     DatumFile out(path, File::kWriteOnly);
@@ -146,11 +146,11 @@ int main()
   {
     DatumFile in(path, File::kReadWrite);
     in.load(File::Loading::kLazy);
-    in.setPath(top.join("copy.cap"));
+    in.setPath(top.join("copy.datum"));
     in.write();
     CHECK(in.nNotLoaded()==5);
-    CHECK(fileBytes(top.join("copy.cap"))==fileBytes(path));            // identical file
-    DatumFile reread(top.join("copy.cap"), File::kReadOnly);
+    CHECK(fileBytes(top.join("copy.datum"))==fileBytes(path));            // identical file
+    DatumFile reread(top.join("copy.datum"), File::kReadOnly);
     reread.load();
     CHECK(value(reread, "singles/deep/k")==12 && reread.nNotLoaded()==0);
   }
@@ -185,11 +185,11 @@ int main()
     std::size_t at = bytes.find("singles");                            // inside the payload of a nested record
     std::string corrupted = bytes;
     corrupted[at + 20] ^= 0x01;
-    writeBytes(top.join("corrupted.cap"), corrupted);
-    writeBytes(top.join("truncated.cap"), bytes.substr(0, bytes.size() - 3));
-    writeBytes(top.join("text.cap"), "not a Datum file");
-    writeBytes(top.join("empty.cap"), "");
-    for (const char * name : {"corrupted.cap", "truncated.cap", "text.cap", "empty.cap"})
+    writeBytes(top.join("corrupted.datum"), corrupted);
+    writeBytes(top.join("truncated.datum"), bytes.substr(0, bytes.size() - 3));
+    writeBytes(top.join("text.datum"), "not a Datum file");
+    writeBytes(top.join("empty.datum"), "");
+    for (const char * name : {"corrupted.datum", "truncated.datum", "text.datum", "empty.datum"})
       {
       DatumFile file(top.join(name), File::kReadOnly);
       file.setFolderName("kept");
@@ -197,7 +197,7 @@ int main()
       try { file.load(File::Loading::kLazy); } catch (const FileException &) { thrown = true; }
       check(thrown && file.folderName().equalTo("kept") && !file.isLoaded(), std::string(name) + " refused, folder unchanged", __LINE__);
       }
-    DatumFile missing(top.join("missing.cap"), File::kReadOnly);
+    DatumFile missing(top.join("missing.datum"), File::kReadOnly);
     CHECK_THROWS(missing.load(File::Loading::kLazy));
   }
 

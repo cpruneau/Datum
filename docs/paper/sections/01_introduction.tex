@@ -14,8 +14,8 @@ measurement change.
 
 \Datum{}, formerly the Correlation Analysis Package (CAP), was developed to provide such predictions, and to analyse data, with one set of tools. This paper describes \Datum{}~1.0, the ninth version of the package and the first one published, a redesign with two goals. With its new name, the C++ namespace (\code{Datum}), the programs
 (\code{bin/Datum}, \code{bin/DatumGui}, \code{RunDatum.py}, \ldots), the environment variables (\code{DATUM\_\ldots}) and
-the data files (\code{.datum}) were renamed; the files written by CAP (\code{.cap} data files, workflows naming the
-classes \code{CAP::\ldots}) are still read, and the former names of the programs and variables still work. Datum can also be configured to enable import/export of root histograms.
+the data files (\code{.datum}) were renamed. The former names are no longer recognized, and the files written by CAP
+(\code{.cap} data files, workflows naming the classes \code{CAP::\ldots}) are not read. Datum can also be configured to enable import/export of root histograms.
 
 \paragraph{A modern object and class model.}
 Earlier versions of \Datum{} were built on ROOT~\cite{Brun:1997pa}, whose object model, dictionaries and global state

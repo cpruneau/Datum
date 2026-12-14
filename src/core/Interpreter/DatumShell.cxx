@@ -12,8 +12,8 @@
 //!
 //! Usage:
 //!   DatumShell                  interactive session (line editing and history in ~/.datum_history when libedit is there)
-//!   DatumShell file.caps ...    run files of commands, then stop
-//!   DatumShell -i file.caps     run a file, then continue interactively
+//!   DatumShell file.datums ...  run files of commands, then stop
+//!   DatumShell -i file.datums   run a file, then continue interactively
 //!   DatumShell -e "commands"    run commands, then stop
 //! Commands are also read from the standard input when it is not a terminal.
 #include <cstdio>
@@ -73,7 +73,7 @@ bool runReporting(Interpreter & interpreter, const std::string & source, int fir
 
 void usage()
 {
-  std::cout << "Usage: DatumShell [-i] [file.caps ...]   or   DatumShell -e \"commands\"\n";
+  std::cout << "Usage: DatumShell [-i] [file.datums ...]   or   DatumShell -e \"commands\"\n";
 }
 } // namespace
 
@@ -115,7 +115,7 @@ int main(int argc, char ** argv)
   while (!interpreter.exitRequested())
     {
     std::string source;
-    std::string prompt = "cap [" + std::to_string(count) + "] ";
+    std::string prompt = "datum [" + std::to_string(count) + "] ";
     int firstLine = lineNumber;
     // read lines until the commands are complete (no parenthesis, bracket or brace left open)
     bool more = readLine(prompt, terminal, line);

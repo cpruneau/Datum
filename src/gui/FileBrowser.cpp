@@ -162,9 +162,9 @@ namespace Datum
   // see DatumApp::openTable()), directories first, by name (case-insensitive); hidden entries left out
   FileSystem::ListOptions options;
 #ifdef DATUM_WITH_ROOT
-  options.extensions = { DatumFile::extension(), DatumFile::formerExtension(), ".root", ".csv", ".tsv", ".tab", ".ssv", ".txt", ".dat", ".dtb" };
+  options.extensions = { DatumFile::extension(), ".root", ".csv", ".tsv", ".tab", ".ssv", ".txt", ".dat", ".dtb" };
 #else
-  options.extensions = { DatumFile::extension(), DatumFile::formerExtension(), ".csv", ".tsv", ".tab", ".ssv", ".txt", ".dat", ".dtb" };
+  options.extensions = { DatumFile::extension(), ".csv", ".tsv", ".tab", ".ssv", ".txt", ".dat", ".dtb" };
 #endif
   try
     {

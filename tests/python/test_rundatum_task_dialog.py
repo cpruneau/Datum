@@ -51,7 +51,7 @@ def library():
 class TestDialog(unittest.TestCase):
 
     def setUp(self):
-        self.task = TEMPLATES["Datum::LegacySingleAnalyzer"].clone()   # written CAP::...; numbered lists of folders (1 and 2)
+        self.task = TEMPLATES["Datum::LegacySingleAnalyzer"].clone()   # numbered lists of folders (1 and 2)
         self.task.name = "PSA"
         F.default_histogram_settings(self.task, TEMPLATES)
         self.library = library()
@@ -101,7 +101,7 @@ class TestDialog(unittest.TestCase):
         follows the filters chosen."""
         for name in ("EffPi", "EffK"):
             self.library.add(F.FilterDef("PARTICLE_EFFICIENCY", name))
-        F.set_maps_file(self.library, "/data/Maps.cap")
+        F.set_maps_file(self.library, "/data/Maps.datum")
         self.dialog.refresh()
         self.dialog._set_count("EVENT_FILTER", 2)
         self.dialog._set_count("PARTICLE_FILTER", 2)

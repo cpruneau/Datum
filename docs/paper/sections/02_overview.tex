@@ -132,9 +132,11 @@ Math, and the system utilities from Base. With it, \Datum{} converts histograms 
 programs stored in ROOT trees (Section~\ref{sec:readers}).
 
 The interfaces to Pythia~8~\cite{Bierlich:2022pfr} and Herwig~7~\cite{Bellm:2015jjp}, and the jet analyses, which
-use FastJet~\cite{Cacciari:2011ma}, are built when asked for. CMake looks for each package in turn in a copy
-distributed with \Datum{} (a folder \code{pythia8*}, \code{Herwig*} or \code{fastjet*} in the \Datum{} folder or in
-\code{external}, or an installation \code{../Herwig/install} or \code{../Fastjet/install} next to the \Datum{} folder),
+use FastJet~\cite{Cacciari:2011ma}, are built when asked for. FastJet is distributed with \Datum{}: its source is in
+\code{external/fastjet/fastjet-X.Y.Z}, and \code{BuildDatum.py} builds and installs it in \code{external/fastjet}
+the first time the jet analyses are built. CMake looks for each package in turn in a copy in the \Datum{} folder
+(\code{external/fastjet}, a folder \code{pythia8*} or \code{Herwig*} in the \Datum{} folder or in \code{external},
+or an installation \code{../Herwig/install} or \code{../Fastjet/install} next to the \Datum{} folder),
 at the location given by an environment variable, and through the configuration tool of the package
 (\code{pythia8-config}, \code{Herwig-config}, \code{fastjet-config}), or uses the location given explicitly. A LaTeX installation with \code{dvisvgm} is used, when
 present, to typeset the texts of the figures (Section~\ref{sec:graphicscore}), and \code{pdflatex} to compile the
@@ -297,4 +299,18 @@ run the basic stage only and the later stages are computed by the combination, o
 replica: \emph{Run Basic} then runs the jobs of the sub-samples, and \emph{Run Derived} and \emph{Run BF} the
 combination up to their stage. \emph{Run all} runs all the stages and the combination. A button combines sub-samples
 already run, elsewhere for instance.
-\todo{the scripts of \code{Grid} that submit many jobs and combine their outputs (Section~\ref{sec:subsample}).}
+\paragraph{Jobs on a Slurm cluster.}
+With Slurm chosen, \code{RunDatum.py} does not run the sub-samples itself: it writes the production, the workflow files
+of the sub-samples and a script, \code{submit.sbatch}, that runs them as a Slurm job array, with one task of the array
+per sub-sample (per sub-sample and $\hat{p}_T$ bin with $\hat{p}_T$ bins). The header of the script names the array
+after the production, gives each task one processor and a log file of its own, and takes the partition, time limit,
+memory and account from the settings of the cluster (\emph{Settings\dots}). Each task runs the setup lines of these
+settings (\code{module load}, for instance), points the environment variables of \Datum{} to its installation on the
+cluster, finds the number of its sub-sample (and of its $\hat{p}_T$ bin) from its index in the array
+(\code{SLURM\_ARRAY\_TASK\_ID}), creates the directory of the sub-sample and runs \code{bin/Datum} on its workflow file,
+once per stage, in order. \emph{Submit} creates the production directory on the cluster, copies the workflow files
+and the script there with \code{rsync}, and submits the array with \code{sbatch}, over \code{ssh}, which must log in
+without a password (with keys); \emph{Status} shows the jobs of the array in the queue and the number of sub-samples
+done; \emph{Fetch} copies their output files and logs back, and \emph{Combine} combines them on the computer as for
+the sub-samples run there. Without the window, \code{RunDatum.py -{}-subsamples} writes the same files and prints the
+commands to submit them, and \code{RunDatum.py -{}-combine} combines outputs copied back by other means.

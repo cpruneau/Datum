@@ -212,7 +212,7 @@ int main()
     CHECK(h.nFits() == 2 && h.fit(1).function->parameter(3).type() == Parameter::Fixed);
     CHECK(h.fit(0).result.validErrors && h.fit(0).result.covariance.nRows() == 3);
   }
-  const char * path = "TestFitStorage.cap";
+  const char * path = "TestFitStorage.datum";
   {
     DatumFile out(path, File::kWriteOnly);
     out.setFolderName("fits");

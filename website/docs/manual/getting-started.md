@@ -30,7 +30,7 @@ and never each other, so that a new generator works with every analysis, and a n
 | `bin/DatumShell` | The command language ([DatumShell](batch-and-shell.md#datumshell)) |
 | `bin/DatumRootConvert` | Converts histograms between ROOT and Datum files (with ROOT) |
 
-The former names of CAP (`bin/CAP`, `bin/CapGui`, `RunCAP.py`, `CAP_...` variables) still work.
+The former names of CAP (`bin/CAP`, `bin/CapGui`, `RunCAP.py`, `CAP_...` variables) are no longer recognized.
 
 ## Environment
 

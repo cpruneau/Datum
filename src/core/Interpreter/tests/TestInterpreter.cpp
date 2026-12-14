@@ -112,9 +112,9 @@ int main()
   char buffer[] = "/tmp/DatumTestInterpreter.XXXXXX";
   Directory top{String(mkdtemp(buffer))};
   std::string dir = top.path().str();
-  run("write(\"" + dir + "/out.cap\", h)");
-  CHECK(run("ls(\"" + dir + "/out.cap\")").toList().size() == 1);
-  run("back = read(\"" + dir + "/out.cap\", \"gauss\")");
+  run("write(\"" + dir + "/out.datum\", h)");
+  CHECK(run("ls(\"" + dir + "/out.datum\")").toList().size() == 1);
+  run("back = read(\"" + dir + "/out.datum\", \"gauss\")");
   CHECK(run("type(back)").toText() == "Datum::MATH::Histogram" && run("back.integral() == h.integral()").toBool());
   run("save(\"" + dir + "/gauss.pdf\", h)\nsave(\"" + dir + "/gauss.svg\", h, back)");
   CHECK(top.contains("gauss.pdf") && top.contains("gauss.svg"));
@@ -134,11 +134,11 @@ int main()
   CHECK(run("len(canvases())").toInteger() == 1);
   // a file of commands
   {
-    FILE * f = std::fopen((dir + "/script.caps").c_str(), "w");
+    FILE * f = std::fopen((dir + "/script.datums").c_str(), "w");
     std::fprintf(f, "# a script\nfun cube(x) { return x^3 }\nscripted = cube(3)\n");
     std::fclose(f);
   }
-  run("run(\"" + dir + "/script.caps\")");
+  run("run(\"" + dir + "/script.datums\")");
   CHECK(run("scripted").toInteger() == 27);
   top.remove(true);
 

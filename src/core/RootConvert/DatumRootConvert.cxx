@@ -10,7 +10,7 @@
 //! @file DatumRootConvert.cxx
 //! @brief Convert the histograms of a ROOT file to a Datum file, or those of a Datum file to a ROOT file.
 //!
-//! Usage: DatumRootConvert input.root output.datum   or   DatumRootConvert input.datum output.root (or .cap, the files of CAP)
+//! Usage: DatumRootConvert input.root output.datum   or   DatumRootConvert input.datum output.root
 //! Directories and folders are kept; objects other than histograms and profiles are listed as skipped.
 #include <cstdio>
 #include <vector>
@@ -49,7 +49,7 @@ int main(int argc, char ** argv)
       }
     else
       {
-      std::printf("DatumRootConvert: convert a .root file to a Datum file (.datum, .cap), or a Datum file to a .root file\n");
+      std::printf("DatumRootConvert: convert a .root file to a Datum file (.datum), or a Datum file to a .root file\n");
       return 1;
       }
     }

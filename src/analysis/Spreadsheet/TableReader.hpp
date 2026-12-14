@@ -42,7 +42,7 @@ namespace Datum
 //! ("1,5") is read as a decimal point.
 //!
 //! <b>Binary files.</b> Files written by Table2D::saveBinary() (.dtb): the table of the given name, or the first one.
-//! Datum files (.datum, .cap): the table of the given path in the file, or the first one found.
+//! Datum files (.datum): the table of the given path in the file, or the first one found.
 //!
 //! The table read replaces the contents of the table given (its name becomes the name of the file without directory
 //! and extension, unless a name is set in the options); on error the table is unchanged.

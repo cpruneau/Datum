@@ -83,7 +83,7 @@ namespace Datum
     {
     XmlDocument document = XmlDocument::read(fileName);
     const XmlElement & root = document.root();
-    if (!root.isNamed("DatumGui") && !root.isNamed("CapGui"))         // CapGui: written before Datum 1.0
+    if (!root.isNamed("DatumGui"))
       { error = "Root element is not DatumGui"; return false; }
     if (const XmlElement * e = root.child("Window"))
       {
@@ -263,9 +263,7 @@ namespace Datum
   {
   // $DATUM_ROOT_PATH left as written when not defined: that candidate then does not exist
   String home = FileSystem::home();
-  // ~/.CapGui.xml: the configuration saved by CapGui, before Datum 1.0
   return FileSystem::firstExisting({ home.isNull() ? String() : FileSystem::join(home, ".DatumGui.xml"),
-                                     home.isNull() ? String() : FileSystem::join(home, ".CapGui.xml"),
                                      FileSystem::expand("$DATUM_ROOT_PATH/config/DatumGui.xml"),
                                      FileSystem::join(DATUM_SOURCE_ROOT, "config/DatumGui.xml") });
   }
@@ -864,8 +862,8 @@ namespace Datum
 #endif
       if (root || DatumFile::isDatumFileName(String("x") + e)) types.push_back(e);
       }
-    for (const char * e : { DatumFile::extension(), DatumFile::formerExtension() })   // both, whatever the configuration
-      if (std::find(types.begin(), types.end(), String(e)) == types.end()) types.push_back(String(e));
+    if (std::find(types.begin(), types.end(), String(DatumFile::extension())) == types.end())   // whatever the configuration
+      types.push_back(String(DatumFile::extension()));
     // and the tables of data (shown in a table pane, see openTable())
     for (const char * e : { ".csv", ".tsv", ".tab", ".ssv", ".txt", ".dat", ".dtb" })
       if (std::find(types.begin(), types.end(), String(e)) == types.end()) types.push_back(String(e));
@@ -876,7 +874,7 @@ namespace Datum
     {
     std::vector<String> types;
     for (const String & e : TableFormat::readableExtensions())
-      if (!(e == String(".datum")) && !(e == String(".cap"))) types.push_back(e);   // Datum files: File > Open
+      if (!(e == String(".datum"))) types.push_back(e);   // Datum files: File > Open
     _gui.fileDialog().open(FileDialog::kOpenFile, "Open a table of data", _configuration.directory, types, "",
                            [this](const String & path) { openTable(path); });
     }
@@ -1352,7 +1350,7 @@ namespace Datum
     }
   String name = tree->path.isEmpty() ? tree->name + String(DatumFile::extension()) : FileSystem::name(tree->path);
   String start = tree->path.isEmpty() ? _configuration.directory : FileSystem::parent(tree->path);
-  _gui.fileDialog().open(FileDialog::kSaveFile, String("Save the tree ") + tree->name, start, {DatumFile::extension(), DatumFile::formerExtension()}, name,
+  _gui.fileDialog().open(FileDialog::kSaveFile, String("Save the tree ") + tree->name, start, {DatumFile::extension()}, name,
                          [this, target, after](const String & chosen) { if (saveTreeTo(target, chosen) && after) after(); });
   }
 
@@ -1541,7 +1539,7 @@ namespace Datum
   if (!entry || !entry->file) return;
   String base = folderPath.isEmpty() ? (entry->editable ? entry->name : FileSystem::stem(entry->path)) : FileSystem::name(folderPath);
   _gui.fileDialog().open(FileDialog::kSaveFile, folderPath.isEmpty() ? "Save as a Datum file" : "Save the folder as a Datum file",
-                         _configuration.directory, {DatumFile::extension(), DatumFile::formerExtension()}, base + String(DatumFile::extension()),
+                         _configuration.directory, {DatumFile::extension()}, base + String(DatumFile::extension()),
                          [this, target, folderPath](const String & chosen) { saveCopyTo(target, folderPath, chosen); });
   }
 

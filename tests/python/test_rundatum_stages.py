@@ -67,8 +67,8 @@ class TestStageFiles(unittest.TestCase):
         derived = F.derived_workflow(events, TEMPLATES, RunDatum.TaskConfig)
         self.assertEqual([t.cls for t in derived], ["Datum::ParticleSingleDerivedCalculator",
                                                     "Datum::ParticlePairDerivedCalculator"])
-        jobs = {RunDatum.EVENTS: {"OUTPUT_FILE": "fill.cap", "INPUT_FILE": ""},
-                RunDatum.DERIVED: {"OUTPUT_FILE": "fillDerived.cap", "INPUT_FILE": "fill.cap"}}
+        jobs = {RunDatum.EVENTS: {"OUTPUT_FILE": "fill.datum", "INPUT_FILE": ""},
+                RunDatum.DERIVED: {"OUTPUT_FILE": "fillDerived.datum", "INPUT_FILE": "fill.datum"}}
         stages = {RunDatum.EVENTS: events, RunDatum.DERIVED: derived, RunDatum.BF: []}
         RunDatum.sync_stages(stages, TEMPLATES, lib)          # the balance functions of the pair analysis (PiP/PiM)
         RunDatum.chain_jobs(stages, jobs)
@@ -116,14 +116,14 @@ class TestStageFiles(unittest.TestCase):
         events = events_stage(lib)
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "fill.xml")
-            lib.job.update({"OUTPUT_FILE": "fill.cap"})
+            lib.job.update({"OUTPUT_FILE": "fill.datum"})
             RunDatum.write_workflow(path, events, lib, TEMPLATES)
             stages, _, jobs, _ = RunDatum.load_stages_with_filters(path, TEMPLATES)
             self.assertEqual(RunDatum.runnable(stages), list(RunDatum.STAGES))    # the later stages are set up
-            self.assertEqual(jobs[RunDatum.EVENTS]["OUTPUT_FILE"], "fill.cap")
+            self.assertEqual(jobs[RunDatum.EVENTS]["OUTPUT_FILE"], "fill.datum")
             # a derived run written by the earlier RunDatum.py: one TASK element named Workflow, no stage attribute
             derived = F.derived_workflow(events, TEMPLATES, RunDatum.TaskConfig)
-            lib.job.update({"INPUT_FILE": "fill.cap", "OUTPUT_FILE": "derived.cap"})
+            lib.job.update({"INPUT_FILE": "fill.datum", "OUTPUT_FILE": "derived.datum"})
             path = os.path.join(d, "derived.xml")
             RunDatum.write_workflow(path, derived, lib, TEMPLATES)
             tree = ET.parse(path)
@@ -134,7 +134,7 @@ class TestStageFiles(unittest.TestCase):
             self.assertEqual(RunDatum.runnable(stages), [RunDatum.DERIVED])
             self.assertEqual([t.name for t in stages[RunDatum.DERIVED]], ["SingleDerived", "PairDerived"])
             self.assertEqual((jobs[RunDatum.DERIVED]["INPUT_FILE"], jobs[RunDatum.DERIVED]["OUTPUT_FILE"]),
-                             ("fill.cap", "derived.cap"))
+                             ("fill.datum", "derived.datum"))
 
     def test_balance_function_tasks(self):
         """Tasks of balance functions belong to their stage; the names of the tasks of the stages are reserved."""
@@ -191,7 +191,7 @@ class TestStageButtons(unittest.TestCase):
             def steps(app):
                 app.templates = TEMPLATES
                 app.library = library()
-                app.jobs[RunDatum.EVENTS]["OUTPUT_FILE"] = "fill.cap"
+                app.jobs[RunDatum.EVENTS]["OUTPUT_FILE"] = "fill.datum"
                 app.library.job = app.jobs[RunDatum.EVENTS]
                 app.filters_panel.library = app.library
                 app.set_workflow(events_stage(app.library))
@@ -209,8 +209,8 @@ class TestStageButtons(unittest.TestCase):
                 app.root.update()
                 self.assertEqual(app.stage, RunDatum.DERIVED)
                 self.assertEqual([t.name for t in app.workflow()], ["SingleDerived", "PairDerived"])
-                self.assertEqual(app.job_vars["INPUT_FILE"].get(), "fill.cap")
-                self.assertEqual(app.job_vars["OUTPUT_FILE"].get(), "fillDerived.cap")
+                self.assertEqual(app.job_vars["INPUT_FILE"].get(), "fill.datum")
+                self.assertEqual(app.job_vars["OUTPUT_FILE"].get(), "fillDerived.datum")
                 self.assertEqual(str(app.job_entries["OUTPUT_FILE"].cget("state")), "readonly")
                 # a calculator removed is switched off (it would be made again): it stays, not run
                 pair = app.tree.get_children("")[1]
@@ -224,7 +224,7 @@ class TestStageButtons(unittest.TestCase):
                 app.items[app.tree.get_children("")[0]].name = "Renamed"
                 app.show_stage(RunDatum.EVENTS)
                 self.assertEqual([t.name for t in app.workflow()], ["Run"])
-                self.assertEqual(app.job_vars["OUTPUT_FILE"].get(), "fill.cap")
+                self.assertEqual(app.job_vars["OUTPUT_FILE"].get(), "fill.datum")
                 app.show_stage(RunDatum.DERIVED)
                 self.assertEqual([t.name for t in app.workflow()], ["Renamed", "PairDerived"])
                 # the balance functions: every species of the pair analysis

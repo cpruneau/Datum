@@ -376,8 +376,6 @@ namespace FileSystem
   {
   const char * value = std::getenv(name.c_str());
   if (value) return value;
-  if (name.compare(0,6,"DATUM_")==0) return std::getenv(("CAP_"+name.substr(6)).c_str());
-  if (name.compare(0,4,"CAP_")==0)   return std::getenv(("DATUM_"+name.substr(4)).c_str());
   return nullptr;
   }
 

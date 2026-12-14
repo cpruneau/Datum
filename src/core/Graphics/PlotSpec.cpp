@@ -638,7 +638,6 @@ namespace Datum
     {
     if (input.file) continue;
     String path = resolve(input.path);
-    if (DatumFile::isDatumFileName(path)) path = DatumFile::existingFileName("", path);   // x.cap for x.datum, and back
     try
       {
       auto file = std::make_shared<DatumFile>(path, File::kReadOnly);

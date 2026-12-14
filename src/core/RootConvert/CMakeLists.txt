@@ -32,9 +32,8 @@ add_test(NAME RootConversion COMMAND TestRootConversion)
 add_executable(DatumRootConvert DatumRootConvert.cxx)
 target_link_libraries(DatumRootConvert RootConvert Base Math ${ROOT_LIBRARIES})
 set_target_properties(DatumRootConvert PROPERTIES INSTALL_RPATH "$ENV{DATUM_LIB_PATH}"   # runs without SetupDatum.sh
-                      OUTPUT_NAME DatumRootConvert)                                   # bin/CapRootConvert: a link
+                      OUTPUT_NAME DatumRootConvert)
 datum_install(DatumRootConvert RUNTIME "${DATUM_INSTALL_BIN_DIR}")
-datum_install_alias(DatumRootConvert CapRootConvert "${DATUM_INSTALL_BIN_DIR}")
 
 datum_install(RootConvert LIBRARY "$ENV{DATUM_LIB_PATH}")
 

@@ -173,7 +173,7 @@ namespace Datum
 
   bool DatumFile::isDatumFileName(const String & name)
   {
-  return FileSystem::hasExtension(name,extension()) || FileSystem::hasExtension(name,formerExtension());
+  return FileSystem::hasExtension(name,extension());
   }
 
   String DatumFile::makeFileName(const String & path, const String & name)
@@ -181,19 +181,10 @@ namespace Datum
   return isDatumFileName(name) ? FileSystem::join(path,name) : FileSystem::join(path,name,extension());
   }
 
-  String DatumFile::existingFileName(const String & path, const String & name)
-  {
-  String file = makeFileName(path,name);
-  if (FileSystem::isFile(FileSystem::expand(file))) return file;
-  String other = FileSystem::withExtension(file, FileSystem::hasExtension(file,extension()) ? formerExtension() : extension());
-  return FileSystem::isFile(FileSystem::expand(other)) ? other : file;
-  }
-
   DatumFile * DatumFile::openDatumFile(const String & path, const String & name, const String & ioOption, bool verbose)
   {
   String fileName = makeFileName(path,name);
   OpenOption option = parseOpenOption(ioOption,fileName);
-  if (option==OpenOption::kOld || option==OpenOption::kUpdate) fileName = existingFileName(path,name);
   if (verbose)
     {
     printCR();

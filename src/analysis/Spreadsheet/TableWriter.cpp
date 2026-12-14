@@ -369,7 +369,7 @@ void TableWriter::write(const String & fileName, const MATH::Table2D & table) co
       case TableFormat::kBinary:
         {
         std::string e = extensionOf(fileName);
-        if (e==".datum" || e==".cap")
+        if (e==".datum")
           {
           DatumFile file(fileName,File::kWriteOnly);
           file.setFolderName(table.name());

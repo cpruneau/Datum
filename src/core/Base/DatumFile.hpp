@@ -37,12 +37,12 @@ namespace Datum
 //!
 //! Example:
 //! @code
-//!   Datum::DatumFile out("run42.cap", Datum::File::kWriteOnly);
+//!   Datum::DatumFile out("run42.datum", Datum::File::kWriteOnly);
 //!   out.setFolderName("run42");
 //!   out.addFolder("singles")->add(new Datum::MATH::Histogram("pt","p_T",100,0.0,10.0));
 //!   out.write();
 //!
-//!   Datum::DatumFile in("run42.cap", Datum::File::kReadOnly);
+//!   Datum::DatumFile in("run42.datum", Datum::File::kReadOnly);
 //!   in.read();
 //!   auto * pt = in.get<Datum::MATH::Histogram>("singles/pt");
 //! @endcode
@@ -187,29 +187,20 @@ public:
 
   //! @brief Extension of Datum files: ".datum". @return extension
   static const char * extension() { return ".datum"; }
-  //! @brief Extension of the files written before Datum 1.0 (CAP files): ".cap", still read and written. @return extension
-  static const char * formerExtension() { return ".cap"; }
-  //! @brief Whether a file name has the extension of Datum files (".datum", or ".cap"). @param name file name
-  //! @return true if it has one of them
+  //! @brief Whether a file name has the extension of Datum files (".datum"). @param name file name
+  //! @return true if it has it
   static bool isDatumFileName(const String & name);
 
   //!
   //! @brief Full name of a Datum file: name if it starts with '/', otherwise path/name, with the extension ".datum"
-  //! appended if it has neither ".datum" nor ".cap".
+  //! appended if it does not have it.
   //! @param path directory (may be empty) @param name file name, with or without its extension @return file name
   //!
   static String makeFileName(const String & path, const String & name);
 
-  //!
-  //! @brief Name of a Datum file to read: makeFileName(), or, if that file does not exist, the same name with the other
-  //! extension if that one exists (run.cap, written by CAP before Datum 1.0, for run or run.datum; and the reverse).
-  //! @param path directory (may be empty) @param name file name, with or without its extension @return file name
-  //!
-  static String existingFileName(const String & path, const String & name);
 
   //!
-  //! @brief Open a Datum file. @param path directory @param name file name (".datum" appended if missing; a file to read or update
-  //! is looked for with ".cap" too, see existingFileName())
+  //! @brief Open a Datum file. @param path directory @param name file name (".datum" appended if missing)
   //! @param ioOption "READ"/"OLD", "NEW"/"CREATE", "RECREATE" or "UPDATE" @param verbose print what is done
   //! @return new DatumFile (owned by the caller)
   //! @throws FileException if the option is unknown, a file to read does not exist or cannot be loaded, or a new file exists

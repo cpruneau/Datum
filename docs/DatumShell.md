@@ -1,29 +1,29 @@
-# CapShell: the CAP command line interpreter
+# DatumShell: the Datum command line interpreter
 
-`bin/CapShell` runs commands of a small language built into CAP. It has no dependency other than CAP's own libraries
-(and the system's libedit, when present, for line editing). The language reaches C++ classes through CAP's reflection
+`bin/DatumShell` runs commands of a small language built into Datum. It has no dependency other than Datum's own libraries
+(and the system's libedit, when present, for line editing). The language reaches C++ classes through Datum's reflection
 registry (see [Reflection.md](Reflection.md)), so a class registered once can be used from the prompt.
 
 ```
-CapShell                  interactive session; history in ~/.cap_history
-CapShell file.caps ...    run files of commands, then stop
-CapShell -i file.caps     run a file, then continue interactively
-CapShell -e "commands"    run commands, then stop
+DatumShell                  interactive session; history in ~/.datum_history
+DatumShell file.datums ...  run files of commands, then stop
+DatumShell -i file.datums   run a file, then continue interactively
+DatumShell -e "commands"    run commands, then stop
 ```
 
 ## A session
 
 ```
-cap [0] g = MersenneTwister(12345)
-cap [1] h = Histogram("h", "gauss", 40, -4, 4)
-cap [2] for k in 1..10000 {
+datum [0] g = MersenneTwister(12345)
+datum [1] h = Histogram("h", "gauss", 40, -4, 4)
+datum [2] for k in 1..10000 {
     ...   h.fill(g.gauss(0, 1))
     ... }
-cap [3] h.mean()
+datum [3] h.mean()
 (real) 0.009300059743
-cap [4] save("gauss.pdf", h)
-cap [5] write("gauss.cap", h)
-cap [6] help Histogram
+datum [4] save("gauss.pdf", h)
+datum [5] write("gauss.datum", h)
+datum [6] help Histogram
 ```
 
 A command runs once its parentheses, brackets and braces are closed. Until then, the prompt `...` asks for more
@@ -76,7 +76,7 @@ lines.
 | Output, session | `print(a, ...)`, `help`, `help name`, `help(x)`, `type(x)`, `classes(base)`, `variables()`, `run(file)`, `clock()`, `exit()` |
 | Conversions, lists | `int(x)`, `real(x)`, `text(x)`, `len(x)`, `range(n)`, `range(first, end, step)`, `sum`, `min`, `max` |
 | Mathematics | `sqrt exp log log10 sin cos tan asin acos atan atan2 floor ceil round abs pow` |
-| CAP files | `ls(file)`, `read(file, path)`, `write(file, h, ...)` (histograms and profiles, under their names) |
+| Datum files | `ls(file)`, `read(file, path)`, `write(file, h, ...)` (histograms and profiles, under their names) |
 | Figures | `save(file, h, ...)`: one graph, 800 × 600 points, SVG or PDF by the extension |
 | Canvases | `Canvas(name, title, width, height)`; `c.divide(columns, rows)`, `c.graph(k)`, `c.save(file)`, `c.saveGraph(k, file)`; graphs: `g.add(h)`, `g.title`, `g.logX`, `g.logY`, `g.legend`, `g.colorPalette`, `g.restyleItems()` |
 | The session's canvases | `canvases(group)`, `canvas(name or index)`, `canvasNames()`, `register(c, name, group)`, `saveAll(directory, ".pdf", perGraph)`, `book(file.pdf)`, `presentation(file.tex, title, perGraph, compile)` |
@@ -86,7 +86,7 @@ lines.
 An error gives its line and stops the command; the session goes on. For example:
 
 ```
-cap [7] h.fill("x")
+datum [7] h.fill("x")
 error (line 1): No function fill accepts (text): Not a number: "x"; candidates:
   fill void (double)
   fill void (double, double)
@@ -98,23 +98,23 @@ error (line 1): No function fill accepts (text): Not a number: "x"; candidates:
 Describe it once in a `.cpp` file of its library (see `core/Math/MathReflection.cpp`):
 
 ```cpp
-CAP_REFLECTION(MyClasses)
+DATUM_REFLECTION(MyClasses)
 {
-  CAP::REFLECTION::ClassBuilder<MyClass>("CAP::MyClass")
-    .base<CAP::Object>()
-    .constructor<const CAP::String &, double>()
+  Datum::REFLECTION::ClassBuilder<MyClass>("Datum::MyClass")
+    .base<Datum::Object>()
+    .constructor<const Datum::String &, double>()
     .method("compute", &MyClass::compute)
     .property("width", &MyClass::width, &MyClass::setWidth);
 }
 ```
 
 For C++ default arguments, add a short form, e.g. `.function("mean", +[](const Histogram & h) { return h.mean(); })`.
-The classes available today are `CAP::Object`, `Partition`, `DataPoints`, `Histogram`, `RandomGenerator`,
+The classes available today are `Datum::Object`, `Partition`, `DataPoints`, `Histogram`, `RandomGenerator`,
 `MersenneTwister`, `Canvas` and `Graph`.
 
 ## Canvases
 
-The canvases of a session are listed (not owned) by `CanvasRegistry`: in CapGui every canvas pane is listed, grouped
+The canvases of a session are listed (not owned) by `CanvasRegistry`: in DatumGui every canvas pane is listed, grouped
 by window; in a script, `register(c, name, group)` lists a canvas made there (until it is deleted).
 
 ```

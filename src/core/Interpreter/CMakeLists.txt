@@ -30,9 +30,8 @@ if(EDITLINE_INCLUDE_DIR AND EDITLINE_LIBRARY)
   target_compile_definitions(DatumShell PRIVATE DATUM_HAVE_EDITLINE)
 endif()
 set_target_properties(DatumShell PROPERTIES INSTALL_RPATH "$ENV{DATUM_LIB_PATH}"   # runs without SetupDatum.sh
-                      OUTPUT_NAME DatumShell)                                   # bin/DatumShell (bin/CapShell: a link)
+                      OUTPUT_NAME DatumShell)                                   # bin/DatumShell
 datum_install(DatumShell RUNTIME "${DATUM_INSTALL_BIN_DIR}")
-datum_install_alias(DatumShell CapShell "${DATUM_INSTALL_BIN_DIR}")
 
 # Tests (run with ctest in the build directory; not installed)
 add_executable(TestInterpreter tests/TestInterpreter.cpp)

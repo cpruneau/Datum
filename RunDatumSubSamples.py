@@ -380,21 +380,21 @@ def pthat_tasks(tasks, settings, j):
             p.value = "%.17g" % value
 
 
-#: extension of Datum files; those of CAP (before Datum 1.0) end with .cap, still read and written
-DATUM_EXTENSION, FORMER_EXTENSION = ".datum", ".cap"
+#: extension of Datum files
+DATUM_EXTENSION = ".datum"
 
 
 def datum_stem(name):
-    """File name without its extension (.datum, .cap or .root)."""
-    for extension in (DATUM_EXTENSION, FORMER_EXTENSION, ".root"):
+    """File name without its extension (.datum or .root)."""
+    for extension in (DATUM_EXTENSION, ".root"):
         if name.endswith(extension):
             return name[:-len(extension)]
     return name
 
 
 def datum_file_name(name):
-    """Name of the Datum file of a configured name: as is with .datum or .cap; otherwise with .datum (in place of .root)."""
-    return name if name.endswith((DATUM_EXTENSION, FORMER_EXTENSION)) else datum_stem(name) + DATUM_EXTENSION
+    """Name of the Datum file of a configured name: as is with .datum; otherwise with .datum (in place of .root)."""
+    return name if name.endswith(DATUM_EXTENSION) else datum_stem(name) + DATUM_EXTENSION
 
 
 def output_file(api, stages, library, templates, jobs, stage):
@@ -556,8 +556,6 @@ def sbatch_script(settings, production):
               "export DATUM_PROJECTS_PATH=$DATUM_ROOT_PATH/projects/",
               "export LD_LIBRARY_PATH=$DATUM_ROOT_PATH/lib:${LD_LIBRARY_PATH:-}",
               "export DYLD_LIBRARY_PATH=$DATUM_ROOT_PATH/lib:${DYLD_LIBRARY_PATH:-}",
-              "export CAP_ROOT_PATH=$DATUM_ROOT_PATH CAP_DATABASE_PATH=$DATUM_DATABASE_PATH "
-              "CAP_PROJECTS_PATH=$DATUM_PROJECTS_PATH      # their former names, read by a build of CAP",
               ("K=$(printf '%%03d_pthat%%02d' $((SLURM_ARRAY_TASK_ID / %d)) $((SLURM_ARRAY_TASK_ID %% %d)))"
                % (settings.nbins(), settings.nbins())) if settings.pthat() else
               "K=$(printf '%%03d' $SLURM_ARRAY_TASK_ID)",
@@ -565,8 +563,7 @@ def sbatch_script(settings, production):
               "OUT=$WORK/%s$K" % settings.prefix,
               "mkdir -p $OUT",
               "cd $OUT",
-              "DATUM=$DATUM_ROOT_PATH/bin/Datum",
-              "[ -x \"$DATUM\" ] || DATUM=$DATUM_ROOT_PATH/bin/CAP      # built before the program was named Datum"]
+              "DATUM=$DATUM_ROOT_PATH/bin/Datum"]
     for s in production.stages:
         lines.append("$DATUM %s $WORK/ %s$K.xml $OUT/" % (production.names[s], settings.prefix))
     lines.append("echo \"Job $K done\"")
@@ -607,7 +604,7 @@ def fetch_commands(production, settings):
     host, remote = settings.slurm.host.strip(), remote_paths(production, settings)
     local = production.directory.rstrip("/") + "/"
     return [("Copying the outputs of the sub-samples", ["rsync", "-a", "-m", "--include=%s*/" % settings.prefix,
-                                                         "--include=logs/", "--include=*.datum", "--include=*.cap",
+                                                         "--include=logs/", "--include=*.datum",
                                                          "--include=*.log",
                                                          "--exclude=*", "%s:%s/" % (host, remote), local], local)]
 

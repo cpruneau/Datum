@@ -90,7 +90,7 @@ int main()
   CHECK(makeFileName("dir", "/abs/run", ".root").equalTo("/abs/run.root"));
   CHECK(makeFileName("", "run", ".root").equalTo("run.root"));
   CHECK(DatumFile::makeFileName("dir", "run").equalTo("dir/run.datum"));
-  CHECK(DatumFile::makeFileName("dir", "/abs/run.cap").equalTo("/abs/run.cap"));       // a file of CAP
+  CHECK(DatumFile::makeFileName("dir", "/abs/run.datum").equalTo("/abs/run.datum"));
   CHECK(DatumFile::makeFileName("dir", "/abs/run.datum").equalTo("/abs/run.datum"));
   CHECK(DatumFile::makeFileName("", "run").equalTo("run.datum"));
   CHECK(XmlDocument::fileName("dir", "config").equalTo("dir/config.xml"));
