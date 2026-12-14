@@ -59,7 +59,6 @@ namespace Datum
   Drapidity_max(0),
   Dphi_min_shft(0),
   Dphi_max_shft(0),
-  rapidity_maximumAcc(0),
   h_n2(nullptr),
   h_n2_ptpt(nullptr),
   h_n2_etaeta(nullptr),
@@ -188,7 +187,6 @@ namespace Datum
   Drapidity_max(source.Drapidity_max),
   Dphi_min_shft(source.Dphi_min_shft),
   Dphi_max_shft(source.Dphi_max_shft),
-  rapidity_maximumAcc(source.rapidity_maximumAcc),
   h_n2(nullptr),
   h_n2_ptpt(nullptr),
   h_n2_etaeta(nullptr),
@@ -318,7 +316,6 @@ namespace Datum
     Drapidity_max       =  source.Drapidity_max;
     Dphi_min_shft       =  source.Dphi_min_shft;
     Dphi_max_shft       =  source.Dphi_max_shft;
-    rapidity_maximumAcc =  source.rapidity_maximumAcc;
     cloneB(source);
     }
   return *this;
@@ -513,7 +510,6 @@ namespace Datum
   Dphi_nbins_shft = phi_nbins/4;
   Dphi_min_shft   = Dphi_min - Datum::MATH::twoPi()/4.0;
   Dphi_max_shft   = Dphi_max - Datum::MATH::twoPi()/4.0;
-  rapidity_maximumAcc = 4.0;
 
   if (reportInfo(__FUNCTION__))
     {
@@ -1045,7 +1041,12 @@ namespace Datum
     h_C2N_DetaDphi->scale(1.0/yield2);
     calculateR2_H2H2H2(h_n2_DetaDphi,h_n1n1_DetaDphi,h_R2_DetaDphi,0,1.0,1.0);
     
+    // D2: A2 averaged over the mean pseudorapidity (the fraction of the acceptance available at each Delta eta)
+    std::vector<double> omegaEta;
+    calculateOmegaFactor(h_C2N_DetaDphi, omegaEta, eta_max-eta_min);
+    calculateAverageYbar(h_C2N_DetaDphi, h_C2O_DetaDphi, omegaEta);
     shiftY(*h_C2N_DetaDphi,*h_C2N_DetaDphi_shft,Dphi_nbins_shft);
+    shiftY(*h_C2O_DetaDphi,*h_C2O_DetaDphi_shft,Dphi_nbins_shft);
     shiftY(*h_C2_DetaDphi,*h_C2_DetaDphi_shft,Dphi_nbins_shft);
     shiftY(*h_R2_DetaDphi,*h_R2_DetaDphi_shft,Dphi_nbins_shft);
     
@@ -1100,7 +1101,7 @@ namespace Datum
     
     vector<double> omegaFactor;
     omegaFactor.clear();
-    calculateOmegaFactor(h_C2N_DyDphi, omegaFactor);
+    calculateOmegaFactor(h_C2N_DyDphi, omegaFactor, rapidity_maximum-rapidity_minimum);
     calculateAverageYbar(h_C2N_DyDphi, h_C2O_DyDphi, omegaFactor);
     
     //if (reportDebug(__FUNCTION__))  cout <<  " shift XXX_DyDphi" << endl;
@@ -1175,11 +1176,13 @@ namespace Datum
   return n>0.0 ? spt->integral()/n : 0.0;
   }
 
-void ParticlePairHistos::calculateOmegaFactor(Histogram * source, std::vector<double> & omegaFactor)
+//! Fraction Omega of the acceptance in the mean (pseudo)rapidity available at each Delta: 1 - |Delta|/width, for a
+//! uniform acceptance of the given width (that of the single-particle axis, rapidity_maximum - rapidity_minimum or
+//! eta_max - eta_min).
+void ParticlePairHistos::calculateOmegaFactor(Histogram * source, std::vector<double> & omegaFactor, double width)
 {
   int nY  = source->nBins(0); // bins in delta rapidity
-  double y0;
-  y0 = 2.0*rapidity_maximumAcc;
+  const double y0 = width;
   for (int iY=1; iY<=nY; iY++) // delta rapidity loop
   {
     double dy = source->binCenter((iY)-1,0);
@@ -1198,6 +1201,7 @@ void ParticlePairHistos::calculateAverageYbar(Histogram * source,
   int nY = source->nBins(1);
   for (int iX=1; iX<=nX; iX++)
   {
+    if (!(omegaFactor[iX-1]>0.0)) continue;   // no acceptance at this Delta: the bins stay empty
     scale = 1.0/omegaFactor[iX-1];
     //if (iX>180  &&  iX<220) cout << " iX: " << iX << " omegaFactor: " << omegaFactor[iX-1] << " scale:" << scale << endl;
     for (int iY=1; iY<=nY; iY++)

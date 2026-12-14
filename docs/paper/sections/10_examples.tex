@@ -39,18 +39,22 @@ events.}
 \end{figure*}
 
 \begin{table*}[t]
-  \caption{Mean multiplicities and mean transverse momenta (GeV/$c$) of primordial hadrons, Therminator3 and
-  THERMINATOR~2.0.3. \todo{fill in, and add the values after decays.}}
+  \caption{Mean multiplicities and mean transverse momenta (GeV/$c$) of primordial hadrons, Therminator3 (T3) and
+  THERMINATOR~2.0.3 (T2). The multiplicities are those of the integration of the Cooper--Frye formula with
+  $2\times10^6$ points per hadron, which fluctuate by about 1\% in each program; the mean transverse momenta are those
+  of 1000 events, with statistical uncertainties of 0.1\% ($\pi^+$) to 0.4\% ($\Lambda$).
+  \todo{the rows of the hydrodynamic hypersurface (test TestTherminator3Models with THERMINATOR2\_DIR set), and the
+  values after decays.}}
   \label{tab:t3-vs-t2}
   \centering
   \begin{tabular}{llcccc}
     \toprule
     Model & Hadron & $\avg{N}$ (T3) & $\avg{N}$ (T2) & $\avg{\pT}$ (T3) & $\avg{\pT}$ (T2) \\
     \midrule
-    Blast wave & $\pi^+$   & & & & \\
-               & $K^+$     & & & & \\
-               & $p$       & & & & \\
-               & $\Lambda$ & & & & \\
+    Blast wave & $\pi^+$   & 415.3 & 417.6 & 0.4502 & 0.4499 \\
+               & $K^+$     & 130.3 & 130.5 & 0.5888 & 0.5894 \\
+               & $p$       & 41.34 & 41.08 & 0.7550 & 0.7547 \\
+               & $\Lambda$ & 16.86 & 17.06 & 0.8214 & 0.8213 \\
     \midrule
     Hydro 2+1  & $\pi^+$   & & & & \\
                & $K^+$     & & & & \\

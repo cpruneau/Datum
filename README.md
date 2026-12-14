@@ -61,10 +61,14 @@ RunDatum [workflow.xml]         # compose, check and run workflows
 bin/DatumGui [file.datum ...]   # histograms, plots and figures
 DatumParticleDb                 # view and edit the particle database
 DatumNucleusDb                  # view and edit the nuclei of the Glauber model
+DatumBuild                       # the build window (scripts/BuildDatum.py)
+DatumRun <task> <dir>/ <file.xml> <out>/   # one job of a workflow (bin/Datum), as RunDatum runs it
+DatumGui [file.datum ...]        # bin/DatumGui
 ```
 The Python scripts are in the folder `scripts`. `source SetupDatum.sh` defines the aliases `RunDatum`,
 `DatumParticleDb` and `DatumNucleusDb` (for `python3 scripts/RunDatum.py`, `scripts/ParticleDbEditor.py` and
-`scripts/NucleusDbEditor.py`), usable from any folder; the other scripts are run as `python3 scripts/<name>.py`.
+`scripts/NucleusDbEditor.py`), and `DatumBuild`, `DatumRun` and `DatumGui` (for `python3 scripts/BuildDatum.py`,
+`bin/Datum` and `bin/DatumGui`), usable from any folder; the other scripts are run as `python3 scripts/<name>.py`.
 
 # HEPData YAML
 Datum reads and writes [HEPData](https://www.hepdata.net) submissions: histograms (with asymmetric systematic

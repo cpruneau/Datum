@@ -131,7 +131,7 @@ public:
   //! @brief Whether the derived histograms exist (created or loaded). @return true if they do
   bool hasDerived() const { return h_n1n1_phiphi!=nullptr; }
   //! @brief Omega factor of each Delta y bin (fraction of the acceptance). @param h_DyDphi histogram @param omegaFactor [out] factors
-  void calculateOmegaFactor(Histogram * h_DyDphi, std::vector<double> & omegaFactor);
+  void calculateOmegaFactor(Histogram * h_DyDphi, std::vector<double> & omegaFactor, double width);
   //! @brief Divide each Delta y column by its omega factor. @param h_DyDphi source @param h_DyDphi_Avg target @param omegaFactor factors
   void calculateAverageYbar(Histogram * h_DyDphi, Histogram * h_DyDphi_Avg, std::vector<double> & omegaFactor);
   //!
@@ -193,7 +193,6 @@ public:
   double Drapidity_max;  ///< upper edge of the Delta y axis
   double Dphi_min_shft;
   double Dphi_max_shft;
-  double rapidity_maximumAcc;
 
   //! Number of pairs per event.
   Histogram * h_n2;

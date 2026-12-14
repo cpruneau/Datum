@@ -12,6 +12,9 @@
 #    DatumParticleDb                  : the editor of the particle database (DB/ParticleData/ParticleDb.xml)
 #    DatumNucleusDb                   : the editor of the nuclei of the Glauber model (DB/Glauber/NucleusDb.xml)
 #    bin/DatumGui                     : the histograms, plots and figures
+#    DatumBuild                        : alias of python3 scripts/BuildDatum.py (once this script is sourced)
+#    DatumRun                          : alias of bin/Datum, a job: DatumRun <task> <dir>/ <file.xml> <out>/
+#    DatumGui                          : alias of bin/DatumGui, e.g. DatumGui file.datum
 #
 # The Python scripts are in the folder scripts; the aliases pass their arguments on, e.g. RunDatum workflow.xml,
 # RunDatum --check workflow.xml, DatumNucleusDb --list.
@@ -55,6 +58,10 @@ export LD_LIBRARY_PATH="$DATUM_LIB_PATH:$LD_LIBRARY_PATH"
 alias RunDatum="python3 \"${DATUM_SCRIPTS_PATH}RunDatum.py\""
 alias DatumParticleDb="python3 \"${DATUM_SCRIPTS_PATH}ParticleDbEditor.py\""
 alias DatumNucleusDb="python3 \"${DATUM_SCRIPTS_PATH}NucleusDbEditor.py\""
+# build, run a job, and open the histograms
+alias DatumBuild="python3 \"${DATUM_SCRIPTS_PATH}BuildDatum.py\""
+alias DatumRun="\"${DATUM_BIN_PATH}Datum\""
+alias DatumGui="\"${DATUM_BIN_PATH}DatumGui\""
 
 echo "========================================================================================"
 echo " Datum 1.0: environment variables"
@@ -65,5 +72,6 @@ for name in ROOT_PATH SCRIPTS_PATH SRC_PATH BIN_PATH LIB_PATH DATABASE_PATH PROJ
   eval "printf ' %-28s : %s\n' DATUM_$name \"\${DATUM_$name}\""
 done
 echo "========================================================================================"
-echo " Aliases: RunDatum, DatumParticleDb, DatumNucleusDb (the scripts of ${DATUM_SCRIPTS_PATH})"
+echo " Aliases: RunDatum, DatumParticleDb, DatumNucleusDb (the scripts of ${DATUM_SCRIPTS_PATH}),"
+echo "          DatumBuild (BuildDatum.py), DatumRun (bin/Datum), DatumGui (bin/DatumGui)"
 echo "========================================================================================"

@@ -32,7 +32,8 @@ and never each other, so that a new generator works with every analysis, and a n
 | `bin/DatumShell` | The command language ([DatumShell](batch-and-shell.md#datumshell)) |
 
 The Python programs are in the folder `scripts`. `source SetupDatum.sh` defines the aliases `RunDatum`,
-`DatumParticleDb` and `DatumNucleusDb`, which work from any folder; the other scripts are run as
+`DatumParticleDb` and `DatumNucleusDb`, and `DatumBuild` (`scripts/BuildDatum.py`), `DatumRun` (`bin/Datum`) and
+`DatumGui` (`bin/DatumGui`), which work from any folder; the other scripts are run as
 `python3 scripts/<name>.py`.
 | `bin/DatumRootConvert` | Converts histograms between ROOT and Datum files (with ROOT) |
 

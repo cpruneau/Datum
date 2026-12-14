@@ -224,4 +224,40 @@ from the generated particles to the closure test. Further tests cover the models
 models of Therminator3, the database of nuclei of Glauber), HEPData, the command language, and the filters and
 workflows of \code{RunDatum.py}.
 
-\todo{comparisons with known results and analytic cases.}
+\paragraph{Comparisons with known results and analytic cases.}
+Several tests compare \Datum{} with exact results or with established programs:
+\begin{itemize}
+  \item \emph{Random numbers.} The Mersenne Twister of \Datum{} reproduces, number for number, \code{std::mt19937} and
+  the published output of the reference implementation, and the moments of each distribution drawn from it agree
+  with their exact values within five standard errors.
+  \item \emph{Multi-particle correlators.} The event sums of the flow analysis (Section~\ref{sec:flow}) and of the
+  transverse-momentum correlators (Section~\ref{sec:ptcorr}), computed without nested loops, agree with explicit sums
+  over all the tuples of distinct particles to a relative precision of $10^{-9}$ or better, with and without weights.
+  Events generated with a known $v_2$ and $v_3$, with a hole in the acceptance corrected by weights, give back
+  $v_n\{2k\}$ for $2k=2$ to 8, with and without a pseudorapidity gap, and the differential and scalar-product
+  coefficients. For independent transverse momenta, the pT correlators of orders 2 to 4 vanish; for a momentum shift
+  common to the particles of an event, drawn from an exponential distribution, they recover its cumulants
+  ($0.01$, $0.002$ and $6\times10^{-4}$ GeV$^n$/$c^n$, found as $0.0099$, $0.0020$ and $6.2\times10^{-4}$ with
+  $2\times10^5$ events of 12 particles).
+  \item \emph{Multiplicity cumulants.} For independent Poisson multiplicities $N_1$ and $N_2$, the cumulants $K_1$ to
+  $K_4$ (Section~\ref{sec:nudyn}) of each equal its mean, those of $N_1-N_2$ follow the Skellam distribution (odd
+  cumulants $\avg{N_1}-\avg{N_2}$, even ones $\avg{N_1}+\avg{N_2}$), within five standard deviations of the
+  k-statistics for $4\times10^5$ events, and $\nudyn$ vanishes. For a fixed multiplicity $M$, the factorial cumulants
+  are those of a constant, $F_2 = -M$ and $F_4 = -6M$. The second factorial cumulants, $R_2$ and $\nudyn$ of the jets
+  and of the underlying event are checked against values computed by hand.
+  \item \emph{Thermal model.} The freeze-out models of Therminator3 reproduce THERMINATOR~2.0.3: for the blast wave
+  of \code{blastwave.ini}, the mean multiplicities of the primordial $\pi^+$, $K^+$, $p$ and $\Lambda$ agree within
+  1.2\% (the precision of the Monte Carlo integration with $2\times10^6$ points in each program) and their mean
+  transverse momenta within one standard deviation (Table~\ref{tab:t3-vs-t2}); the Krak\'ow single freeze-out and the
+  four variants of the blast wave of \code{bwa.ini} agree within 1.2\%. Hydrodynamic hypersurfaces in 2+1 and 3+1
+  dimensions built to be the blast wave reproduce its multiplicities within 0.7\%.
+  \item \emph{Glauber model.} The Glauber Monte Carlo was compared with TGlauberMC~3.2 for Pb--Pb, p--Pb, d--Au,
+  Au--Au, U--U and O--O collisions: $\avg{N_{\mathrm{part}}}$, $\avg{N_{\mathrm{coll}}}$, $\varepsilon_2$ and
+  $\varepsilon_3$ agree within the statistical uncertainties from central to peripheral collisions. The gamma profile
+  of the nucleon--nucleon collisions integrates to the inelastic cross section for every $\omega$, and the sampled
+  Woods--Saxon density of lead gives $\avg{r}$ and $\avg{r^2}$ within 0.1\% of their exact values.
+  \item \emph{Decays and numerical tools.} The decays conserve charge and energy-momentum, and the branching ratios
+  of each type sum to one; the analytical Fourier transforms agree with the quadrature of their definition; the
+  maximum-likelihood fits recover the exact estimators of a Gaussian sample (mean, standard deviation and their
+  uncertainties) and the Baker--Cousins statistic.
+\end{itemize}
