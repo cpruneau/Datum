@@ -78,8 +78,10 @@ temperature and, through \code{Chemistry}, the chemical potentials, uniform or v
 geometry of the hypersurface (\code{Hypersurface}), and the hadron gas to emit (\code{ThermalHadronGas}). A model
 implements one function, the integrand of the Cooper--Frye formula for a hadron at a point of the hypersurface and a
 momentum, both drawn at random; everything else, the integration of the multiplicities and the generation of the
-events, is done by \code{Model}. The fields read from hypersurface files are \code{ScalarField} objects of the Math
-library (Section~\ref{sec:functions}). Figure~\ref{fig:therminator} shows the classes of the folder.
+events, is done by \code{Model}. The fields read from hypersurface files are fields of the Math library
+(Section~\ref{sec:functions}): the distance to the hypersurface is a \code{ScalarField}, and its derivatives and the
+fluid velocity are \code{VectorField} objects, each interpolated once per point for all its components, which makes
+the interpolations of the hydrodynamic models more than twice as fast. Figure~\ref{fig:therminator} shows the classes of the folder.
 
 \begin{figure*}[t]
   \centering

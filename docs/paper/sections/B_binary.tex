@@ -97,6 +97,11 @@ the gap in index (\code{uint}), the upper side and, for 2 only, the lower side, 
   \item \code{ScalarField}: the title, the rank (\code{uint}), the constant value (\code{f64}), the number of axes
   (\code{uint}, 0 for a constant field) and, for each, its ends (\code{f64}) and number of points (\code{uint}); the
   values (\code{doubles}), unless the field is constant; the fits.
+  \item \code{VectorField}: the title, the rank and the number of components $m$ (\code{uint}), the scalar view
+  (\code{uint}: 0 for the magnitude, 1 for a component) and the component it shows (\code{uint}); the constant value
+  (\code{doubles}, empty for a mesh field); the mesh, as for \code{ScalarField} (the number of axes, 0 for a constant
+  field, and for each its ends and number of points); the values (\code{doubles}, the $m$ components of each node
+  together), unless the field is constant; the fits.
   \item \code{Matrix}: the numbers of rows and columns (\code{uint}) and the values (\code{doubles});
   \code{VectorND}: its components (\code{doubles}).
 \end{itemize}

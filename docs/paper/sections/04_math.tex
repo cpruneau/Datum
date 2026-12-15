@@ -237,7 +237,27 @@ moved with the mouse, describe efficiencies and resolutions in DatumGui. Thirtee
 continuous and multivariate, are presented in Section~\ref{sec:distributions}. The signal functions (from
 \code{Boxcar} to \code{DiracComb}) are the usual shapes of signals and wave packets, whose Fourier transforms are known
 (Section~\ref{sec:fouriertransform}). The library also includes
-special functions without parameters (gamma, beta and incomplete gamma functions, Bessel, Legendre and Laguerre functions, spherical harmonics) and scalar fields, functions of any rank defined by their values on a regular mesh and interpolated multilinearly, which Therminator3 uses for its chemical potentials and viscosity (Section~\ref{sec:therminator}).
+special functions without parameters (gamma, beta and incomplete gamma functions, Bessel, Legendre and Laguerre functions, spherical harmonics) and scalar fields, functions of any rank defined by their values on a regular mesh (\code{RegularMesh}) and
+interpolated multilinearly, which Therminator3 uses for its chemical potentials and viscosity
+(Section~\ref{sec:therminator}).
+
+\paragraph{Vector functions and fields.}
+A \code{VectorFunction} maps a point of $n$ variables to a vector of $m$ components,
+$\mathbf{v}(\mathbf{x}) = (v_1, \dots, v_m)$: a velocity, a displacement, an electric field, a gradient. It derives from
+\code{Function}, through which it is seen as a scalar, its magnitude $|\mathbf{v}|$ or one chosen component, so that
+everything built on \code{Function} (integrals, Fourier transforms, plots) applies to it unchanged. Its vector is given
+by \code{valueAt()}; \code{jacobianAt()} is the $m\times n$ matrix $\partial v_i/\partial x_j$, numerical by default and
+analytical where a class provides it, and the divergence, the curl (for $n = m = 3$, or its single component for
+$n = m = 2$), the directional derivatives and the integral of each component over a box follow from it; any component
+is also available as a \code{Function} of its own. A class derived from it implements one function, which writes the
+$m$ components at a point. \code{VectorField} is the counterpart of \code{ScalarField}: a constant vector, or $m$
+values at each node of a regular mesh, stored together and interpolated with one computation of the weights of the
+cell for all of them. It gives its derivatives along an axis, its divergence and curl, its magnitude and scalar
+products as fields on the same mesh, and is assembled from scalar fields on one mesh or obtained as the gradient of a
+scalar field. \code{FunctionVector} makes a vector function of $m$ functions given by formulas, whose Jacobian and
+integrals are analytical where theirs are, and \code{VectorFunction::gradientOf(f)} is the gradient of any function.
+Therminator3 holds the fluid velocity and the derivatives of the distance on its hypersurfaces as vector fields
+(Section~\ref{sec:therminator}).
 
 \paragraph{Functions of machine learning.}
 Six classes derived from \code{Function} provide the functions of classifiers, kernel methods and regularised

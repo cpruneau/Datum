@@ -42,7 +42,7 @@
   \node[fam=group] (Special) at (10.4,-2.15)
     {\textit{without parameters}\nodepart{two}GammaFunction, BetaFunction\\IncompleteGammaFunction\\
      Bessel, Legendre, Laguerre\\SphericalHarmonics};
-  \node[cls] (ScalarField) at (13.2,-2.15) {ScalarField\\[-1pt]\tiny values on a mesh};
+  \node[cls] (ScalarField) at (13.2,-2.15) {ScalarField\\[-1pt]\tiny values on a RegularMesh};
   \node[cls] (CompositeFunction) at (15.85,-2.15) {CompositeFunction\\[-1pt]\tiny sum, product, ratio of\\[-2pt]\tiny Functions (not owned)};
   \draw[inherit] (PF.north |- 0,-1.75) -| (Function.south);
   \draw[bus] (PF.north) -- (PF.north |- 0,-1.75) -- (CompositeFunction.north |- 0,-1.75) -- (CompositeFunction.north);
@@ -52,9 +52,12 @@
     {\textit{machine learning, without parameters}\nodepart{two}Logistic (Sigmoid)\\RadialBasisFunction\\GaussianKernel\\
      CrossEntropy (LogLoss)\\L1Penalty, L2Penalty};
   \draw[bus] (Learning.west) -| (7.55,-1.75);
-  \node[fam=group] (Tools) at (15.85,-3.4)
+  \node[fam=abstract] (Vector) at (13.75,-4.1)
+    {\textbf{\textit{VectorFunction}}\nodepart{two}VectorField\\FunctionVector};
+  \draw[bus] (Vector.north) -- (Vector.north |- 0,-3.85) -| (14.45,-1.75);
+  \node[fam=group] (Tools) at (16.95,-3.4)
     {\textit{Interpolation, Derivative}\nodepart{two}PiecewisePolynomial\\\quad$\triangleright$ CubicSpline\\Interpolation\\Derivative};
-  \draw[bus] (Tools.east) -| (17.75,-1.75) -- (CompositeFunction.north |- 0,-1.75);
+  \draw[bus] (Tools.east) -| (18.85,-1.75) -- (CompositeFunction.north |- 0,-1.75);
 
   % ---------------------------------------------------------------- derived from ParameterizedFunction (1)
   \def\busA{-6.45}
@@ -69,8 +72,8 @@
   \node[fam=abstract] (Signal) at (12.5,-6.75)
     {\textbf{\textit{SignalFunction}}\nodepart{two}Boxcar, Triangle, Sinc\\TwoSidedExponential\\OneSidedExponential\\
      DampedOscillation\\GaussianWavePacket\\HyperbolicSecant, Voigt\\HermiteFunction\\HeavisideStep, DiracComb};
-  \node[cls] (Transform) at (16.1,-7.65) {FourierTransform\\[-1pt]\tiny (Fourier) $F(k)$ of a Function};
-  \draw[bus] (Transform.east) -| (17.75,-3.4);
+  \node[cls] (Transform) at (17.2,-7.65) {FourierTransform\\[-1pt]\tiny (Fourier) $F(k)$ of a Function};
+  \draw[bus] (Transform.east) -| (18.85,-3.4);
   \def\trunk{5.1}
   \draw[inherit] (\trunk,\busA) -- (\trunk,-2.15 |- PF.south);
   \draw[bus] (Polynomial.north) -- (Polynomial.north |- 0,\busA) -- (Signal.north |- 0,\busA) -- (Signal.north);
