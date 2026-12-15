@@ -1,8 +1,11 @@
 # VectorField — design (core/Math/Functions, December 2026)
 
 **Status (14 December 2026):** decisions taken (B, magnitude by default, components of a node together, steps 1–4
-first); steps 1–4 implemented and tested (`Functions/tests/TestVectorField.cpp`). Next: Therminator3 (step 5), then the
-paper and DatumGui.
+first); steps 1–4 implemented and tested (`Functions/tests/TestVectorField.cpp`). Step 5 done: ModelHydro2D and
+ModelHydro3D hold the fluid velocity and the derivatives of the distance as two VectorFields (`XmlVectorField`,
+`Model::readDistanceDerivatives()`); on test hypersurfaces their integrands are identical, bit for bit, to those of the
+previous code, and the interpolation per sampled point is 2.3 times faster (3 cell lookups instead of 7). Next: the
+paper and DatumGui (step 6).
 
 A **vector field** maps a point of an n-dimensional space to a vector of m components,
 **v**(x₁, …, xₙ) = (v₁, …, vₘ). This note proposes how to add it to Datum alongside `ScalarField`, and lists the

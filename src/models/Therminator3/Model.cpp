@@ -1,4 +1,5 @@
 #include "Model.hpp"
+#include "XmlScalarField.hpp"
 #include "PhysicsConstants.hpp"
 #include "MathBasicFunctions.hpp"
 #include "NameHelpers.hpp"
@@ -194,6 +195,18 @@ namespace Datum
         }
       }
     }
+  }
+
+  void Model::readDistanceDerivatives(const XmlElement & root, unsigned int nAxes)
+  {
+  static const char * names[3] = { "DistanceDZeta", "DistanceDPhi", "DistanceDTheta" };   // [GeV^-1/rad]
+  std::vector<ScalarField> components;
+  for (unsigned int axis=0; axis<nAxes; axis++)
+    {
+    if (root.findFirst("VECTOR3D","name",names[axis])) components.push_back(XmlScalarField::read(root,names[axis]));
+    else components.push_back(_distanceField.derivative(axis,names[axis]));
+    }
+  _distanceDerivatives = VectorField::fromComponents("DistanceDerivatives",components);
   }
 
 } // namespace Datum

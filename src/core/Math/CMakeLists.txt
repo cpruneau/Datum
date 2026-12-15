@@ -102,6 +102,7 @@ Functions/Tsallis.cpp
 Functions/VectorField.cpp
 Functions/VectorFunction.cpp
 Functions/XmlScalarField.cpp
+Functions/XmlVectorField.cpp
 # Data
 Data/DataPoint.cpp
 Data/DataPoint2D.cpp

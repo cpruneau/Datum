@@ -25,9 +25,8 @@ namespace Datum
 
   protected:
 
-  // velocity on the hypersurface
-  ScalarField _vtFluidField;
-  ScalarField _phiFluidField;
+  // velocity on the hypersurface: (transverse velocity vT, its azimuth phi), one vector field
+  VectorField _fluidVelocity;
 
   };
 

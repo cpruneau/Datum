@@ -1,6 +1,7 @@
 #include "ModelHydro2D.hpp"
 #include "XmlDocument.hpp"
 #include "XmlScalarField.hpp"
+#include "XmlVectorField.hpp"
 #include "FileSystem.hpp"
 #include "NameHelpers.hpp"
 
@@ -40,11 +41,15 @@ namespace Datum
   double sPhi      = _distanceField.randomY(Datum::MATH::randomGenerator().random());
   double sRapidity = _sRapidityRange * (Datum::MATH::randomGenerator().random() - 0.5); // * _sRapidityRange;
   double dhs       = _distanceField.interpolate(zeta,sPhi,0.0);
-  double dDdPhi    = _distanceFieldDPhi.interpolate(zeta,sPhi, 0.0);
-  double dDdZeta   = _distanceFieldDZeta.interpolate(zeta,sPhi, 0.0);
-  double vT        = _vtFluidField.interpolate(zeta,sPhi,0.0);
+  const double point[3] = { zeta, sPhi, 0.0 };
+  double dD[2], fluid[2];
+  _distanceDerivatives.evaluateInto(point,dD);        // dD/dzeta, dD/dphi
+  _fluidVelocity.evaluateInto(point,fluid);           // vT, phi
+  double dDdZeta   = dD[0];
+  double dDdPhi    = dD[1];
+  double vT        = fluid[0];
   double gammaT    = gammaAtBeta(vT);
-  double phiF      = _phiFluidField.interpolate(zeta,sPhi,0.0);
+  double phiF      = fluid[1];
   double tau       = _tauI + dhs*std::sin(zeta);
   double rho       = dhs*std::cos(zeta);
   _position.setTXYZ(tau*std::cosh(sRapidity),rho*std::cos(sPhi),rho*std::sin(sPhi),tau*std::sinh(sRapidity));
@@ -130,8 +135,7 @@ namespace Datum
   deviceName      = parameter("device");
   systemName = parameter("colliding_system");
   _distanceField       = XmlScalarField::read(root,"Distance");      // [GeV^-1]
-  _vtFluidField        = XmlScalarField::read(root,"FluidVt");
-  _phiFluidField       = XmlScalarField::read(root,"FluidPhi");      // [c]
+  _fluidVelocity       = XmlVectorField::read(root,"FluidVelocity",{"FluidVt","FluidPhi"});   // [c], [rad]
 
   setTemperature(temperature);
   setMuB(muB);
@@ -142,15 +146,8 @@ namespace Datum
   setSystemEnergy(systemEnergy);
   setCentralityRange(centralityMin,centralityMax);
   setImpactParameter(impactParameter);
-  // _distanceField derivatives
-  if (root.findFirst("VECTOR3D","name","DistanceDZeta"))
-    _distanceFieldDZeta = XmlScalarField::read(root,"DistanceDZeta");      // [GeV^-1/rad]
-  else
-    _distanceFieldDZeta = _distanceField.derivativeX("DistanceDZeta");
-  if (root.findFirst("VECTOR3D","name","DistanceDPhi"))
-    _distanceFieldDPhi = XmlScalarField::read(root,"DistanceDPhi");      // [GeV^-1/rad]
-  else
-    _distanceFieldDPhi = _distanceField.derivativeY("DistanceDPhi");
+  // _distanceField derivatives: from the file when given, otherwise by finite differences
+  readDistanceDerivatives(root,2);
   }
 
 } // namespace Datum

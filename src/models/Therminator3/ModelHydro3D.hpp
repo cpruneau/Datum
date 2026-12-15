@@ -25,12 +25,8 @@ namespace Datum
 
   protected:
 
-  // hypersurface distance and derivatives
-  ScalarField _distanceFieldDTheta;
-  // four-velocity on the hypersurface
-  ScalarField uxFluidVelocityField;
-  ScalarField uyFluidVelocityField;
-  ScalarField rapidityFluidField;
+  // four-velocity on the hypersurface: (u_x, u_y, fluid rapidity), one vector field
+  VectorField _fluidVelocity;
 
   };
 

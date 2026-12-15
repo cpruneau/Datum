@@ -7,12 +7,15 @@
 #include "ModelSettings.hpp"
 #include "ParticleFilter.hpp"
 #include "ScalarField.hpp"
+#include "VectorField.hpp"
+#include "XmlElement.hpp"
 #include "ThermalHadronGas.hpp"
 #include "Thermodynamics.hpp"
 #include "VectorLorentz.hpp"
 //#include <iostream>
 
 using Datum::MATH::ScalarField;
+using Datum::MATH::VectorField;
 using Datum::MATH::VectorLorentz;
 
 
@@ -27,13 +30,22 @@ namespace Datum
   {
   protected:
   ScalarField _distanceField;
-  ScalarField _distanceFieldDPhi;
-  ScalarField _distanceFieldDZeta;
+  //! derivatives of the distance along the axes of the hypersurface, (dD/dzeta, dD/dphi) and, for the 3+1 models,
+  //! dD/dtheta: one vector field, interpolated once per point
+  VectorField _distanceDerivatives;
   VectorLorentz _position;
   VectorLorentz _momentum;
   ThermalHadronGas _thermalHadronGas;
   double _maxIntegrandSafety;     //!< factor applied to the sampled maximum of the integrand in the accept/reject step
   unsigned long _nOverflows;      //!< accepted draws whose integrand exceeded the (scaled) maximum
+
+  //!
+  //! @brief Set _distanceDerivatives from a hypersurface file: each derivative (DistanceDZeta, DistanceDPhi and, if
+  //! nAxes is 3, DistanceDTheta) is read from its VECTOR3D element when the file has it, otherwise computed from
+  //! _distanceField by finite differences (as Therminator 2 does). @param root root of the file @param nAxes 2 or 3
+  //! @throws XmlException if an element is invalid; MathException if the derivatives are not on one mesh
+  //!
+  void readDistanceDerivatives(const XmlElement & root, unsigned int nAxes);
 
   public:
   Model();

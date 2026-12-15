@@ -121,20 +121,22 @@ public:
   const double zetaMin = std::atan(tau0/rhoMax), zetaMax = M_PI/2;
   std::vector<double> minima = { zetaMin, 0.0, 0.0 }, maxima = { zetaMax, 2*M_PI, 0.0 };
   std::vector<unsigned int> nPoints = { nZeta, 2, 1 };
-  this->_distanceField       = ScalarField("Distance",      minima,maxima,nPoints);
-  this->_distanceFieldDZeta  = ScalarField("DistanceDZeta", minima,maxima,nPoints);
-  this->_distanceFieldDPhi   = ScalarField("DistanceDPhi",  minima,maxima,nPoints,0.0);
-  this->_vtFluidField        = ScalarField("FluidVt",       minima,maxima,nPoints,vT);
-  this->_phiFluidField       = ScalarField("FluidPhi",      minima,maxima,nPoints,0.0);
+  this->_distanceField = ScalarField("Distance",      minima,maxima,nPoints);
+  ScalarField dZeta     ("DistanceDZeta", minima,maxima,nPoints);
+  ScalarField dPhi      ("DistanceDPhi",  minima,maxima,nPoints,0.0);
+  ScalarField vtFluid   ("FluidVt",       minima,maxima,nPoints,vT);
+  ScalarField phiFluid  ("FluidPhi",      minima,maxima,nPoints,0.0);
   for (unsigned int i=0; i<nZeta; i++)
     {
     double zeta = zetaMin + i*(zetaMax-zetaMin)/(nZeta-1);
     for (unsigned int j=0; j<2; j++)
       {
-      this->_distanceField(i,j,0)      =  tau0/std::sin(zeta);
-      this->_distanceFieldDZeta(i,j,0) = -tau0*std::cos(zeta)/(std::sin(zeta)*std::sin(zeta));
+      this->_distanceField(i,j,0) =  tau0/std::sin(zeta);
+      dZeta(i,j,0)                = -tau0*std::cos(zeta)/(std::sin(zeta)*std::sin(zeta));
       }
     }
+  this->_distanceDerivatives = VectorField::fromComponents("DistanceDerivatives",{dZeta,dPhi});
+  this->_fluidVelocity       = VectorField::fromComponents("FluidVelocity",{vtFluid,phiFluid});
   }
   //! 3+1 hypersurface of a boost-invariant BlastWave: tau = tauI + D sin(theta) sin(zeta) = tau0 (tauI = 0),
   //! rho = D sin(theta) cos(zeta) = tau0 cot(zeta) in [0,rhoMax], eta = D cos(theta)/Lambda, with Lambda = tau0/6 and
@@ -146,13 +148,13 @@ public:
   const double zetaMin = std::atan(tau0/rhoMax), zetaMax = M_PI/2, thetaMin = M_PI/4, thetaMax = 3*M_PI/4;
   std::vector<double> minima = { zetaMin, 0.0, thetaMin }, maxima = { zetaMax, 2*M_PI, thetaMax };
   std::vector<unsigned int> nPoints = { nZeta, nPhi, nTheta };
-  this->_distanceField        = ScalarField("Distance",      minima,maxima,nPoints);
-  this->_distanceFieldDZeta   = ScalarField("DistanceDZeta", minima,maxima,nPoints);
-  this->_distanceFieldDPhi    = ScalarField("DistanceDPhi",  minima,maxima,nPoints,0.0);
-  this->_distanceFieldDTheta  = ScalarField("DistanceDTheta",minima,maxima,nPoints);
-  this->uxFluidVelocityField  = ScalarField("FluidUx",       minima,maxima,nPoints);
-  this->uyFluidVelocityField  = ScalarField("FluidUy",       minima,maxima,nPoints);
-  this->rapidityFluidField    = ScalarField("FluidRap",      minima,maxima,nPoints);
+  this->_distanceField = ScalarField("Distance",      minima,maxima,nPoints);
+  ScalarField dZeta     ("DistanceDZeta", minima,maxima,nPoints);
+  ScalarField dPhi      ("DistanceDPhi",  minima,maxima,nPoints,0.0);
+  ScalarField dTheta    ("DistanceDTheta",minima,maxima,nPoints);
+  ScalarField ux        ("FluidUx",       minima,maxima,nPoints);
+  ScalarField uy        ("FluidUy",       minima,maxima,nPoints);
+  ScalarField rapidity  ("FluidRap",      minima,maxima,nPoints);
   const double uT = vT/std::sqrt(1.0-vT*vT);
   for (unsigned int i=0; i<nZeta; i++)
     for (unsigned int j=0; j<nPhi; j++)
@@ -162,13 +164,15 @@ public:
         double phi   = j*2*M_PI/(nPhi-1);
         double theta = thetaMin + k*(thetaMax-thetaMin)/(nTheta-1);
         double d     = tau0/(std::sin(theta)*std::sin(zeta));
-        this->_distanceField(i,j,k)       = d;
-        this->_distanceFieldDZeta(i,j,k)  = -d*std::cos(zeta)/std::sin(zeta);
-        this->_distanceFieldDTheta(i,j,k) = -d*std::cos(theta)/std::sin(theta);
-        this->uxFluidVelocityField(i,j,k) = uT*std::cos(phi);
-        this->uyFluidVelocityField(i,j,k) = uT*std::sin(phi);
-        this->rapidityFluidField(i,j,k)   = d*std::cos(theta)/this->_lambda;
+        this->_distanceField(i,j,k) = d;
+        dZeta(i,j,k)                = -d*std::cos(zeta)/std::sin(zeta);
+        dTheta(i,j,k)               = -d*std::cos(theta)/std::sin(theta);
+        ux(i,j,k)                   = uT*std::cos(phi);
+        uy(i,j,k)                   = uT*std::sin(phi);
+        rapidity(i,j,k)             = d*std::cos(theta)/this->_lambda;
         }
+  this->_distanceDerivatives = VectorField::fromComponents("DistanceDerivatives",{dZeta,dPhi,dTheta});
+  this->_fluidVelocity       = VectorField::fromComponents("FluidVelocity",{ux,uy,rapidity});
   }
   unsigned long overflows() const { return this->nOverflows(); }
 };
