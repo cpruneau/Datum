@@ -1,5 +1,9 @@
 # VectorField — design (core/Math/Functions, December 2026)
 
+**Status (14 December 2026):** decisions taken (B, magnitude by default, components of a node together, steps 1–4
+first); steps 1–4 implemented and tested (`Functions/tests/TestVectorField.cpp`). Next: Therminator3 (step 5), then the
+paper and DatumGui.
+
 A **vector field** maps a point of an n-dimensional space to a vector of m components,
 **v**(x₁, …, xₙ) = (v₁, …, vₘ). This note proposes how to add it to Datum alongside `ScalarField`, and lists the
 decisions to take before writing it.
@@ -43,7 +47,8 @@ Function (abstract, scalar)
 ├── ScalarField                 (unchanged API; mesh code moved to RegularMesh)
 └── VectorFunction (abstract)   rank n, nComponents m, scalar view
     ├── VectorField             constant, or values on a regular mesh (multilinear)
-    └── FunctionVector          m Functions of the same rank (formulas), e.g. made by gradient(f)
+    ├── FunctionVector          m Functions of the same rank (formulas)
+    └── (GradientField)         the gradient of a Function, made by VectorFunction::gradientOf(f)
 RegularMesh                     the mesh of ScalarField, extracted and shared
 ```
 
@@ -99,8 +104,9 @@ compatibility, a new class does not need them.
 ### `FunctionVector` (derives from `VectorFunction`)
 
 m `Function`s of the same rank, held as copies (`copyFunction()`), giving a vector field from formulas: the
-Jacobian is made of their gradients, analytical when theirs are. `FunctionVector::gradient(const Function & f)` is ∇f
-for any function with `gradientAt()`. It shows that `VectorFunction` is not tied to meshes, and is short once the base
+Jacobian is made of their gradients, analytical when theirs are. The gradient of a function is
+`VectorFunction::gradientOf(f)`: ∇f for any function with `gradientAt()`, evaluated once per point (an internal class,
+rather than n functions each computing the whole gradient). It shows that `VectorFunction` is not tied to meshes, and is short once the base
 class exists.
 
 ## What does not carry over

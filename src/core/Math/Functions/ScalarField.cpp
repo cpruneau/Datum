@@ -4,6 +4,7 @@
 #include "MathExceptions.hpp"
 #include "InterpolationTools.hpp"
 #include "FiniteDifference.hpp"
+#include "VectorField.hpp"
 
 
 namespace Datum
@@ -15,14 +16,14 @@ namespace Datum
   :
   Function("Null","Null","ScalarField",1),
   _constValue(0.0),
-  _minima(), _maxima(), _nPoints(), _values()
+  _mesh(), _values()
   { }
 
   ScalarField::ScalarField(const String & name, double value, unsigned int rank)
   :
   Function(name,name,"ScalarField",rank),
   _constValue(value),
-  _minima(), _maxima(), _nPoints(), _values()
+  _mesh(), _values()
   { }
 
   ScalarField::ScalarField(const String & name,
@@ -33,7 +34,7 @@ namespace Datum
   :
   Function(name,name,"ScalarField",1),
   _constValue(0.0),
-  _minima(), _maxima(), _nPoints(), _values()
+  _mesh(), _values()
   {
   setMesh(minima,maxima,nPoints,initialValue);
   }
@@ -46,7 +47,7 @@ namespace Datum
   :
   Function(name,name,"ScalarField",3),
   _constValue(0.0),
-  _minima(), _maxima(), _nPoints(), _values()
+  _mesh(), _values()
   {
   setValue(name,xMin,xMax,xNPts,yMin,yMax,yNPts,zMin,zMax,zNPts,initialValue);
   }
@@ -55,9 +56,7 @@ namespace Datum
   :
   Function(source),
   _constValue(source._constValue),
-  _minima(source._minima),
-  _maxima(source._maxima),
-  _nPoints(source._nPoints),
+  _mesh(source._mesh),
   _values(source._values)
   { }
 
@@ -67,9 +66,7 @@ namespace Datum
     {
     Function::operator=(rhs);
     _constValue = rhs._constValue;
-    _minima     = rhs._minima;
-    _maxima     = rhs._maxima;
-    _nPoints    = rhs._nPoints;
+    _mesh       = rhs._mesh;
     _values     = rhs._values;
     }
   return *this;
@@ -79,9 +76,7 @@ namespace Datum
 
   void ScalarField::setValue(double value)
   {
-  _minima.clear();
-  _maxima.clear();
-  _nPoints.clear();
+  _mesh.clear();
   _values.clear();
   _constValue = value;
   }
@@ -91,9 +86,7 @@ namespace Datum
   if (this==&source) return;
   Function::operator=(source);
   _constValue = source._constValue;
-  _minima     = source._minima;
-  _maxima     = source._maxima;
-  _nPoints    = source._nPoints;
+  _mesh       = source._mesh;
   _values     = source._values;
   }
 
@@ -140,35 +133,16 @@ namespace Datum
                             const std::vector<unsigned int> & nPoints,
                             double initialValue)
   {
-  if (minima.empty()) throw MathException("The mesh must have at least one axis",__FUNCTION__);
-  if (maxima.size()!=minima.size() || nPoints.size()!=minima.size())
-    throw MathException("minima, maxima and nPoints must have the same size",__FUNCTION__);
-  unsigned long long total = 1;
-  for (unsigned int n : nPoints)
-    {
-    if (n==0) throw MathException("Number of points along an axis must be at least 1",__FUNCTION__);
-    total *= n;
-    if (total > 0xFFFFFFFFull) throw MathException("Too many mesh nodes",__FUNCTION__);
-    }
-  // check with the new numbers of points
-  for (unsigned int k=0; k<minima.size(); k++)
-    {
-    if (!std::isfinite(minima[k]) || !std::isfinite(maxima[k]))
-      throw InvalidBoundsException(minima[k],maxima[k],"Mesh boundaries must be finite",__FUNCTION__);
-    if (nPoints[k]>1 && maxima[k]<=minima[k])
-      throw InvalidBoundsException(minima[k],maxima[k],"Maximum must be larger than minimum",__FUNCTION__);
-    }
-  Function::setRank(minima.size());
-  _minima  = minima;
-  _maxima  = maxima;
-  _nPoints = nPoints;
-  _values.assign(total,initialValue);
+  RegularMesh mesh(minima,maxima,nPoints);             // validates; this field is unchanged if it throws
+  Function::setRank(mesh.rank());
+  _mesh = mesh;
+  _values.assign(mesh.nNodes(),initialValue);
   _constValue = 0.0;
   }
 
   void ScalarField::setRank(unsigned int rank)
   {
-  if (!isConstant() && rank!=_minima.size())
+  if (!isConstant() && rank!=_mesh.rank())
     throw MathException("Cannot change the rank of a mesh field: use setMesh()",__FUNCTION__);
   Function::setRank(rank);
   }
@@ -183,111 +157,42 @@ namespace Datum
 
   void ScalarField::checkAxis(unsigned int axis, const char * source) const
   {
-  if (axis>=_minima.size())
-    {
-    String message = isConstant() ? "A constant field has no mesh axis " : "No mesh axis ";
-    message += std::to_string(axis).c_str();
-    throw MathException(message,source);
-    }
+  _mesh.checkAxis(axis,source,"A constant field has no mesh axis ");
   }
 
   void ScalarField::checkBounds(const std::vector<double> & minima, const std::vector<double> & maxima, const char * source) const
   {
-  for (unsigned int k=0; k<minima.size(); k++)
-    {
-    if (!std::isfinite(minima[k]) || !std::isfinite(maxima[k]))
-      throw InvalidBoundsException(minima[k],maxima[k],"Mesh boundaries must be finite",source);
-    if (_nPoints[k]>1 && maxima[k]<=minima[k])
-      throw InvalidBoundsException(minima[k],maxima[k],"Maximum must be larger than minimum",source);
-    }
+  RegularMesh::checkBounds(minima,maxima,_mesh.nPoints(),source);
   }
 
-  double ScalarField::minimum(unsigned int axis) const       { checkAxis(axis,__FUNCTION__); return _minima[axis]; }
-  double ScalarField::maximum(unsigned int axis) const       { checkAxis(axis,__FUNCTION__); return _maxima[axis]; }
-  unsigned int ScalarField::nPoints(unsigned int axis) const { checkAxis(axis,__FUNCTION__); return _nPoints[axis]; }
-
-  double ScalarField::spacing(unsigned int axis) const
-  {
-  checkAxis(axis,__FUNCTION__);
-  return _nPoints[axis]>1 ? (_maxima[axis]-_minima[axis])/double(_nPoints[axis]-1) : 0.0;
-  }
+  double ScalarField::minimum(unsigned int axis) const       { checkAxis(axis,__FUNCTION__); return _mesh.minimum(axis); }
+  double ScalarField::maximum(unsigned int axis) const       { checkAxis(axis,__FUNCTION__); return _mesh.maximum(axis); }
+  unsigned int ScalarField::nPoints(unsigned int axis) const { checkAxis(axis,__FUNCTION__); return _mesh.nPoints(axis); }
+  double ScalarField::spacing(unsigned int axis) const       { checkAxis(axis,__FUNCTION__); return _mesh.spacing(axis); }
 
   double ScalarField::coordinate(unsigned int axis, unsigned int index) const
   {
   checkAxis(axis,__FUNCTION__);
-  if (index>=_nPoints[axis]) throw IndexOutOfBoundException(index,_nPoints[axis],"Node index out of range",__FUNCTION__);
-  return _minima[axis] + index*spacing(axis);
+  return _mesh.coordinate(axis,index);
   }
 
-  void ScalarField::setMinima(const std::vector<double> & minima)
-  {
-  if (isConstant()) throw MathException("A constant field has no mesh",__FUNCTION__);
-  if (minima.size()!=_minima.size()) throw MathException("Size of minima differs from the mesh rank",__FUNCTION__);
-  checkBounds(minima,_maxima,__FUNCTION__);
-  _minima = minima;
-  }
-
-  void ScalarField::setMaxima(const std::vector<double> & maxima)
-  {
-  if (isConstant()) throw MathException("A constant field has no mesh",__FUNCTION__);
-  if (maxima.size()!=_maxima.size()) throw MathException("Size of maxima differs from the mesh rank",__FUNCTION__);
-  checkBounds(_minima,maxima,__FUNCTION__);
-  _maxima = maxima;
-  }
-
-  void ScalarField::setMinimum(unsigned int axis, double minimum)
-  {
-  checkAxis(axis,__FUNCTION__);
-  std::vector<double> minima(_minima);
-  minima[axis] = minimum;
-  checkBounds(minima,_maxima,__FUNCTION__);
-  _minima = minima;
-  }
-
-  void ScalarField::setMaximum(unsigned int axis, double maximum)
-  {
-  checkAxis(axis,__FUNCTION__);
-  std::vector<double> maxima(_maxima);
-  maxima[axis] = maximum;
-  checkBounds(_minima,maxima,__FUNCTION__);
-  _maxima = maxima;
-  }
-
-  double ScalarField::volume() const
-  {
-  double v = 1.0;
-  for (unsigned int k=0; k<_minima.size(); k++) v *= _maxima[k]-_minima[k];
-  return v;
-  }
+  void ScalarField::setMinima(const std::vector<double> & minima)         { _mesh.setMinima(minima); }
+  void ScalarField::setMaxima(const std::vector<double> & maxima)         { _mesh.setMaxima(maxima); }
+  void ScalarField::setMinimum(unsigned int axis, double minimum)         { _mesh.setMinimum(axis,minimum); }
+  void ScalarField::setMaximum(unsigned int axis, double maximum)         { _mesh.setMaximum(axis,maximum); }
+  double ScalarField::volume() const                                      { return _mesh.volume(); }
 
   double ScalarField::random(unsigned int axis, double r) const
   {
   checkAxis(axis,__FUNCTION__);
-  return _minima[axis] + (_maxima[axis]-_minima[axis])*r;
+  return _mesh.random(axis,r);
   }
 
   // ---------------------------------------------------------------- node values
 
   unsigned int ScalarField::nodeIndex(const std::vector<unsigned int> & indices, const char * source) const
   {
-  if (indices.size()!=_nPoints.size())
-    {
-    String message = "Mesh of rank ";
-    message += std::to_string(_nPoints.size()).c_str();
-    message += " addressed with ";
-    message += std::to_string(indices.size()).c_str();
-    message += " index(es)";
-    throw MathException(message,source);
-    }
-  unsigned int index  = 0;
-  unsigned int stride = 1;
-  for (unsigned int k=0; k<indices.size(); k++)
-    {
-    if (indices[k]>=_nPoints[k]) throw IndexOutOfBoundException(indices[k],_nPoints[k],"Node index out of range",source);
-    index  += indices[k]*stride;
-    stride *= _nPoints[k];
-    }
-  return index;
+  return _mesh.nodeIndex(indices,source);
   }
 
   double & ScalarField::operator()(unsigned int i)
@@ -341,13 +246,7 @@ namespace Datum
   double ScalarField::interpolateMesh(const double * x, const char * source) const
   {
   // multilinear interpolation (InterpolationTools.hpp); linear extrapolation beyond the edges
-  const unsigned int n = _nPoints.size();
-  double spacings[16];
-  std::vector<double> more;
-  double * h = spacings;
-  if (n > 16) { more.resize(n); h = more.data(); }
-  for (unsigned int k=0; k<n; k++) h[k] = _nPoints[k]>1 ? (_maxima[k]-_minima[k])/double(_nPoints[k]-1) : 0.0;
-  return interpolateMultilinear(_values.data(),n,_nPoints.data(),_minima.data(),h,x,source);
+  return _mesh.interpolate(_values.data(),x,source);
   }
 
   double ScalarField::interpolate(double x) const
@@ -383,17 +282,22 @@ namespace Datum
 
   // ---------------------------------------------------------------- derivatives
 
+  VectorField ScalarField::gradient(const String & name) const
+  {
+  return VectorField::gradient(*this,name);
+  }
+
   ScalarField ScalarField::derivative(unsigned int axis, const String & name) const
   {
   checkAxis(axis,__FUNCTION__);
-  const unsigned int n = _nPoints[axis];
+  const unsigned int n = _mesh.nPoints(axis);
   if (n<=1) throw DivByZeroException("nPoints<=1","Too few points along the axis",__FUNCTION__);
   ScalarField result(*this);
   result.setName(name);
   result.setTitle(name);
   // at each node, the derivative of the parabola through it and its neighbors along the axis (one-sided at the ends;
   // linear with two nodes): FiniteDifference.hpp
-  result._values = derivativeOnGrid(_values,_nPoints,axis,spacing(axis),1,2);
+  result._values = derivativeOnGrid(_values,_mesh.nPoints(),axis,spacing(axis),1,2);
   return result;
   }
   void ScalarField::encodeBinary(BinaryWriter & w) const
@@ -401,13 +305,7 @@ namespace Datum
   w.writeString(title());
   w.writeVarUInt(rank());
   w.writeFloat64(_constValue);
-  w.writeVarUInt(_minima.size());          // 0 for a constant field
-  for (unsigned int k=0; k<_minima.size(); k++)
-    {
-    w.writeFloat64(_minima[k]);
-    w.writeFloat64(_maxima[k]);
-    w.writeVarUInt(_nPoints[k]);
-    }
+  _mesh.encodeBinary(w);                   // mesh rank (0 for a constant field), then each axis
   if (!isConstant()) writeDoubles(w,_values);
   _fits.encodeBinary(w);   // format version 2: fits attached
   }
@@ -468,10 +366,10 @@ namespace Datum
     // constant +- mesh: the result is defined on the mesh of rhs
     std::vector<double> values(rhs._values.size());
     for (std::size_t k=0; k<values.size(); k++) values[k] = _constValue + sign*rhs._values[k];
-    _minima = rhs._minima; _maxima = rhs._maxima; _nPoints = rhs._nPoints; _values.swap(values); _constValue = 0.0;
+    _mesh = rhs._mesh; _values.swap(values); _constValue = 0.0;
     return;
     }
-  if (_minima!=rhs._minima || _maxima!=rhs._maxima || _nPoints!=rhs._nPoints)
+  if (_mesh!=rhs._mesh)
     throw MathException("Fields are defined on different meshes",source);
   for (std::size_t k=0; k<_values.size(); k++) _values[k] += sign*rhs._values[k];
   }

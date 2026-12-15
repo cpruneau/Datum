@@ -5,11 +5,14 @@
 #include "Object.hpp"
 #include "Function.hpp"
 #include "BinaryIO.hpp"
+#include "RegularMesh.hpp"
 
 namespace Datum
 {
   namespace MATH
   {
+
+  class VectorField;
 
   //!
   //! @brief Scalar field of rank n: a function of n real variables (see Function), either constant or defined on a mesh.
@@ -156,12 +159,14 @@ namespace Datum
 
   //! @brief Whether the field is constant (no mesh). @return true if constant
   bool isConstant() const { return _values.empty(); }
+  //! @brief The mesh (empty for a constant field). @return mesh
+  const RegularMesh & mesh() const { return _mesh; }
   //! @brief Lower boundary of each axis. @return minima
-  const std::vector<double> & minima() const { return _minima; }
+  const std::vector<double> & minima() const { return _mesh.minima(); }
   //! @brief Upper boundary of each axis. @return maxima
-  const std::vector<double> & maxima() const { return _maxima; }
+  const std::vector<double> & maxima() const { return _mesh.maxima(); }
   //! @brief Number of nodes along each axis. @return numbers of nodes
-  const std::vector<unsigned int> & nPoints() const { return _nPoints; }
+  const std::vector<unsigned int> & nPoints() const { return _mesh.nPoints(); }
   //! @brief Lower boundary of an axis. @param axis axis index @return minimum @throws MathException if axis >= mesh rank
   double minimum(unsigned int axis) const;
   //! @brief Upper boundary of an axis. @param axis axis index @return maximum @throws MathException if axis >= mesh rank
@@ -255,6 +260,12 @@ namespace Datum
   //! @throws MathException if this is a constant field or axis >= mesh rank; DivByZeroException if the axis has a single node
   //!
   ScalarField derivative(unsigned int axis, const String & name) const;
+  //!
+  //! @brief Gradient of the field, its derivatives along every axis, as a vector field on the same mesh (see
+  //! VectorField::gradient(); include VectorField.hpp to use it). @param name name of the result @return field of rank()
+  //! components @throws MathException if this is a constant field; DivByZeroException if an axis has a single node
+  //!
+  VectorField gradient(const String & name) const;
 
   //! @}
 
@@ -342,9 +353,7 @@ namespace Datum
   double interpolateMesh(const double * x, const char * source) const;
 
   double _constValue;                  //!< value of a constant field
-  std::vector<double> _minima;         //!< lower boundary of each axis (empty for a constant field)
-  std::vector<double> _maxima;         //!< upper boundary of each axis (empty for a constant field)
-  std::vector<unsigned int> _nPoints;  //!< number of nodes along each axis (empty for a constant field)
+  RegularMesh _mesh;                   //!< the mesh (empty for a constant field)
   std::vector<double> _values;         //!< node values, axis 0 varying fastest (empty for a constant field)
 
 

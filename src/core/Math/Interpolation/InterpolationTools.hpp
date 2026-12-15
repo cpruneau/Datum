@@ -96,6 +96,21 @@ namespace Datum
                                 const double * minima, const double * spacings, const double * x,
                                 const char * source="interpolateMultilinear");
 
+  //!
+  //! @brief Multilinear interpolation of m values per node (the components of a vector field, see VectorField), as
+  //! interpolateMultilinear() for each: the weights of the 2^n corners of the cell are computed once for the m values.
+  //! @param values values at the nodes: the m values of a node together, then the nodes, axis 0 varying fastest (value c
+  //! of node (i0, i1, ...) at m (i0 + n0 (i1 + n1 (...))) + c)
+  //! @param nValues m (>= 1) @param rank number of axes @param nPoints nodes along each axis @param minima position of
+  //! the first node of each axis @param spacings distance between the nodes of each axis @param x point (rank coordinates)
+  //! @param result the m interpolated values (written)
+  //! @param source name of the calling function (for the exception)
+  //! @throws MathException if a coordinate is not finite
+  //!
+  void interpolateMultilinear(const double * values, unsigned int nValues, unsigned int rank, const unsigned int * nPoints,
+                              const double * minima, const double * spacings, const double * x, double * result,
+                              const char * source="interpolateMultilinear");
+
   } // namespace MATH
 } // namespace Datum
 

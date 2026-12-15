@@ -101,8 +101,9 @@ namespace Datum
   return x[k-1] + f*(x[k] - x[k-1]);
   }
 
-  double interpolateMultilinear(const double * values, unsigned int rank, const unsigned int * nPoints,
-                                const double * minima, const double * spacings, const double * x, const char * source)
+  void interpolateMultilinear(const double * values, unsigned int nValues, unsigned int rank, const unsigned int * nPoints,
+                              const double * minima, const double * spacings, const double * x, double * result,
+                              const char * source)
   {
   std::vector<unsigned int> base(rank), stride(rank);
   std::vector<double> frac(rank);
@@ -120,8 +121,8 @@ namespace Datum
     base[k] = (unsigned int) cell;
     frac[k] = t - cell;
     }
+  for (unsigned int c=0; c<nValues; c++) result[c] = 0.0;
   // sum over the 2^n corners of the cell; axes with a single node contribute one corner only
-  double sum = 0.0;
   const unsigned long long nCorners = 1ull << rank;
   for (unsigned long long corner=0; corner<nCorners; corner++)
     {
@@ -135,9 +136,18 @@ namespace Datum
       weight *= upper ? frac[k] : 1.0 - frac[k];
       index  += (base[k] + (upper ? 1 : 0))*stride[k];
       }
-    if (valid) sum += weight*values[index];
+    if (!valid) continue;
+    const double * node = values + std::size_t(index)*nValues;
+    for (unsigned int c=0; c<nValues; c++) result[c] += weight*node[c];
     }
-  return sum;
+  }
+
+  double interpolateMultilinear(const double * values, unsigned int rank, const unsigned int * nPoints,
+                                const double * minima, const double * spacings, const double * x, const char * source)
+  {
+  double result = 0.0;
+  interpolateMultilinear(values, 1, rank, nPoints, minima, spacings, x, &result, source);
+  return result;
   }
 
   } // namespace MATH

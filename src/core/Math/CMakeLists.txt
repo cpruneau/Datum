@@ -72,6 +72,7 @@ Functions/Exponential.cpp
 Functions/FourierDecomposition.cpp
 Functions/Function.cpp
 Functions/FunctionRegistry.cpp
+Functions/FunctionVector.cpp
 Functions/GaussianKernel.cpp
 Functions/Laguerre.cpp
 Functions/Legendre.cpp
@@ -92,11 +93,14 @@ Functions/Polynomial2D.cpp
 Functions/PowerLaw.cpp
 Functions/Quartic.cpp
 Functions/RadialBasisFunction.cpp
+Functions/RegularMesh.cpp
 Functions/ScalarField.cpp
 Functions/SignalFunctions.cpp
 Functions/SpecialFunctions.cpp
 Functions/SphericalHarmonics.cpp
 Functions/Tsallis.cpp
+Functions/VectorField.cpp
+Functions/VectorFunction.cpp
 Functions/XmlScalarField.cpp
 # Data
 Data/DataPoint.cpp
@@ -217,6 +221,9 @@ add_test(NAME ElementaryFunctions COMMAND TestElementaryFunctions)
 add_executable(TestLearningFunctions Functions/tests/TestLearningFunctions.cpp)
 target_link_libraries(TestLearningFunctions Math Base)
 add_test(NAME LearningFunctions COMMAND TestLearningFunctions)
+add_executable(TestVectorField Functions/tests/TestVectorField.cpp)
+target_link_libraries(TestVectorField Math Base)
+add_test(NAME VectorField COMMAND TestVectorField)
 add_executable(TestCalculateFourierDecomposition Fitting/tests/TestCalculateFourierDecomposition.cpp)
 target_link_libraries(TestCalculateFourierDecomposition Math Base)
 add_test(NAME CalculateFourierDecomposition COMMAND TestCalculateFourierDecomposition)

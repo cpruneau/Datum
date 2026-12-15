@@ -20,6 +20,7 @@
 #include "DataPointsVector.hpp"
 #include "DataPointColumns.hpp"
 #include "ScalarField.hpp"
+#include "VectorField.hpp"
 #include "Matrix.hpp"
 #include "VectorND.hpp"
 #include "Vector2D.hpp"
@@ -46,6 +47,7 @@ namespace Datum
   Folder::registerType<DataPointColumns>();
   Folder::registerType<DataPoint2D>();
   Folder::registerType<ScalarField>();
+  Folder::registerType<VectorField>();
   Folder::registerType<Matrix>();
   Folder::registerType<VectorND>();
   Folder::registerType<Vector2D>();
